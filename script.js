@@ -126,18 +126,21 @@ drawingCanvas.addEventListener('mousedown', (e) => {
     const worldX = (x - view.x) / scale;
     const worldY = (y - view.y) / scale;
 
-    selectedAction = null; // Deselect on any new action start
-
     if (currentTool === 'select') {
-        selectedAction = getActionAtPosition(worldX, worldY);
-        if (selectedAction) {
+        const actionUnderMouse = getActionAtPosition(worldX, worldY);
+        if (actionUnderMouse) {
+            selectedAction = actionUnderMouse;
             isDraggingSelection = true;
             selectionOffsetX = worldX - selectedAction.x;
             selectionOffsetY = worldY - selectedAction.y;
+        } else {
+            selectedAction = null;
         }
     } else if (currentTool === 'text') {
+        selectedAction = null;
         createText(worldX, worldY);
     } else { // Pen, Rect, Circle
+        selectedAction = null;
         isDrawing = true;
         startX = worldX;
         startY = worldY;
@@ -195,7 +198,6 @@ drawingCanvas.addEventListener('mouseleave', () => {
 // --- Tool-Specific Functions ---
 
 function createText(x, y) {
-    console.log(`[DEBUG] createText called at world coords: (${x}, ${y})`);
     const textInput = document.createElement('input');
     textInput.type = 'text';
     textInput.style.position = 'absolute';
@@ -203,20 +205,20 @@ function createText(x, y) {
     textInput.style.top = `${y * scale + view.y}px`;
     textInput.style.zIndex = '1001';
     document.body.appendChild(textInput);
-    textInput.focus();
+
+    setTimeout(() => textInput.focus(), 0);
 
     const finalizeText = () => {
-        console.log(`[DEBUG] finalizeText called. Input value: "${textInput.value}"`);
-        drawingActions.push({ type: 'text', x, y, text: textInput.value, color: '#000', font: '16px sans-serif' });
-        console.log('[DEBUG] drawingActions after push:', JSON.stringify(drawingActions.slice(-1)[0]));
-        redrawCanvas();
+        if (textInput.value.trim() !== '') {
+            drawingActions.push({ type: 'text', x, y, text: textInput.value, color: '#000', font: '16px sans-serif' });
+            redrawCanvas();
+        }
         document.body.removeChild(textInput);
         textInput.removeEventListener('keydown', onKeyDown);
     };
 
     const onKeyDown = (e) => {
         if (e.key === 'Enter') {
-            console.log('[DEBUG] Enter key pressed.');
             finalizeText();
         }
     };
@@ -290,10 +292,6 @@ function setActiveTool(tool) {
 resizeCanvas();
 setActiveTool('select');
 console.log("Welcome to the Virtual Tabletop!");
-
-// Functions for asset windows (images/PDFs) would go here...
-// Drag and drop, createImageWindow, createPdfWindow, makeDraggable etc.
-// These are omitted for brevity as they are not part of the drawing fix.
 
 function createImageWindow(file, x, y) {
     const reader = new FileReader();
