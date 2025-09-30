@@ -14,7 +14,22 @@
         <button id="text-tool">Text</button>
         <button id="select-tool">Select</button>
     </div>
+    <div id="grid-controls">
+        <h3>Grid Settings</h3>
+        <label>Type:
+            <select id="grid-type">
+                <option value="square">Square</option>
+                <option value="hex">Hexagonal</option>
+            </select>
+        </label>
+        <label>Visible: <input type="checkbox" id="grid-visible" checked></label>
+        <label>Color: <input type="color" id="grid-color" value="#000000"></label>
+        <label>Size: <input type="range" id="grid-size" min="10" max="200" value="50"></label>
+        <label>Opacity: <input type="range" id="grid-opacity" min="0" max="1" step="0.1" value="0.5"></label>
+        <label>Snap to Grid: <input type="checkbox" id="grid-snap"></label>
+    </div>
     <div id="tabletop"></div>
+    <canvas id="grid-canvas"></canvas>
     <canvas id="drawing-canvas"></canvas>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
     <script src="script.js"></script>
