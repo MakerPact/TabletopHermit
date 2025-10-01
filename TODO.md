@@ -6,8 +6,8 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 ---
 
 ## Bugs
-- [ ] PDFs are not associated with any layer and are not affected by layer visibility.
-- [ ] The lock icon on layers does not prevent objects on that layer from being modified.
+- [x] PDFs are not associated with any layer and are not affected by layer visibility.
+- [x] The lock icon on layers does not prevent objects on that layer from being modified.
 
 ---
 
@@ -20,10 +20,10 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
     - [x] Delete.
 - [x] Text manipulation (size, font).
 - [ ] Change the width of the lines.
-- [ ] Lock/unlock objects.
+- [x] Lock/unlock objects.
 - [ ] Recolor objects.
 - [ ] Multi-select, group/ungroup.
-- [ ] Save annotations with session data.
+- [x] Save annotations with session data.
 - [ ] Overlay layer for notes/marks on top of PDFs.
 
 ### Asset & Layer Management
@@ -31,8 +31,9 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 - [x] Objects appear in movable, resizable windows.
 - [x] Supported assets: Maps (JPG, PNG), Books (PDF).
 - [x] Z-index: New windows always appear on top, and clicking an asset brings it to the front.
-- [ ] **Layers Panel:**
-    - [ ] UI to toggle visibility and lock layers (e.g., Background, Maps, Tokens, Annotations).
+- [x] **Layers Panel:**
+    - [x] UI to toggle visibility and lock layers (e.g., Background, Maps, Tokens, Annotations).
+    - [x] UI to rename layers.
 - [ ] Tokens/Tiles: PNG, JPG (Should snap to grid centers).
 - [ ] **Cards:**
     - [ ] UI for creating a deck from a folder of images.
@@ -66,7 +67,8 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 - [ ] Export a "flattened" version of the sheet with overlay values.
 
 ### Session Management
-- [ ] Export/import session JSON file (saves entire state of objects, drawings, camera).
+- [x] Export/import session JSON file (saves core state: drawings, layers, view, scale, grid).
+- [ ] Export/import session JSON file (saves assets).
 - [ ] Option to export snapshots (PNG of current view).
 
 ---

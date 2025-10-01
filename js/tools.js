@@ -4,8 +4,9 @@
 // such as selection, deletion, and text creation.
 
 import { state, getCtx } from './state.js';
-import { redrawCanvas } from './canvas.js';
-import { getSnapPosition } from './grid.js';
+import { redrawCanvas, setTransform } from './canvas.js';
+import { getSnapPosition, drawGrid } from './grid.js';
+import { renderLayers } from './layers.js';
 
 /**
  * Finds the topmost drawing action at a given world coordinate.
@@ -407,7 +408,15 @@ export function ungroupSelected() {
 }
 
 export function saveState() {
-    const data = JSON.stringify(state.drawingActions);
+    const dataToSave = {
+        drawingActions: state.drawingActions,
+        layers: state.layers,
+        view: state.view,
+        scale: state.scale,
+        grid: state.grid,
+        // activeLayerId: state.activeLayerId, // This will be set on load based on layers
+    };
+    const data = JSON.stringify(dataToSave);
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -421,9 +430,35 @@ export function loadState(file) {
     const reader = new FileReader();
     reader.onload = (e) => {
         try {
-            const data = JSON.parse(e.target.result);
-            state.drawingActions = data;
+            const loadedData = JSON.parse(e.target.result);
+
+            // Load drawing actions
+            state.drawingActions = loadedData.drawingActions || [];
+
+            // Load layers and set active layer
+            state.layers = loadedData.layers || [{ id: Date.now(), name: 'Layer 1', visible: true, locked: false }];
+            state.activeLayerId = state.layers[0].id; // Always set first layer as active on load
+
+            // Load view and scale
+            state.view = loadedData.view || { x: 0, y: 0 };
+            state.scale = loadedData.scale || 1;
+
+            // Load grid settings
+            state.grid = loadedData.grid || {
+                type: 'square',
+                visible: true,
+                color: '#000000',
+                size: 50,
+                opacity: 0.5,
+                snap: false
+            };
+
+            // Re-render all affected components
             redrawCanvas();
+            setTransform(); // Apply loaded view and scale
+            drawGrid(); // Apply loaded grid settings
+            renderLayers(); // Update layers panel
+
         } catch (error) {
             console.error("Error parsing JSON file:", error);
             alert("Failed to load session file. The file may be corrupted.");

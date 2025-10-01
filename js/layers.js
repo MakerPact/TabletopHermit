@@ -39,17 +39,31 @@ export function renderLayers() {
         nameSpan.title = layer.name;
         nameSpan.contentEditable = true; // Make the span editable
 
+        nameSpan.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent layer item click from activating layer
+            e.target.focus();
+            // Select all text for easier renaming
+            const range = document.createRange();
+            range.selectNodeContents(e.target);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        });
+
         nameSpan.addEventListener('blur', (e) => {
             const newName = e.target.textContent.trim();
-            if (newName && newName !== layer.name) {
-                layer.name = newName;
-                // No need to re-render all layers, just update the state
-            } else {
-                e.target.textContent = layer.name; // Revert if empty or unchanged
+            const layerId = Number(layerItem.dataset.layerId); // Get layerId from the parent item
+            const targetLayer = state.layers.find(l => l.id === layerId);
+
+            if (targetLayer && newName && newName !== targetLayer.name) {
+                targetLayer.name = newName;
+            } else if (targetLayer) {
+                e.target.textContent = targetLayer.name; // Revert if empty or unchanged
             }
         });
 
         nameSpan.addEventListener('keydown', (e) => {
+            console.log("Keydown event on layer name:", e.key); // Debugging log
             if (e.key === 'Enter') {
                 e.preventDefault(); // Prevent new line
                 e.target.blur(); // Trigger blur event to save changes
