@@ -50,7 +50,16 @@ export function redrawCanvas() {
     ctx.drawing.shadowOffsetX = 2;
     ctx.drawing.shadowOffsetY = 2;
 
-    state.drawingActions.forEach(action => drawAction(action, ctx.drawing));
+    const visibleLayerIds = new Set(
+        state.layers.filter(layer => layer.visible).map(layer => layer.id)
+    );
+
+    state.drawingActions.forEach(action => {
+        // Only draw the action if its layer is visible.
+        if (visibleLayerIds.has(action.layerId)) {
+            drawAction(action, ctx.drawing);
+        }
+    });
 
     ctx.drawing.restore(); // Restore context to remove shadow for selection highlight
 

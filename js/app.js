@@ -7,6 +7,7 @@ import { state } from './state.js';
 import { resizeCanvas } from './canvas.js';
 import { setActiveTool } from './ui.js';
 import { initEventListeners } from './events.js';
+import { initLayers } from './layers.js';
 
 /**
  * Initializes the entire application.
@@ -19,8 +20,16 @@ function main() {
         console.error("PDF.js library not found. PDFs will not function.");
     }
 
+    // Initialize the active layer
+    if (state.layers.length > 0 && !state.activeLayerId) {
+        state.activeLayerId = state.layers[0].id;
+    }
+
     // Initialize all event listeners for user interactions.
     initEventListeners();
+
+    // Initialize the layers panel UI
+    initLayers();
 
     // Set the initial size of the canvas to fit the window.
     resizeCanvas();

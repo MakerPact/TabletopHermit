@@ -10,6 +10,8 @@ export const dom = {
     toolbar: document.getElementById('toolbar'),
     drawingColor: document.getElementById('drawing-color'),
     lineWidth: document.getElementById('line-width'),
+    layersPanel: document.getElementById('layers-panel'),
+    layerList: document.querySelector('#layers-panel .layer-list'),
     gridCanvas: document.getElementById('grid-canvas'),
     drawingCanvas: document.getElementById('drawing-canvas'),
     fileInput: document.getElementById('file-input'),
@@ -71,5 +73,11 @@ export const state = {
         size: 50,
         opacity: 0.5,
         snap: false
-    }
+    },
+
+    // Layer state
+    layers: [
+        { id: Date.now(), name: 'Layer 1', visible: true, locked: false }
+    ],
+    activeLayerId: null, // Will be set to the first layer's ID on init
 };

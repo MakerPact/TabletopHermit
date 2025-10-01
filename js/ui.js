@@ -27,10 +27,11 @@ export function setActiveTool(tool) {
         }
     });
 
-    // Only allow drawing canvas to capture events if a drawing tool is selected
-    dom.drawingCanvas.style.pointerEvents = (tool !== 'select') ? 'auto' : 'none';
+    // The drawing canvas should always be interactive to allow for selecting
+    // or drawing. The event handlers will determine the correct behavior based on the tool.
+    dom.drawingCanvas.style.pointerEvents = 'auto';
 
-    // Set cursor for the table container
+    // Set cursor for the table container for panning with non-select tools
     dom.tableContainer.style.cursor = (tool === 'select') ? 'default' : 'grab';
 }
 

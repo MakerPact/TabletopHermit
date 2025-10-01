@@ -100,9 +100,11 @@ export function createText(x, y) {
                 type: 'text',
                 x, y,
                 text: textInput.value,
-                color: '#000',
+                color: state.drawingColor,
                 fontSize: 16, // Default font size
-                fontFamily: 'sans-serif'
+                fontFamily: 'sans-serif',
+                layerId: state.activeLayerId,
+                locked: false
             });
             redrawCanvas();
         }
@@ -134,6 +136,20 @@ export function deleteSelected() {
     } else if (state.selectedAsset) {
         state.selectedAsset.remove();
         state.selectedAsset = null;
+    }
+}
+
+/**
+ * Toggles the locked state of the currently selected drawing object.
+ */
+export function toggleLockSelected() {
+    if (state.selectedAction) {
+        state.selectedAction.locked = !state.selectedAction.locked;
+        // Optional: Add a visual indicator for locked status later
+        redrawCanvas();
+        console.log(`Object ${state.selectedAction.locked ? 'locked' : 'unlocked'}.`);
+    } else {
+        console.log("No object selected to lock/unlock.");
     }
 }
 

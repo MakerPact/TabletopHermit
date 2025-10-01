@@ -8,7 +8,7 @@ import { resizeCanvas, setTransform, redrawCanvas } from './canvas.js';
 import { getSnapPosition, drawGrid } from './grid.js';
 import { setActiveTool, initializePanels } from './ui.js';
 import { initAssetListeners } from './assets.js';
-import { getActionAtPosition, isPointOnResizeHandle, createText, deleteSelected, deselectAll } from './tools.js';
+import { getActionAtPosition, isPointOnResizeHandle, createText, deleteSelected, deselectAll, toggleLockSelected } from './tools.js';
 
 /**
  * Initializes all event listeners for the application.
@@ -42,10 +42,31 @@ export function initEventListeners() {
 
 function initDrawingControlEvents() {
     dom.drawingColor.addEventListener('input', (e) => {
-        state.drawingColor = e.target.value;
+        const newColor = e.target.value;
+        state.drawingColor = newColor;
+
+        // If an object is selected, recolor it, respecting locks
+        if (state.selectedAction) {
+            const layer = state.layers.find(l => l.id === state.selectedAction.layerId);
+            if (layer && !layer.locked && !state.selectedAction.locked) {
+                state.selectedAction.color = newColor;
+                redrawCanvas();
+            }
+        }
     });
+
     dom.lineWidth.addEventListener('input', (e) => {
-        state.lineWidth = parseInt(e.target.value, 10);
+        const newWidth = parseInt(e.target.value, 10);
+        state.lineWidth = newWidth;
+
+        // If a shape is selected, change its line width, respecting locks
+        if (state.selectedAction && state.selectedAction.hasOwnProperty('lineWidth')) {
+            const layer = state.layers.find(l => l.id === state.selectedAction.layerId);
+            if (layer && !layer.locked && !state.selectedAction.locked) {
+                state.selectedAction.lineWidth = newWidth;
+                redrawCanvas();
+            }
+        }
     });
 }
 
@@ -171,6 +192,8 @@ function onToolbarClick(e) {
         const tool = e.target.id.replace('-tool', '');
         if (tool === 'delete') {
             deleteSelected();
+        } else if (tool === 'lock') {
+            toggleLockSelected();
         } else if (tool === 'upload') {
             dom.fileInput.click();
         } else {
@@ -213,7 +236,13 @@ function handleSelectMouseDown(worldX, worldY) {
         state.selectedAsset = null;
     }
 
-    if (isPointOnResizeHandle(worldX, worldY)) {
+    // Check for resize handle click first, but respect locks.
+    if (state.selectedAction && isPointOnResizeHandle(worldX, worldY)) {
+        const layer = state.layers.find(l => l.id === state.selectedAction.layerId);
+        if (state.selectedAction.locked || (layer && layer.locked)) {
+            console.log("Cannot resize a locked object.");
+            return;
+        }
         state.isResizingText = true;
         state.isDraggingSelection = false;
         const tempCtx = document.createElement('canvas').getContext('2d');
@@ -226,7 +255,19 @@ function handleSelectMouseDown(worldX, worldY) {
         return;
     }
 
-    state.selectedAction = getActionAtPosition(worldX, worldY);
+    const actionUnderMouse = getActionAtPosition(worldX, worldY);
+
+    // If an object is under the mouse, check if it's locked before selecting
+    if (actionUnderMouse) {
+        const layer = state.layers.find(l => l.id === actionUnderMouse.layerId);
+        if (actionUnderMouse.locked || (layer && layer.locked)) {
+            console.log("This object or its layer is locked.");
+            deselectAll(); // Deselect any previously selected item
+            return; // Do not select the locked item
+        }
+    }
+
+    state.selectedAction = actionUnderMouse;
 
     if (state.selectedAction) {
         state.isDraggingSelection = true;
@@ -251,6 +292,7 @@ function handleDrawingMouseDown(worldX, worldY) {
         type: state.currentTool,
         color: state.drawingColor,
         lineWidth: state.lineWidth,
+        layerId: state.activeLayerId,
     };
 
     switch (state.currentTool) {
@@ -278,6 +320,10 @@ function handleDrawingMouseDown(worldX, worldY) {
 }
 
 function handleDragSelection(worldX, worldY) {
+    if (state.selectedAction && state.selectedAction.locked) {
+        return; // Do not drag locked objects
+    }
+
     const action = state.selectedAction;
     if (action.type === 'pen') {
         const dx = worldX - state.dragLastPos.x;
