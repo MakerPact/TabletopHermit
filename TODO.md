@@ -10,6 +10,8 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 - [x] **Z-index:** New windows always appear on top, but there's no way to control the stacking order (bring to front/send to back).
 - [ ] **Collapsible UI:** The toolbar and grid settings panels should be collapsible to save screen space.
 - [ ] **Multi-file Upload:** Add a button to upload multiple files at once to avoid browser drag-and-drop issues with PDFs.
+- [ ] **PDF Interaction:** PDFs are not draggable and their controls (zoom, pagination) are not clickable due to canvas overlays.
+- [ ] **Text Resizing:** Text objects cannot be resized after creation.
 - [ ] **Resize:** Asset windows are not resizable.
 
 ---

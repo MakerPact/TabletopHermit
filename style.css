@@ -45,26 +45,45 @@ body, html {
     align-items: center;
 }
 
+#table-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
 #tabletop {
     width: 100%;
     height: 100%;
     background-color: #006400; /* Green felt color */
     background-image: url('https://www.transparenttextures.com/patterns/felt.png');
-    position: relative;
+    position: absolute;
     transform-origin: 0 0;
+    z-index: 1;
 }
 
 #grid-canvas, #drawing-canvas {
-    position: fixed;
+    position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
+    z-index: 2;
+}
+
+#asset-layer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    z-index: 3;
+    pointer-events: none;
 }
 
 .asset-window {
     position: absolute;
+    pointer-events: auto;
     border: 2px solid #000;
     background-color: #fff;
     box-shadow: 0 0 10px rgba(0,0,0,0.5);
@@ -139,6 +158,7 @@ body, html {
 
 .panel-dragger {
     position: absolute;
+    transition: transform 0.3s ease-in-out;
     width: 20px;
     height: 40px;
     background-color: #ddd;
