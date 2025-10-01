@@ -28,6 +28,9 @@ function main() {
         state.activeLayerId = state.layers[0].id;
     }
 
+    // Initialize all event listeners for user interactions.
+    initEventListeners();
+
     // Initialize the layers panel UI
     initLayers();
 
@@ -43,5 +46,5 @@ function main() {
     console.log("Welcome to the Virtual Tabletop! Refactored edition.");
 }
 
-// Run the application.
-main();
+// Wait for the DOM to be fully loaded before running the application.
+document.addEventListener('DOMContentLoaded', main);
