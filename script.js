@@ -18,6 +18,7 @@ let startX, startY, lastX, lastY;
 let previewAction = null;
 
 let selectedAction = null;
+let selectedAsset = null;
 let isDraggingSelection = false;
 let selectionOffsetX, selectionOffsetY;
 
@@ -163,11 +164,20 @@ function redrawCanvas() {
         }
     };
 
+    // Apply shadow for all drawing actions
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 2;
+
     drawingActions.forEach(drawAction);
 
     if (previewAction) {
         drawAction(previewAction);
     }
+
+    ctx.restore(); // Restore context to remove shadow for selection highlight
 
     if (selectedAction) {
         ctx.strokeStyle = 'rgba(0, 100, 255, 0.7)';
@@ -219,23 +229,30 @@ drawingCanvas.addEventListener('mousedown', (e) => {
     let worldY = (y - view.y) / scale;
 
     if (currentTool === 'select') {
+        // First, deselect any previously selected asset window
+        if (selectedAsset) {
+            selectedAsset.classList.remove('selected');
+            selectedAsset = null;
+        }
+
         const actionUnderMouse = getActionAtPosition(worldX, worldY);
-        if (actionUnderMouse) {
-            selectedAction = actionUnderMouse;
+        selectedAction = actionUnderMouse; // This will be the new selection, or null if nothing is under the mouse
+
+        if (selectedAction) {
             isDraggingSelection = true;
             selectionOffsetX = worldX - selectedAction.x;
             selectionOffsetY = worldY - selectedAction.y;
-        } else {
-            selectedAction = null;
         }
     } else { // Drawing tools
+        // When starting a new drawing, deselect anything that was previously selected.
+        deselectAll();
+
         if (gridSettings.snap) {
             const snapped = getSnapPosition(worldX, worldY);
             worldX = snapped.x;
             worldY = snapped.y;
         }
 
-        selectedAction = null;
         if (currentTool === 'text') {
             createText(worldX, worldY);
         } else { // Pen, Rect, Circle
@@ -446,7 +463,11 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 toolbar.addEventListener('click', (e) => {
     if (e.target.tagName === 'BUTTON') {
         const tool = e.target.id.replace('-tool', '');
-        setActiveTool(tool);
+        if (tool === 'delete') {
+            deleteSelected();
+        } else {
+            setActiveTool(tool);
+        }
     }
 });
 
@@ -636,7 +657,14 @@ function makeDraggable(element) {
     let isDragging = false;
     let dragStart = { x: 0, y: 0, initialLeft: 0, initialTop: 0 };
 
-    header.addEventListener('mousedown', function(e) {
+    function onMouseDown(e) {
+        // Deselect others
+        deselectAll();
+
+        // Select current asset
+        selectedAsset = element;
+        element.classList.add('selected');
+
         isDragging = true;
         dragStart = {
             x: e.clientX,
@@ -644,8 +672,10 @@ function makeDraggable(element) {
             initialLeft: element.offsetLeft,
             initialTop: element.offsetTop,
         };
-        e.stopPropagation();
-    });
+        e.stopPropagation(); // Prevent tabletop panning
+    }
+
+    header.addEventListener('mousedown', onMouseDown);
 
     window.addEventListener('mousemove', function(e) {
         if (!isDragging) return;
@@ -694,6 +724,31 @@ tabletop.addEventListener('drop', function(e) {
         }
     }
 });
+function deselectAll() {
+    if (selectedAction) {
+        selectedAction = null;
+    }
+    if (selectedAsset) {
+        selectedAsset.classList.remove('selected');
+        selectedAsset = null;
+    }
+    redrawCanvas();
+}
+
+function deleteSelected() {
+    if (selectedAction) {
+        const index = drawingActions.indexOf(selectedAction);
+        if (index > -1) {
+            drawingActions.splice(index, 1);
+        }
+        selectedAction = null;
+        redrawCanvas();
+    } else if (selectedAsset) {
+        selectedAsset.remove();
+        selectedAsset = null;
+    }
+}
+
 window.addEventListener('keydown', function (e) {
     const moveSpeed = 50;
     switch(e.key.toLowerCase()) {
@@ -708,6 +763,13 @@ window.addEventListener('keydown', function (e) {
             break;
         case 'd':
             view.x -= moveSpeed;
+            break;
+        case 'delete':
+        case 'backspace':
+            deleteSelected();
+            break;
+        case 'escape':
+            deselectAll();
             break;
     }
     setTransform();
