@@ -1,4 +1,6 @@
+const tableContainer = document.getElementById('table-container');
 const tabletop = document.getElementById('tabletop');
+const assetLayer = document.getElementById('asset-layer');
 const toolbar = document.getElementById('toolbar');
 const gridCanvas = document.getElementById('grid-canvas');
 const gridCtx = gridCanvas.getContext('2d');
@@ -22,6 +24,10 @@ let selectedAsset = null;
 let isDraggingSelection = false;
 let selectionOffsetX, selectionOffsetY;
 let dragLastX = 0, dragLastY = 0;
+let maxZIndex = 10;
+let isResizingText = false;
+let textResizeHandle = null;
+let resizeStart = {};
 
 // Grid State
 let gridSettings = {
@@ -39,6 +45,7 @@ let gridSettings = {
 function setTransform() {
     const transform = `translate(${view.x}px, ${view.y}px) scale(${scale})`;
     tabletop.style.transform = transform;
+    assetLayer.style.transform = transform;
 
     // Apply the transformation to both drawing and grid contexts
     ctx.setTransform(scale, 0, 0, scale, view.x, view.y);
@@ -160,7 +167,7 @@ function redrawCanvas() {
             ctx.arc(action.x, action.y, action.radius, 0, Math.PI * 2);
             ctx.stroke();
         } else if (action.type === 'text') {
-            ctx.font = action.font;
+            ctx.font = `${action.fontSize}px ${action.fontFamily}`;
             ctx.fillText(action.text, action.x, action.y);
         }
     };
@@ -180,6 +187,8 @@ function redrawCanvas() {
 
     ctx.restore(); // Restore context to remove shadow for selection highlight
 
+    textResizeHandle = null; // Reset resize handle
+
     if (selectedAction) {
         ctx.strokeStyle = 'rgba(0, 100, 255, 0.7)';
         ctx.lineWidth = 2 / scale; // Keep highlight width consistent on screen
@@ -191,9 +200,27 @@ function redrawCanvas() {
             ctx.arc(selectedAction.x, selectedAction.y, selectedAction.radius + 5, 0, Math.PI * 2);
             ctx.stroke();
         } else if (selectedAction.type === 'text') {
-            ctx.font = selectedAction.font;
+            ctx.font = `${selectedAction.fontSize}px ${selectedAction.fontFamily}`;
             const metrics = ctx.measureText(selectedAction.text);
-            ctx.strokeRect(selectedAction.x - 5, selectedAction.y - metrics.actualBoundingBoxAscent - 5, metrics.width + 10, metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + 10);
+            const padding = 5; // world-space padding
+            const handleSize = 8; // screen-space handle size
+            const handleSizeInWorld = handleSize / scale;
+
+            const boxX = selectedAction.x - padding;
+            const boxY = selectedAction.y - metrics.actualBoundingBoxAscent - padding;
+            const boxWidth = metrics.width + (padding * 2);
+            const boxHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + (padding * 2);
+
+            ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
+
+            // Draw resize handle at the bottom-right
+            const handleX = boxX + boxWidth;
+            const handleY = boxY + boxHeight;
+            ctx.fillStyle = 'rgba(0, 100, 255, 0.7)';
+            ctx.fillRect(handleX - handleSizeInWorld, handleY - handleSizeInWorld, handleSizeInWorld, handleSizeInWorld);
+
+            textResizeHandle = { x: handleX, y: handleY, size: handleSizeInWorld };
+
         } else if (selectedAction.type === 'pen') {
             if (selectedAction.points.length < 2) return; // Not enough points for a box
 
@@ -244,7 +271,7 @@ function getActionAtPosition(worldX, worldY) {
             hitCtx.arc(action.x, action.y, action.radius, 0, Math.PI * 2);
             if (hitCtx.isPointInPath(worldX, worldY)) return action;
         } else if (action.type === 'text') {
-            hitCtx.font = action.font;
+            hitCtx.font = `${action.fontSize}px ${action.fontFamily}`;
             const metrics = hitCtx.measureText(action.text);
             // Create a bounding box for the text for hit detection
             hitCtx.rect(action.x, action.y - metrics.actualBoundingBoxAscent, metrics.width, metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
@@ -252,6 +279,34 @@ function getActionAtPosition(worldX, worldY) {
         }
     }
     return null;
+}
+
+function isPointOnResizeHandle(x, y, textAction) {
+    if (!textAction || textAction.type !== 'text') {
+        return false;
+    }
+    // Re-calculate the bounding box and handle position
+    const tempCtx = document.createElement('canvas').getContext('2d');
+    tempCtx.font = `${textAction.fontSize}px ${textAction.fontFamily}`;
+    const metrics = tempCtx.measureText(textAction.text);
+    const padding = 5;
+    const handleSize = 8 / scale;
+
+    const boxX = textAction.x - padding;
+    const boxY = textAction.y - metrics.actualBoundingBoxAscent - padding;
+    const boxWidth = metrics.width + (padding * 2);
+    const boxHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + (padding * 2);
+
+    const handleX = boxX + boxWidth;
+    const handleY = boxY + boxHeight;
+
+    // Check if the point (x, y) is within the handle's bounds
+    return (
+        x >= handleX - handleSize &&
+        x <= handleX &&
+        y >= handleY - handleSize &&
+        y <= handleY
+    );
 }
 
 // --- Event Listeners ---
@@ -266,6 +321,24 @@ drawingCanvas.addEventListener('mousedown', (e) => {
         if (selectedAsset) {
             selectedAsset.classList.remove('selected');
             selectedAsset = null;
+        }
+
+        // Check if clicking on resize handle of an already selected text
+        if (selectedAction && selectedAction.type === 'text' && isPointOnResizeHandle(worldX, worldY, selectedAction)) {
+            isResizingText = true;
+            isDraggingSelection = false; // Prevent dragging while resizing
+
+            // Store initial state for resizing
+            const tempCtx = document.createElement('canvas').getContext('2d');
+            tempCtx.font = `${selectedAction.fontSize}px ${selectedAction.fontFamily}`;
+            resizeStart = {
+                x: worldX,
+                fontSize: selectedAction.fontSize,
+                width: tempCtx.measureText(selectedAction.text).width
+            };
+
+            redrawCanvas();
+            return;
         }
 
         const actionUnderMouse = getActionAtPosition(worldX, worldY);
@@ -307,7 +380,7 @@ drawingCanvas.addEventListener('mousedown', (e) => {
 });
 
 drawingCanvas.addEventListener('mousemove', (e) => {
-    if (!isDrawing && !isDraggingSelection) return;
+    if (!isDrawing && !isDraggingSelection && !isResizingText) return;
 
     const [x, y] = [e.offsetX, e.offsetY];
     let worldX = (x - view.x) / scale;
@@ -338,6 +411,15 @@ drawingCanvas.addEventListener('mousemove', (e) => {
             selectedAction.x = newX;
             selectedAction.y = newY;
         }
+    } else if (isResizingText && selectedAction) {
+        const dx = worldX - resizeStart.x;
+        const newWidth = resizeStart.width + dx;
+
+        if (resizeStart.width > 0) {
+            const scaleFactor = newWidth / resizeStart.width;
+            const newSize = resizeStart.fontSize * scaleFactor;
+            selectedAction.fontSize = Math.max(8, newSize); // Enforce minimum size of 8px
+        }
     } else if (isDrawing) {
         if (gridSettings.snap) {
             const snapped = getSnapPosition(worldX, worldY);
@@ -367,6 +449,9 @@ drawingCanvas.addEventListener('mouseup', () => {
             previewAction = null;
         }
         isDrawing = false;
+    }
+    if (isResizingText) {
+        isResizingText = false;
     }
     isDraggingSelection = false;
 });
@@ -452,7 +537,14 @@ function createText(x, y) {
 
     const finalizeText = () => {
         if (textInput.value.trim() !== '') {
-            drawingActions.push({ type: 'text', x, y, text: textInput.value, color: '#000', font: '16px sans-serif' });
+            drawingActions.push({
+                type: 'text',
+                x, y,
+                text: textInput.value,
+                color: '#000',
+                fontSize: 16,
+                fontFamily: 'sans-serif'
+            });
             redrawCanvas();
         }
         document.body.removeChild(textInput);
@@ -471,21 +563,21 @@ function createText(x, y) {
 
 // --- Pan and Zoom Handlers ---
 
-tabletop.addEventListener('mousedown', function (e) {
-  if (currentTool !== 'select') {
+tableContainer.addEventListener('mousedown', function (e) {
+  if (currentTool !== 'select' && e.target.closest('.asset-window') === null) {
     e.preventDefault();
     panning = true;
     start = { x: e.clientX - view.x, y: e.clientY - view.y };
-    tabletop.style.cursor = 'grabbing';
+    tableContainer.style.cursor = 'grabbing';
   }
 });
 
-tabletop.addEventListener('mouseup', function () {
+tableContainer.addEventListener('mouseup', function () {
   panning = false;
-  tabletop.style.cursor = 'grab';
+  tableContainer.style.cursor = 'grab';
 });
 
-tabletop.addEventListener('mousemove', function (e) {
+tableContainer.addEventListener('mousemove', function (e) {
   if (!panning) return;
   view.x = e.clientX - start.x;
   view.y = e.clientY - start.y;
@@ -502,7 +594,7 @@ function zoomAt(x, y, delta) {
     setTransform();
 }
 
-tabletop.addEventListener('wheel', function (e) {
+tableContainer.addEventListener('wheel', function (e) {
   e.preventDefault();
   const delta = -e.deltaY;
   zoomAt(e.clientX, e.clientY, delta);
@@ -519,10 +611,34 @@ toolbar.addEventListener('click', (e) => {
         const tool = e.target.id.replace('-tool', '');
         if (tool === 'delete') {
             deleteSelected();
+        } else if (tool === 'upload') {
+            document.getElementById('file-input').click();
         } else {
             setActiveTool(tool);
         }
     }
+});
+
+const fileInput = document.getElementById('file-input');
+fileInput.addEventListener('change', async (e) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+
+        // Place assets at a fixed, staggered position in the world
+        const worldX = 100 + (i * 50);
+        const worldY = 100 + (i * 50);
+
+        if (file.type.startsWith('image/')) {
+            await createImageWindow(file, worldX, worldY);
+        } else if (file.type === 'application/pdf') {
+            await createPdfWindow(file, worldX, worldY);
+        }
+    }
+    // Clear the input so the same file can be selected again
+    e.target.value = '';
 });
 
 function setActiveTool(tool) {
@@ -532,8 +648,12 @@ function setActiveTool(tool) {
     if (toolButton) {
         toolButton.classList.add('active');
     }
-    drawingCanvas.style.pointerEvents = (tool === 'select' || tool === 'pen' || tool === 'rect' || tool === 'circle' || tool === 'text') ? 'auto' : 'none';
-    tabletop.style.cursor = (tool === 'select') ? 'default' : 'grab';
+
+    // Only allow drawing canvas to capture events if a drawing tool is selected
+    drawingCanvas.style.pointerEvents = (tool !== 'select') ? 'auto' : 'none';
+
+    // Set cursor for the table container
+    tableContainer.style.cursor = (tool === 'select') ? 'default' : 'grab';
 }
 
 // --- Grid Control Event Listeners ---
@@ -573,16 +693,13 @@ gridOpacitySlider.addEventListener('input', (e) => {
     drawGrid();
 });
 
-// Initial setup
-resizeCanvas();
-setActiveTool('select');
-console.log("Welcome to the Virtual Tabletop!");
-
 function createImageWindow(file, x, y) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const assetWindow = document.createElement('div');
-        assetWindow.className = 'asset-window';
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const assetWindow = document.createElement('div');
+            assetWindow.className = 'asset-window';
+        assetWindow.style.zIndex = maxZIndex++;
 
         const header = document.createElement('div');
         header.className = 'header';
@@ -598,23 +715,26 @@ function createImageWindow(file, x, y) {
         assetWindow.appendChild(header);
         assetWindow.appendChild(content);
 
-        const tabletopRect = tabletop.getBoundingClientRect();
-        assetWindow.style.left = `${(x - tabletopRect.left) / scale}px`;
-        assetWindow.style.top = `${(y - tabletopRect.top) / scale}px`;
+        assetWindow.style.left = `${x}px`;
+        assetWindow.style.top = `${y}px`;
 
-        tabletop.appendChild(assetWindow);
+        assetLayer.appendChild(assetWindow);
         makeDraggable(assetWindow);
+        resolve();
     };
     reader.readAsDataURL(file);
+    });
 }
 
 function createPdfWindow(file, x, y) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const arrayBuffer = e.target.result;
-        pdfjsLib.getDocument(arrayBuffer).promise.then(pdf => {
-            const assetWindow = document.createElement('div');
-            assetWindow.className = 'asset-window';
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const arrayBuffer = e.target.result;
+            pdfjsLib.getDocument(arrayBuffer).promise.then(pdf => {
+                const assetWindow = document.createElement('div');
+                assetWindow.className = 'asset-window';
+            assetWindow.style.zIndex = maxZIndex++;
             assetWindow.style.resize = 'both';
             assetWindow.style.overflow = 'hidden';
 
@@ -694,16 +814,17 @@ function createPdfWindow(file, x, y) {
             assetWindow.appendChild(controls);
             assetWindow.appendChild(content);
 
-            const tabletopRect = tabletop.getBoundingClientRect();
-            assetWindow.style.left = `${(x - tabletopRect.left) / scale}px`;
-            assetWindow.style.top = `${(y - tabletopRect.top) / scale}px`;
+            assetWindow.style.left = `${x}px`;
+            assetWindow.style.top = `${y}px`;
 
-            tabletop.appendChild(assetWindow);
+        assetLayer.appendChild(assetWindow);
             makeDraggable(assetWindow);
             renderPage(currentPage);
+            resolve();
         });
     };
     reader.readAsArrayBuffer(file);
+    });
 }
 
 function makeDraggable(element) {
@@ -718,6 +839,7 @@ function makeDraggable(element) {
         // Select current asset
         selectedAsset = element;
         element.classList.add('selected');
+        element.style.zIndex = maxZIndex++;
 
         isDragging = true;
         dragStart = {
@@ -770,11 +892,17 @@ tabletop.addEventListener('dragover', function(e) {
 tabletop.addEventListener('drop', function(e) {
     e.preventDefault();
     const files = e.dataTransfer.files;
+    const tabletopRect = tabletop.getBoundingClientRect();
+
     for (const file of files) {
+        // Convert screen coordinates to world coordinates
+        const worldX = (e.clientX - tabletopRect.left - view.x) / scale;
+        const worldY = (e.clientY - tabletopRect.top - view.y) / scale;
+
         if (file.type.startsWith('image/')) {
-            createImageWindow(file, e.clientX, e.clientY);
+            createImageWindow(file, worldX, worldY);
         } else if (file.type === 'application/pdf') {
-            createPdfWindow(file, e.clientX, e.clientY);
+            createPdfWindow(file, worldX, worldY);
         }
     }
 });
@@ -835,3 +963,27 @@ window.addEventListener('keydown', function (e) {
     }
     setTransform();
 });
+
+function initializePanels() {
+    document.querySelectorAll('.panel-dragger').forEach(dragger => {
+        const panel = dragger.closest('.panel');
+        if (!panel) return;
+        const panelId = panel.id;
+
+        // Load saved state
+        if (localStorage.getItem(`${panelId}-collapsed`) === 'true') {
+            panel.classList.add('collapsed');
+        }
+
+        dragger.addEventListener('click', () => {
+            panel.classList.toggle('collapsed');
+            // Save state
+            localStorage.setItem(`${panelId}-collapsed`, panel.classList.contains('collapsed'));
+        });
+    });
+}
+// Initial setup
+resizeCanvas();
+setActiveTool('select');
+initializePanels();
+console.log("Welcome to the Virtual Tabletop!");

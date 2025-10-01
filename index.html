@@ -7,15 +7,19 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="toolbar">
+    <div id="toolbar" class="panel">
+        <div class="panel-dragger">◀</div>
         <button id="pen-tool">Pen</button>
         <button id="rect-tool">Rectangle</button>
         <button id="circle-tool">Circle</button>
         <button id="text-tool">Text</button>
         <button id="select-tool">Select</button>
         <button id="delete-tool">Delete</button>
+        <button id="upload-tool">Upload Files</button>
     </div>
-    <div id="grid-controls">
+    <input type="file" id="file-input" multiple style="display: none;" />
+    <div id="grid-controls" class="panel">
+        <div class="panel-dragger">▶</div>
         <h3>Grid Settings</h3>
         <label>Type:
             <select id="grid-type">
@@ -29,9 +33,12 @@
         <label>Opacity: <input type="range" id="grid-opacity" min="0" max="1" step="0.1" value="0.5"></label>
         <label>Snap to Grid: <input type="checkbox" id="grid-snap"></label>
     </div>
-    <div id="tabletop"></div>
-    <canvas id="grid-canvas"></canvas>
-    <canvas id="drawing-canvas"></canvas>
+    <div id="table-container">
+        <div id="tabletop"></div>
+        <canvas id="grid-canvas"></canvas>
+        <canvas id="drawing-canvas"></canvas>
+        <div id="asset-layer"></div>
+    </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
     <script src="script.js"></script>
 </body>

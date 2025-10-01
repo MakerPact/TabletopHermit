@@ -14,8 +14,6 @@ body, html {
     background-color: #fff;
     border: 1px solid #000;
     padding: 5px;
-    display: flex;
-    flex-direction: column;
 }
 
 #toolbar button {
@@ -47,26 +45,45 @@ body, html {
     align-items: center;
 }
 
+#table-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
 #tabletop {
     width: 100%;
     height: 100%;
     background-color: #006400; /* Green felt color */
     background-image: url('https://www.transparenttextures.com/patterns/felt.png');
-    position: relative;
+    position: absolute;
     transform-origin: 0 0;
+    z-index: 1;
 }
 
 #grid-canvas, #drawing-canvas {
-    position: fixed;
+    position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
+    z-index: 2;
+}
+
+#asset-layer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    z-index: 3;
+    pointer-events: none;
 }
 
 .asset-window {
     position: absolute;
+    pointer-events: auto;
     border: 2px solid #000;
     background-color: #fff;
     box-shadow: 0 0 10px rgba(0,0,0,0.5);
@@ -111,4 +128,78 @@ body, html {
 
 .pdf-controls button, .pdf-controls span {
     margin: 0 5px;
+}
+
+/* --- Panel Styles --- */
+.panel {
+    position: fixed;
+    background-color: #fff;
+    border: 1px solid #000;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    transition: transform 0.3s ease-in-out;
+}
+
+#toolbar {
+    top: 10px;
+    left: 10px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+#grid-controls {
+    top: 10px;
+    right: 10px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.panel-dragger {
+    position: absolute;
+    transition: transform 0.3s ease-in-out;
+    width: 20px;
+    height: 40px;
+    background-color: #ddd;
+    border: 1px solid #000;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    line-height: 16px;
+}
+
+#toolbar .panel-dragger {
+    right: -21px; /* Position it outside the panel */
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-left: none;
+}
+
+#grid-controls .panel-dragger {
+    left: -21px; /* Position it outside the panel */
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-right: none;
+}
+
+/* Collapsed States */
+#toolbar.collapsed {
+    transform: translateX(calc(-100% - 12px));
+}
+
+#grid-controls.collapsed {
+    transform: translateX(calc(100% + 12px));
+}
+
+#toolbar.collapsed .panel-dragger {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+#grid-controls.collapsed .panel-dragger {
+    transform: translateY(-50%) rotate(180deg);
 }
