@@ -22,6 +22,7 @@ let selectedAsset = null;
 let isDraggingSelection = false;
 let selectionOffsetX, selectionOffsetY;
 let dragLastX = 0, dragLastY = 0;
+let maxZIndex = 10;
 
 // Grid State
 let gridSettings = {
@@ -583,6 +584,7 @@ function createImageWindow(file, x, y) {
     reader.onload = function(e) {
         const assetWindow = document.createElement('div');
         assetWindow.className = 'asset-window';
+        assetWindow.style.zIndex = maxZIndex++;
 
         const header = document.createElement('div');
         header.className = 'header';
@@ -615,6 +617,7 @@ function createPdfWindow(file, x, y) {
         pdfjsLib.getDocument(arrayBuffer).promise.then(pdf => {
             const assetWindow = document.createElement('div');
             assetWindow.className = 'asset-window';
+            assetWindow.style.zIndex = maxZIndex++;
             assetWindow.style.resize = 'both';
             assetWindow.style.overflow = 'hidden';
 
@@ -718,6 +721,7 @@ function makeDraggable(element) {
         // Select current asset
         selectedAsset = element;
         element.classList.add('selected');
+        element.style.zIndex = maxZIndex++;
 
         isDragging = true;
         dragStart = {
