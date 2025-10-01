@@ -7,10 +7,6 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 ---
 
 ## Bugs / Immediate Improvements
-- [ ] **Deletion:** No way to delete drawn items or asset windows.
-- [ ] **Object Styling:** Drawn items (pen, shapes) look flat. They should have a shadow or outline to match the asset windows and look like they are sitting on the table.
-- [ ] **Selection:** Pen drawings are not selectable/movable.
-- [ ] **Deselection:** No way to deselect an item other than clicking on another item or drawing a new one. An 'Escape' key press or clicking the canvas background should work.
 - [ ] **Z-index:** New windows always appear on top, but there's no way to control the stacking order (bring to front/send to back).
 - [ ] **Resize:** Asset windows are not resizable.
 
@@ -22,7 +18,7 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 - [x] Infinite 2D canvas.
 - [x] Navigation: Mouse pan + scroll zoom, WASD movement.
 - [x] Background "table skin" texture (default: green felt).
-- [ ] Zoom in and out on the table with mouse or keyboard input.
+- [x] Zoom in and out on the table with mouse or keyboard input.
 
 ### Phase 2 - Asset Handling
 - [x] Drag-and-drop local files (images, PDFs) onto the table.
@@ -45,11 +41,10 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 - [x] Tools: pen, shapes (rect, circle), text labels.
 - [ ] Change the width of the lines.
 - [ ] **Editable objects:**
-    - [x] Select, move (for shapes and text).
-    - [ ] Delete.
+    - [x] Select, move (for all shapes, including pen drawings).
+    - [x] Delete.
     - [ ] Lock/unlock.
     - [ ] Recolor.
-    - [ ] Select pen drawings.
 - [ ] Text manipulation (size, font, rotation).
 - [ ] Multi-select, group/ungroup.
 - [ ] Save annotations with session data.
