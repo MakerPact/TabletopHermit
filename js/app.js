@@ -3,6 +3,7 @@
 // Main application entry point.
 // This module imports all other modules and initializes the application.
 
+import { state } from './state.js';
 import { resizeCanvas } from './canvas.js';
 import { setActiveTool } from './ui.js';
 import { initEventListeners } from './events.js';
@@ -26,6 +27,9 @@ function main() {
 
     // Set the default tool to 'select' on startup.
     setActiveTool('select');
+
+    // Expose state for debugging and testing purposes
+    window.state = state;
 
     console.log("Welcome to the Virtual Tabletop! Refactored edition.");
 }

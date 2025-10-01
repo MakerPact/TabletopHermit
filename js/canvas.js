@@ -52,10 +52,6 @@ export function redrawCanvas() {
 
     state.drawingActions.forEach(action => drawAction(action, ctx.drawing));
 
-    if (state.previewAction) {
-        drawAction(state.previewAction, ctx.drawing);
-    }
-
     ctx.drawing.restore(); // Restore context to remove shadow for selection highlight
 
     drawSelection();

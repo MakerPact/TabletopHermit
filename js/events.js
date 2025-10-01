@@ -32,11 +32,21 @@ export function initEventListeners() {
 
     // UI Panel events
     dom.toolbar.addEventListener('click', onToolbarClick);
+    initDrawingControlEvents();
     initGridControlEvents();
     initializePanels();
 
     // Asset-related events (like file drops)
     initAssetListeners();
+}
+
+function initDrawingControlEvents() {
+    dom.drawingColor.addEventListener('input', (e) => {
+        state.drawingColor = e.target.value;
+    });
+    dom.lineWidth.addEventListener('input', (e) => {
+        state.lineWidth = parseInt(e.target.value, 10);
+    });
 }
 
 // --- Event Handler Functions ---
@@ -49,6 +59,8 @@ function onDrawingCanvasMouseDown(e) {
     if (state.currentTool === 'select') {
         handleSelectMouseDown(worldX, worldY);
     } else { // Drawing tools
+        // Stop propagation to prevent this event from triggering the pan listener on the table container
+        e.stopPropagation();
         handleDrawingMouseDown(worldX, worldY);
     }
     redrawCanvas();
@@ -73,10 +85,7 @@ function onDrawingCanvasMouseMove(e) {
 
 function onDrawingCanvasMouseUp() {
     if (state.isDrawing) {
-        if (state.previewAction) {
-            state.drawingActions.push(state.previewAction);
-            state.previewAction = null;
-        }
+        // The shape is already in the drawingActions array, so we just need to stop drawing.
         state.isDrawing = false;
     }
     state.isResizingText = false;
@@ -86,7 +95,6 @@ function onDrawingCanvasMouseUp() {
 
 function onDrawingCanvasMouseLeave() {
     if (state.isDrawing) {
-        state.previewAction = null;
         state.isDrawing = false;
         redrawCanvas();
     }
@@ -239,12 +247,34 @@ function handleDrawingMouseDown(worldX, worldY) {
     state.isDrawing = true;
     state.startPos = { x: startX, y: startY };
 
-    if (state.currentTool === 'text') {
-        createText(startX, startY);
-        state.isDrawing = false; // Text tool doesn't "drag-draw"
-    } else if (state.currentTool === 'pen') {
-        state.drawingActions.push({ type: 'pen', points: [{ x: startX, y: startY }], color: '#000', lineWidth: 2 });
+    let newAction = {
+        type: state.currentTool,
+        color: state.drawingColor,
+        lineWidth: state.lineWidth,
+    };
+
+    switch (state.currentTool) {
+        case 'pen':
+            newAction.points = [{ x: startX, y: startY }];
+            break;
+        case 'rect':
+            newAction.x = startX;
+            newAction.y = startY;
+            newAction.width = 0;
+            newAction.height = 0;
+            break;
+        case 'circle':
+            newAction.x = startX;
+            newAction.y = startY;
+            newAction.radius = 0;
+            break;
+        case 'text':
+            createText(startX, startY);
+            state.isDrawing = false; // Text tool doesn't "drag-draw"
+            return; // Don't add a drawing action yet
     }
+
+    state.drawingActions.push(newAction);
 }
 
 function handleDragSelection(worldX, worldY) {
@@ -279,20 +309,22 @@ function handleDrawing(worldX, worldY) {
     const startX = state.startPos.x;
     const startY = state.startPos.y;
 
+    const currentAction = state.drawingActions[state.drawingActions.length - 1];
+    if (!currentAction || currentAction.type !== state.currentTool) return;
+
     switch (state.currentTool) {
         case 'pen':
-            const lastAction = state.drawingActions[state.drawingActions.length - 1];
-            const lastPoint = lastAction.points[lastAction.points.length - 1];
+            const lastPoint = currentAction.points[currentAction.points.length - 1];
             if (lastPoint.x !== currentX || lastPoint.y !== currentY) {
-                lastAction.points.push({ x: currentX, y: currentY });
+                currentAction.points.push({ x: currentX, y: currentY });
             }
             break;
         case 'rect':
-            state.previewAction = { type: 'rect', x: startX, y: startY, width: currentX - startX, height: currentY - startY, color: '#000', lineWidth: 2 };
+            currentAction.width = currentX - startX;
+            currentAction.height = currentY - startY;
             break;
         case 'circle':
-            const radius = Math.sqrt(Math.pow(currentX - startX, 2) + Math.pow(currentY - startY, 2));
-            state.previewAction = { type: 'circle', x: startX, y: startY, radius, color: '#000', lineWidth: 2 };
+            currentAction.radius = Math.sqrt(Math.pow(currentX - startX, 2) + Math.pow(currentY - startY, 2));
             break;
     }
 }

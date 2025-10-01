@@ -14,12 +14,32 @@ body, html {
     background-color: #fff;
     border: 1px solid #000;
     padding: 5px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
 }
 
-#toolbar button {
-    margin: 2px;
+#toolbar button, #toolbar input {
+    margin: 2px 5px;
     padding: 5px;
     cursor: pointer;
+}
+
+#toolbar input[type="color"] {
+    padding: 0;
+    border: none;
+    width: 25px;
+    height: 25px;
+}
+
+#toolbar input[type="range"] {
+    width: 80px;
+}
+
+.tool-separator {
+    border-left: 1px solid #ccc;
+    height: 25px;
+    margin: 0 5px;
 }
 
 #toolbar button.active {
@@ -181,6 +201,13 @@ body, html {
     border-bottom-right-radius: 0;
 }
 
+#layers-panel {
+    top: 75px; /* Position below the toolbar */
+    left: 10px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
 .panel-dragger {
     position: absolute;
     transition: transform 0.3s ease-in-out;
@@ -212,8 +239,16 @@ body, html {
     border-right: none;
 }
 
+#layers-panel .panel-dragger {
+    right: -21px;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-left: none;
+}
+
+
 /* Collapsed States */
-#toolbar.collapsed {
+#toolbar.collapsed, #layers-panel.collapsed {
     transform: translateX(calc(-100% - 12px));
 }
 
@@ -221,7 +256,7 @@ body, html {
     transform: translateX(calc(100% + 12px));
 }
 
-#toolbar.collapsed .panel-dragger {
+#toolbar.collapsed .panel-dragger, #layers-panel.collapsed .panel-dragger {
     transform: translateY(-50%) rotate(180deg);
 }
 

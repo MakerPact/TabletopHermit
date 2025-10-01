@@ -13,11 +13,22 @@
         <button id="rect-tool">Rectangle</button>
         <button id="circle-tool">Circle</button>
         <button id="text-tool">Text</button>
+        <div class="tool-separator"></div>
+        <input type="color" id="drawing-color" value="#000000" title="Drawing Color">
+        <input type="range" id="line-width" min="1" max="50" value="2" title="Line Width">
+        <div class="tool-separator"></div>
         <button id="select-tool">Select</button>
         <button id="delete-tool">Delete</button>
         <button id="upload-tool">Upload Files</button>
     </div>
     <input type="file" id="file-input" multiple style="display: none;" />
+    <div id="layers-panel" class="panel">
+        <div class="panel-dragger">◀</div>
+        <h3>Layers</h3>
+        <div class="layer-list">
+            <p>Layer management coming soon!</p>
+        </div>
+    </div>
     <div id="grid-controls" class="panel">
         <div class="panel-dragger">▶</div>
         <h3>Grid Settings</h3>

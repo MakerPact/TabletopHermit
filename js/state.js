@@ -8,6 +8,8 @@ export const dom = {
     tabletop: document.getElementById('tabletop'),
     assetLayer: document.getElementById('asset-layer'),
     toolbar: document.getElementById('toolbar'),
+    drawingColor: document.getElementById('drawing-color'),
+    lineWidth: document.getElementById('line-width'),
     gridCanvas: document.getElementById('grid-canvas'),
     drawingCanvas: document.getElementById('drawing-canvas'),
     fileInput: document.getElementById('file-input'),
@@ -48,7 +50,8 @@ export const state = {
 
     // Drawing state
     drawingActions: [],
-    previewAction: null,
+    drawingColor: '#000000',
+    lineWidth: 2,
 
     // Temporary state for interactions
     startPos: { x: 0, y: 0 }, // For panning and drawing
