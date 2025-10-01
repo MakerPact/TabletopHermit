@@ -3,8 +3,9 @@
 // This module contains functions related to the specific tools,
 // such as selection, deletion, and text creation.
 
-import { state, ctx } from './state.js';
+import { state, getCtx } from './state.js';
 import { redrawCanvas } from './canvas.js';
+import { getSnapPosition } from './grid.js';
 
 /**
  * Finds the topmost drawing action at a given world coordinate.
@@ -62,7 +63,7 @@ export function getActionAtPosition(worldX, worldY) {
  * @returns {boolean} True if the point is on the handle.
  */
 export function isPointOnResizeHandle(x, y) {
-    if (!state.selectedAction || state.selectedAction.type !== 'text' || !state.textResizeHandle) {
+    if (state.selectedActions.length !== 1 || state.selectedActions[0].type !== 'text' || !state.textResizeHandle) {
         return false;
     }
 
@@ -126,31 +127,19 @@ export function createText(x, y) {
  * Deletes the currently selected drawing object or asset.
  */
 export function deleteSelected() {
-    if (state.selectedAction) {
-        const index = state.drawingActions.indexOf(state.selectedAction);
-        if (index > -1) {
-            state.drawingActions.splice(index, 1);
-        }
-        state.selectedAction = null;
-        redrawCanvas();
-    } else if (state.selectedAsset) {
-        state.selectedAsset.remove();
-        state.selectedAsset = null;
-    }
+    state.drawingActions = state.drawingActions.filter(action => !state.selectedActions.includes(action) || action.locked);
+    state.selectedActions = state.selectedActions.filter(action => action.locked);
+    redrawCanvas();
 }
 
 /**
  * Toggles the locked state of the currently selected drawing object.
  */
 export function toggleLockSelected() {
-    if (state.selectedAction) {
-        state.selectedAction.locked = !state.selectedAction.locked;
-        // Optional: Add a visual indicator for locked status later
-        redrawCanvas();
-        console.log(`Object ${state.selectedAction.locked ? 'locked' : 'unlocked'}.`);
-    } else {
-        console.log("No object selected to lock/unlock.");
-    }
+    state.selectedActions.forEach(action => {
+        action.locked = !action.locked;
+    });
+    redrawCanvas();
 }
 
 /**
@@ -158,8 +147,8 @@ export function toggleLockSelected() {
  */
 export function deselectAll() {
     let needsRedraw = false;
-    if (state.selectedAction) {
-        state.selectedAction = null;
+    if (state.selectedActions.length > 0) {
+        state.selectedActions = [];
         needsRedraw = true;
     }
     if (state.selectedAsset) {
@@ -169,4 +158,232 @@ export function deselectAll() {
     if (needsRedraw) {
         redrawCanvas();
     }
+}
+
+export function handleDrawingMouseDown(worldX, worldY) {
+    deselectAll();
+    const snapped = getSnapPosition(worldX, worldY);
+    const startX = snapped.x;
+    const startY = snapped.y;
+
+    state.isDrawing = true;
+    state.startPos = { x: startX, y: startY };
+
+    let newAction = {
+        type: state.currentTool,
+        color: state.drawingColor,
+        lineWidth: state.lineWidth,
+        layerId: state.activeLayerId,
+    };
+
+    switch (state.currentTool) {
+        case 'pen':
+            newAction.points = [{ x: startX, y: startY }];
+            break;
+        case 'rect':
+            newAction.x = startX;
+            newAction.y = startY;
+            newAction.width = 0;
+            newAction.height = 0;
+            break;
+        case 'circle':
+            newAction.x = startX;
+            newAction.y = startY;
+            newAction.radius = 0;
+            break;
+        case 'text':
+            createText(startX, startY);
+            state.isDrawing = false; // Text tool doesn't "drag-draw"
+            return; // Don't add a drawing action yet
+    }
+
+    state.drawingActions.push(newAction);
+    redrawCanvas();
+}
+
+export function handleDrawingMouseMove(worldX, worldY) {
+    if (!state.isDrawing) return;
+
+    const snapped = getSnapPosition(worldX, worldY);
+    const currentX = snapped.x;
+    const currentY = snapped.y;
+    const startX = state.startPos.x;
+    const startY = state.startPos.y;
+
+    const currentAction = state.drawingActions[state.drawingActions.length - 1];
+    if (!currentAction || currentAction.type !== state.currentTool) return;
+
+    switch (state.currentTool) {
+        case 'pen':
+            const lastPoint = currentAction.points[currentAction.points.length - 1];
+            if (lastPoint.x !== currentX || lastPoint.y !== currentY) {
+                currentAction.points.push({ x: currentX, y: currentY });
+            }
+            break;
+        case 'rect':
+            currentAction.width = currentX - startX;
+            currentAction.height = currentY - startY;
+            break;
+        case 'circle':
+            currentAction.radius = Math.sqrt(Math.pow(currentX - startX, 2) + Math.pow(currentY - startY, 2));
+            break;
+    }
+    redrawCanvas();
+}
+
+export function handleDrawingMouseUp() {
+    state.isDrawing = false;
+    redrawCanvas();
+}
+
+export function handleSelectMouseDown(worldX, worldY, shiftKey) {
+    if (state.selectedAsset) {
+        state.selectedAsset.classList.remove('selected');
+        state.selectedAsset = null;
+    }
+
+    const actionUnderMouse = getActionAtPosition(worldX, worldY);
+
+    if (actionUnderMouse && actionUnderMouse.locked) {
+        if (!shiftKey) {
+            deselectAll();
+        }
+        if (!state.selectedActions.includes(actionUnderMouse)) {
+            state.selectedActions.push(actionUnderMouse);
+        }
+        redrawCanvas();
+        return;
+    }
+
+    if (state.selectedActions.length === 1 && isPointOnResizeHandle(worldX, worldY)) {
+        const layer = state.layers.find(l => l.id === state.selectedActions[0].layerId);
+        if (state.selectedActions[0].locked || (layer && layer.locked)) {
+            console.log("Cannot resize a locked object.");
+            return;
+        }
+        state.isResizingText = true;
+        state.isDraggingSelection = false;
+        const tempCtx = document.createElement('canvas').getContext('2d');
+        tempCtx.font = `${state.selectedActions[0].fontSize}px ${state.selectedActions[0].fontFamily}`;
+        state.resizeStart = {
+            x: worldX,
+            fontSize: state.selectedActions[0].fontSize,
+            width: tempCtx.measureText(state.selectedActions[0].text).width
+        };
+        return;
+    }
+
+    if (actionUnderMouse) {
+        const layer = state.layers.find(l => l.id === actionUnderMouse.layerId);
+        if (layer && layer.locked) {
+            console.log("This object or its layer is locked.");
+            if (!shiftKey) {
+                deselectAll();
+            }
+            return;
+        }
+        if (shiftKey) {
+            if (state.selectedActions.includes(actionUnderMouse)) {
+                state.selectedActions = state.selectedActions.filter(a => a !== actionUnderMouse);
+            } else {
+                state.selectedActions.push(actionUnderMouse);
+            }
+        } else {
+            if (!state.selectedActions.includes(actionUnderMouse)) {
+                state.selectedActions = [actionUnderMouse];
+            }
+        }
+    } else {
+        if (!shiftKey) {
+            deselectAll();
+        }
+    }
+
+    if (state.selectedActions.length > 0) {
+        state.isDraggingSelection = true;
+        state.dragLastPos = { x: worldX, y: worldY };
+    }
+    redrawCanvas();
+}
+
+export function handleSelectMouseMove(worldX, worldY) {
+    if (state.selectedActions.some(a => a.locked)) return;
+    if (state.isDraggingSelection) {
+        handleDragSelection(worldX, worldY);
+    } else if (state.isResizingText) {
+        handleResizeText(worldX);
+    }
+    redrawCanvas();
+}
+
+export function handleSelectMouseUp() {
+    state.isDraggingSelection = false;
+    state.isResizingText = false;
+    redrawCanvas();
+}
+
+function handleDragSelection(worldX, worldY) {
+    const dx = worldX - state.dragLastPos.x;
+    const dy = worldY - state.dragLastPos.y;
+    state.selectedActions.forEach(action => {
+        if (action.locked) return;
+        if (action.type === 'pen') {
+            action.points.forEach(p => { p.x += dx; p.y += dy; });
+        } else {
+            action.x += dx;
+            action.y += dy;
+        }
+    });
+    state.dragLastPos = { x: worldX, y: worldY };
+}
+
+function handleResizeText(worldX) {
+    if (state.selectedActions.length !== 1 || state.selectedActions[0].locked) return;
+    const action = state.selectedActions[0];
+    const dx = worldX - state.resizeStart.x;
+    const newWidth = state.resizeStart.width + dx;
+    if (state.resizeStart.width > 0) {
+        const scaleFactor = newWidth / state.resizeStart.width;
+        action.fontSize = Math.max(8, state.resizeStart.fontSize * scaleFactor);
+    }
+}
+
+export function groupSelected() {
+    if (state.selectedActions.length < 2) return;
+    const groupId = Date.now();
+    state.selectedActions.forEach(action => {
+        action.groupId = groupId;
+    });
+}
+
+export function ungroupSelected() {
+    state.selectedActions.forEach(action => {
+        delete action.groupId;
+    });
+}
+
+export function saveState() {
+    const data = JSON.stringify(state.drawingActions);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'vtt-session.json';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+export function loadState(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const data = JSON.parse(e.target.result);
+            state.drawingActions = data;
+            redrawCanvas();
+        } catch (error) {
+            console.error("Error parsing JSON file:", error);
+            alert("Failed to load session file. The file may be corrupted.");
+        }
+    };
+    reader.readAsText(file);
 }

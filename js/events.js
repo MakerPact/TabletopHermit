@@ -3,17 +3,18 @@
 // This module is the central hub for all user input event listeners.
 // It connects user actions to the appropriate functions in other modules.
 
-import { dom, state, ctx } from './state.js';
+import { state, getDom } from './state.js';
 import { resizeCanvas, setTransform, redrawCanvas } from './canvas.js';
-import { getSnapPosition, drawGrid } from './grid.js';
+import { drawGrid } from './grid.js';
 import { setActiveTool, initializePanels } from './ui.js';
 import { initAssetListeners } from './assets.js';
-import { getActionAtPosition, isPointOnResizeHandle, createText, deleteSelected, deselectAll, toggleLockSelected } from './tools.js';
+import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, groupSelected, ungroupSelected, saveState, loadState } from './tools.js';
 
 /**
  * Initializes all event listeners for the application.
  */
 export function initEventListeners() {
+    const dom = getDom();
     // Canvas drawing events
     dom.drawingCanvas.addEventListener('mousedown', onDrawingCanvasMouseDown);
     dom.drawingCanvas.addEventListener('mousemove', onDrawingCanvasMouseMove);
@@ -38,35 +39,42 @@ export function initEventListeners() {
 
     // Asset-related events (like file drops)
     initAssetListeners();
+
+    // Load functionality
+    const loadInput = document.getElementById('load-input');
+    loadInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            loadState(e.target.files[0]);
+        }
+    });
 }
 
 function initDrawingControlEvents() {
+    const dom = getDom();
     dom.drawingColor.addEventListener('input', (e) => {
-        const newColor = e.target.value;
-        state.drawingColor = newColor;
-
-        // If an object is selected, recolor it, respecting locks
-        if (state.selectedAction) {
-            const layer = state.layers.find(l => l.id === state.selectedAction.layerId);
-            if (layer && !layer.locked && !state.selectedAction.locked) {
-                state.selectedAction.color = newColor;
-                redrawCanvas();
+        state.drawingColor = e.target.value;
+        state.selectedActions.forEach(action => {
+            if (!action.locked) {
+                const layer = state.layers.find(l => l.id === action.layerId);
+                if (layer && !layer.locked) {
+                    action.color = state.drawingColor;
+                }
             }
-        }
+        });
+        redrawCanvas();
     });
 
     dom.lineWidth.addEventListener('input', (e) => {
-        const newWidth = parseInt(e.target.value, 10);
-        state.lineWidth = newWidth;
-
-        // If a shape is selected, change its line width, respecting locks
-        if (state.selectedAction && state.selectedAction.hasOwnProperty('lineWidth')) {
-            const layer = state.layers.find(l => l.id === state.selectedAction.layerId);
-            if (layer && !layer.locked && !state.selectedAction.locked) {
-                state.selectedAction.lineWidth = newWidth;
-                redrawCanvas();
+        state.lineWidth = parseInt(e.target.value, 10);
+        state.selectedActions.forEach(action => {
+            if (action.hasOwnProperty('lineWidth') && !action.locked) {
+                const layer = state.layers.find(l => l.id === action.layerId);
+                if (layer && !layer.locked) {
+                    action.lineWidth = state.lineWidth;
+                }
             }
-        }
+        });
+        redrawCanvas();
     });
 }
 
@@ -78,51 +86,42 @@ function onDrawingCanvasMouseDown(e) {
     let worldY = (y - state.view.y) / state.scale;
 
     if (state.currentTool === 'select') {
-        handleSelectMouseDown(worldX, worldY);
+        handleSelectMouseDown(worldX, worldY, e.shiftKey);
     } else { // Drawing tools
-        // Stop propagation to prevent this event from triggering the pan listener on the table container
         e.stopPropagation();
         handleDrawingMouseDown(worldX, worldY);
     }
-    redrawCanvas();
 }
 
 function onDrawingCanvasMouseMove(e) {
-    if (!state.isDrawing && !state.isDraggingSelection && !state.isResizingText) return;
-
     const [x, y] = [e.offsetX, e.offsetY];
     let worldX = (x - state.view.x) / state.scale;
     let worldY = (y - state.view.y) / state.scale;
 
-    if (state.isDraggingSelection) {
-        handleDragSelection(worldX, worldY);
-    } else if (state.isResizingText) {
-        handleResizeText(worldX);
-    } else if (state.isDrawing) {
-        handleDrawing(worldX, worldY);
+    if (state.currentTool === 'select') {
+        handleSelectMouseMove(worldX, worldY);
+    } else { // Drawing tools
+        handleDrawingMouseMove(worldX, worldY);
     }
-    redrawCanvas();
 }
 
 function onDrawingCanvasMouseUp() {
-    if (state.isDrawing) {
-        // The shape is already in the drawingActions array, so we just need to stop drawing.
-        state.isDrawing = false;
+    if (state.currentTool === 'select') {
+        handleSelectMouseUp();
+    } else { // Drawing tools
+        handleDrawingMouseUp();
     }
-    state.isResizingText = false;
-    state.isDraggingSelection = false;
-    redrawCanvas();
 }
 
 function onDrawingCanvasMouseLeave() {
     if (state.isDrawing) {
-        state.isDrawing = false;
-        redrawCanvas();
+        handleDrawingMouseUp();
     }
     state.isDraggingSelection = false;
 }
 
 function onTableContainerMouseDown(e) {
+    const dom = getDom();
     // Pan only when a non-select tool is active or when clicking not on an asset/UI element
     if (state.currentTool !== 'select' && !e.target.closest('.asset-window, .panel')) {
         e.preventDefault();
@@ -140,6 +139,7 @@ function onTableContainerMouseMove(e) {
 }
 
 function onWindowMouseUp() {
+    const dom = getDom();
     if (state.panning) {
         state.panning = false;
         dom.tableContainer.style.cursor = 'grab';
@@ -188,21 +188,40 @@ function onKeyDown(e) {
 }
 
 function onToolbarClick(e) {
+    const dom = getDom();
     if (e.target.tagName === 'BUTTON') {
         const tool = e.target.id.replace('-tool', '');
-        if (tool === 'delete') {
-            deleteSelected();
-        } else if (tool === 'lock') {
-            toggleLockSelected();
-        } else if (tool === 'upload') {
-            dom.fileInput.click();
-        } else {
-            setActiveTool(tool);
+        switch (tool) {
+            case 'delete':
+                deleteSelected();
+                break;
+            case 'lock':
+                toggleLockSelected();
+                break;
+            case 'group':
+                groupSelected();
+                break;
+            case 'ungroup':
+                ungroupSelected();
+                break;
+            case 'save':
+                saveState();
+                break;
+            case 'load':
+                document.getElementById('load-input').click();
+                break;
+            case 'upload':
+                dom.fileInput.click();
+                break;
+            default:
+                setActiveTool(tool);
+                break;
         }
     }
 }
 
 function initGridControlEvents() {
+    const dom = getDom();
     dom.gridControls.snap.addEventListener('change', (e) => {
         state.grid.snap = e.target.checked;
     });
@@ -226,153 +245,6 @@ function initGridControlEvents() {
         state.grid.opacity = parseFloat(e.target.value);
         drawGrid();
     });
-}
-
-// --- Helper Functions for Event Handlers ---
-
-function handleSelectMouseDown(worldX, worldY) {
-    if (state.selectedAsset) {
-        state.selectedAsset.classList.remove('selected');
-        state.selectedAsset = null;
-    }
-
-    // Check for resize handle click first, but respect locks.
-    if (state.selectedAction && isPointOnResizeHandle(worldX, worldY)) {
-        const layer = state.layers.find(l => l.id === state.selectedAction.layerId);
-        if (state.selectedAction.locked || (layer && layer.locked)) {
-            console.log("Cannot resize a locked object.");
-            return;
-        }
-        state.isResizingText = true;
-        state.isDraggingSelection = false;
-        const tempCtx = document.createElement('canvas').getContext('2d');
-        tempCtx.font = `${state.selectedAction.fontSize}px ${state.selectedAction.fontFamily}`;
-        state.resizeStart = {
-            x: worldX,
-            fontSize: state.selectedAction.fontSize,
-            width: tempCtx.measureText(state.selectedAction.text).width
-        };
-        return;
-    }
-
-    const actionUnderMouse = getActionAtPosition(worldX, worldY);
-
-    // If an object is under the mouse, check if it's locked before selecting
-    if (actionUnderMouse) {
-        const layer = state.layers.find(l => l.id === actionUnderMouse.layerId);
-        if (actionUnderMouse.locked || (layer && layer.locked)) {
-            console.log("This object or its layer is locked.");
-            deselectAll(); // Deselect any previously selected item
-            return; // Do not select the locked item
-        }
-    }
-
-    state.selectedAction = actionUnderMouse;
-
-    if (state.selectedAction) {
-        state.isDraggingSelection = true;
-        if (state.selectedAction.type === 'pen') {
-            state.dragLastPos = { x: worldX, y: worldY };
-        } else {
-            state.selectionOffset = { x: worldX - state.selectedAction.x, y: worldY - state.selectedAction.y };
-        }
-    }
-}
-
-function handleDrawingMouseDown(worldX, worldY) {
-    deselectAll();
-    const snapped = getSnapPosition(worldX, worldY);
-    const startX = snapped.x;
-    const startY = snapped.y;
-
-    state.isDrawing = true;
-    state.startPos = { x: startX, y: startY };
-
-    let newAction = {
-        type: state.currentTool,
-        color: state.drawingColor,
-        lineWidth: state.lineWidth,
-        layerId: state.activeLayerId,
-    };
-
-    switch (state.currentTool) {
-        case 'pen':
-            newAction.points = [{ x: startX, y: startY }];
-            break;
-        case 'rect':
-            newAction.x = startX;
-            newAction.y = startY;
-            newAction.width = 0;
-            newAction.height = 0;
-            break;
-        case 'circle':
-            newAction.x = startX;
-            newAction.y = startY;
-            newAction.radius = 0;
-            break;
-        case 'text':
-            createText(startX, startY);
-            state.isDrawing = false; // Text tool doesn't "drag-draw"
-            return; // Don't add a drawing action yet
-    }
-
-    state.drawingActions.push(newAction);
-}
-
-function handleDragSelection(worldX, worldY) {
-    if (state.selectedAction && state.selectedAction.locked) {
-        return; // Do not drag locked objects
-    }
-
-    const action = state.selectedAction;
-    if (action.type === 'pen') {
-        const dx = worldX - state.dragLastPos.x;
-        const dy = worldY - state.dragLastPos.y;
-        action.points.forEach(p => { p.x += dx; p.y += dy; });
-        state.dragLastPos = { x: worldX, y: worldY };
-    } else {
-        let newX = worldX - state.selectionOffset.x;
-        let newY = worldY - state.selectionOffset.y;
-        const snapped = getSnapPosition(newX, newY);
-        action.x = snapped.x;
-        action.y = snapped.y;
-    }
-}
-
-function handleResizeText(worldX) {
-    const dx = worldX - state.resizeStart.x;
-    const newWidth = state.resizeStart.width + dx;
-    if (state.resizeStart.width > 0) {
-        const scaleFactor = newWidth / state.resizeStart.width;
-        state.selectedAction.fontSize = Math.max(8, state.resizeStart.fontSize * scaleFactor);
-    }
-}
-
-function handleDrawing(worldX, worldY) {
-    const snapped = getSnapPosition(worldX, worldY);
-    const currentX = snapped.x;
-    const currentY = snapped.y;
-    const startX = state.startPos.x;
-    const startY = state.startPos.y;
-
-    const currentAction = state.drawingActions[state.drawingActions.length - 1];
-    if (!currentAction || currentAction.type !== state.currentTool) return;
-
-    switch (state.currentTool) {
-        case 'pen':
-            const lastPoint = currentAction.points[currentAction.points.length - 1];
-            if (lastPoint.x !== currentX || lastPoint.y !== currentY) {
-                currentAction.points.push({ x: currentX, y: currentY });
-            }
-            break;
-        case 'rect':
-            currentAction.width = currentX - startX;
-            currentAction.height = currentY - startY;
-            break;
-        case 'circle':
-            currentAction.radius = Math.sqrt(Math.pow(currentX - startX, 2) + Math.pow(currentY - startY, 2));
-            break;
-    }
 }
 
 function zoomAtCenter(delta) {
