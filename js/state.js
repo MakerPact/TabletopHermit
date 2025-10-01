@@ -1,0 +1,83 @@
+// js/state.js
+
+// A central place for all mutable state in the application.
+
+// DOM Element references
+export const dom = {
+    tableContainer: document.getElementById('table-container'),
+    tabletop: document.getElementById('tabletop'),
+    assetLayer: document.getElementById('asset-layer'),
+    toolbar: document.getElementById('toolbar'),
+    drawingColor: document.getElementById('drawing-color'),
+    lineWidth: document.getElementById('line-width'),
+    layersPanel: document.getElementById('layers-panel'),
+    layerList: document.querySelector('#layers-panel .layer-list'),
+    gridCanvas: document.getElementById('grid-canvas'),
+    drawingCanvas: document.getElementById('drawing-canvas'),
+    fileInput: document.getElementById('file-input'),
+    // Grid control panel elements
+    gridControls: {
+        type: document.getElementById('grid-type'),
+        visible: document.getElementById('grid-visible'),
+        color: document.getElementById('grid-color'),
+        size: document.getElementById('grid-size'),
+        opacity: document.getElementById('grid-opacity'),
+        snap: document.getElementById('grid-snap'),
+    }
+};
+
+// Canvas contexts, derived from DOM elements
+export const ctx = {
+    grid: dom.gridCanvas.getContext('2d'),
+    drawing: dom.drawingCanvas.getContext('2d'),
+};
+
+
+// Application State
+export const state = {
+    // Tool and selection state
+    currentTool: 'select',
+    selectedAction: null,
+    selectedAsset: null,
+
+    // Viewport state
+    scale: 1,
+    view: { x: 0, y: 0 },
+
+    // User interaction state
+    panning: false,
+    isDrawing: false,
+    isDraggingSelection: false,
+    isResizingText: false,
+
+    // Drawing state
+    drawingActions: [],
+    drawingColor: '#000000',
+    lineWidth: 2,
+
+    // Temporary state for interactions
+    startPos: { x: 0, y: 0 }, // For panning and drawing
+    dragLastPos: { x: 0, y: 0 }, // For dragging pen strokes
+    selectionOffset: { x: 0, y: 0 }, // For dragging shapes
+    resizeStart: {}, // For resizing text
+    textResizeHandle: null, // For text resize handle rendering
+
+    // Asset state
+    maxZIndex: 10,
+
+    // Grid settings
+    grid: {
+        type: 'square',
+        visible: true,
+        color: '#000000',
+        size: 50,
+        opacity: 0.5,
+        snap: false
+    },
+
+    // Layer state
+    layers: [
+        { id: Date.now(), name: 'Layer 1', visible: true, locked: false }
+    ],
+    activeLayerId: null, // Will be set to the first layer's ID on init
+};

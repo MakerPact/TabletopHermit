@@ -14,12 +14,32 @@ body, html {
     background-color: #fff;
     border: 1px solid #000;
     padding: 5px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
 }
 
-#toolbar button {
-    margin: 2px;
+#toolbar button, #toolbar input {
+    margin: 2px 5px;
     padding: 5px;
     cursor: pointer;
+}
+
+#toolbar input[type="color"] {
+    padding: 0;
+    border: none;
+    width: 25px;
+    height: 25px;
+}
+
+#toolbar input[type="range"] {
+    width: 80px;
+}
+
+.tool-separator {
+    border-left: 1px solid #ccc;
+    height: 25px;
+    margin: 0 5px;
 }
 
 #toolbar button.active {
@@ -89,6 +109,9 @@ body, html {
     box-shadow: 0 0 10px rgba(0,0,0,0.5);
     min-width: 100px;
     min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Prevent content from spilling out during resize */
 }
 
 .asset-window.selected {
@@ -104,17 +127,20 @@ body, html {
     font-family: sans-serif;
     font-size: 14px;
     border-bottom: 1px solid #000;
+    flex-shrink: 0;
 }
 
 .asset-window .content {
-    width: 100%;
-    height: calc(100% - 29px); /* 29px is header height */
-    overflow: hidden;
+    flex-grow: 1;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-.asset-window img {
-    width: 100%;
-    height: 100%;
+.asset-window img, .asset-window .content canvas {
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
 }
 
@@ -124,10 +150,29 @@ body, html {
     align-items: center;
     padding: 5px;
     background-color: #f1f1f1;
+    flex-shrink: 0;
+    border-bottom: 1px solid #ddd;
 }
 
 .pdf-controls button, .pdf-controls span {
     margin: 0 5px;
+}
+
+.resizer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 15px;
+    height: 15px;
+    cursor: nwse-resize;
+    background-color: #ddd;
+    border-top: 1px solid #000;
+    border-left: 1px solid #000;
+    opacity: 0.5;
+}
+
+.resizer:hover {
+    opacity: 1;
 }
 
 /* --- Panel Styles --- */
@@ -154,6 +199,13 @@ body, html {
     right: 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
+}
+
+#layers-panel {
+    top: 75px; /* Position below the toolbar */
+    left: 10px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
 }
 
 .panel-dragger {
@@ -187,8 +239,16 @@ body, html {
     border-right: none;
 }
 
+#layers-panel .panel-dragger {
+    right: -21px;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-left: none;
+}
+
+
 /* Collapsed States */
-#toolbar.collapsed {
+#toolbar.collapsed, #layers-panel.collapsed {
     transform: translateX(calc(-100% - 12px));
 }
 
@@ -196,10 +256,80 @@ body, html {
     transform: translateX(calc(100% + 12px));
 }
 
-#toolbar.collapsed .panel-dragger {
+#toolbar.collapsed .panel-dragger, #layers-panel.collapsed .panel-dragger {
     transform: translateY(-50%) rotate(180deg);
 }
 
 #grid-controls.collapsed .panel-dragger {
     transform: translateY(-50%) rotate(180deg);
+}
+
+/* --- Layer Panel Styles --- */
+.layer-list {
+    margin-top: 10px;
+    min-width: 150px;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 2px;
+}
+
+.layer-item {
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    margin-bottom: 2px;
+    font-family: sans-serif;
+    font-size: 14px;
+}
+
+.layer-item:hover {
+    background-color: #f0f0f0;
+}
+
+.layer-item.active {
+    background-color: #d0e0ff;
+    border-color: #a0c0ff;
+}
+
+.layer-item .layer-name {
+    flex-grow: 1;
+    padding: 0 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.layer-item .layer-visibility,
+.layer-item .layer-lock {
+    cursor: pointer;
+    padding: 0 4px;
+    font-size: 16px;
+    user-select: none; /* Prevent text selection on icon click */
+}
+
+.layer-item.locked .layer-lock {
+    color: #f00;
+}
+
+.layer-item.hidden .layer-visibility {
+    text-decoration: line-through;
+    color: #aaa;
+}
+
+.layer-controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    border-top: 1px solid #ccc;
+    padding-top: 5px;
+}
+
+.layer-controls button {
+    margin-left: 5px;
+    padding: 2px 8px;
+    font-size: 16px;
+    line-height: 1;
 }

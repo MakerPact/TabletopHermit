@@ -13,11 +13,27 @@
         <button id="rect-tool">Rectangle</button>
         <button id="circle-tool">Circle</button>
         <button id="text-tool">Text</button>
+        <div class="tool-separator"></div>
+        <input type="color" id="drawing-color" value="#000000" title="Drawing Color">
+        <input type="range" id="line-width" min="1" max="50" value="2" title="Line Width">
+        <div class="tool-separator"></div>
         <button id="select-tool">Select</button>
+        <button id="lock-tool">Lock</button>
         <button id="delete-tool">Delete</button>
         <button id="upload-tool">Upload Files</button>
     </div>
     <input type="file" id="file-input" multiple style="display: none;" />
+    <div id="layers-panel" class="panel">
+        <div class="panel-dragger">◀</div>
+        <h3>Layers</h3>
+        <div class="layer-list">
+            <!-- Layer items will be dynamically inserted here -->
+        </div>
+        <div class="layer-controls">
+            <button id="add-layer-btn">+</button>
+            <button id="delete-layer-btn">-</button>
+        </div>
+    </div>
     <div id="grid-controls" class="panel">
         <div class="panel-dragger">▶</div>
         <h3>Grid Settings</h3>
@@ -40,6 +56,6 @@
         <div id="asset-layer"></div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
-    <script src="script.js"></script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
