@@ -21,6 +21,7 @@ let selectedAction = null;
 let selectedAsset = null;
 let isDraggingSelection = false;
 let selectionOffsetX, selectionOffsetY;
+let dragLastX = 0, dragLastY = 0;
 
 // Grid State
 let gridSettings = {
@@ -193,17 +194,50 @@ function redrawCanvas() {
             ctx.font = selectedAction.font;
             const metrics = ctx.measureText(selectedAction.text);
             ctx.strokeRect(selectedAction.x - 5, selectedAction.y - metrics.actualBoundingBoxAscent - 5, metrics.width + 10, metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + 10);
+        } else if (selectedAction.type === 'pen') {
+            if (selectedAction.points.length < 2) return; // Not enough points for a box
+
+            // Find the bounding box of the pen stroke
+            let minX = selectedAction.points[0].x;
+            let minY = selectedAction.points[0].y;
+            let maxX = selectedAction.points[0].x;
+            let maxY = selectedAction.points[0].y;
+
+            for (const point of selectedAction.points) {
+                minX = Math.min(minX, point.x);
+                minY = Math.min(minY, point.y);
+                maxX = Math.max(maxX, point.x);
+                maxY = Math.max(maxY, point.y);
+            }
+
+            const padding = 5; // 5px padding around the drawing
+            const lineWidth = selectedAction.lineWidth || 2;
+            ctx.strokeRect(
+                minX - padding - lineWidth / 2,
+                minY - padding - lineWidth / 2,
+                (maxX - minX) + (padding * 2) + lineWidth,
+                (maxY - minY) + (padding * 2) + lineWidth
+            );
         }
     }
 }
 
 function getActionAtPosition(worldX, worldY) {
     const hitCtx = document.createElement('canvas').getContext('2d');
+    // Iterate backwards to select the top-most item
     for (let i = drawingActions.length - 1; i >= 0; i--) {
         const action = drawingActions[i];
         hitCtx.beginPath();
 
-        if (action.type === 'rect') {
+        if (action.type === 'pen') {
+            action.points.forEach((p, j) => {
+                if (j === 0) hitCtx.moveTo(p.x, p.y);
+                else hitCtx.lineTo(p.x, p.y);
+            });
+            // Give a generous 10px buffer for clicking on lines
+            hitCtx.lineWidth = Math.max(action.lineWidth, 5) + (10 / scale);
+            if (hitCtx.isPointInStroke(worldX, worldY)) return action;
+        } else if (action.type === 'rect') {
             hitCtx.rect(action.x, action.y, action.width, action.height);
             if (hitCtx.isPointInPath(worldX, worldY)) return action;
         } else if (action.type === 'circle') {
@@ -212,10 +246,9 @@ function getActionAtPosition(worldX, worldY) {
         } else if (action.type === 'text') {
             hitCtx.font = action.font;
             const metrics = hitCtx.measureText(action.text);
-            if (worldX >= action.x && worldX <= action.x + metrics.width &&
-                worldY <= action.y && worldY >= action.y - metrics.actualBoundingBoxAscent) {
-                return action;
-            }
+            // Create a bounding box for the text for hit detection
+            hitCtx.rect(action.x, action.y - metrics.actualBoundingBoxAscent, metrics.width, metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
+            if (hitCtx.isPointInPath(worldX, worldY)) return action;
         }
     }
     return null;
@@ -240,8 +273,14 @@ drawingCanvas.addEventListener('mousedown', (e) => {
 
         if (selectedAction) {
             isDraggingSelection = true;
-            selectionOffsetX = worldX - selectedAction.x;
-            selectionOffsetY = worldY - selectedAction.y;
+            // For pen strokes, we'll use a different dragging mechanism
+            if (selectedAction.type === 'pen') {
+                dragLastX = worldX;
+                dragLastY = worldY;
+            } else {
+                selectionOffsetX = worldX - selectedAction.x;
+                selectionOffsetY = worldY - selectedAction.y;
+            }
         }
     } else { // Drawing tools
         // When starting a new drawing, deselect anything that was previously selected.
@@ -275,17 +314,30 @@ drawingCanvas.addEventListener('mousemove', (e) => {
     let worldY = (y - view.y) / scale;
 
     if (isDraggingSelection && selectedAction) {
-        let newX = worldX - selectionOffsetX;
-        let newY = worldY - selectionOffsetY;
+        if (selectedAction.type === 'pen') {
+            const dx = worldX - dragLastX;
+            const dy = worldY - dragLastY;
 
-        if (gridSettings.snap) {
-            const snapped = getSnapPosition(newX, newY);
-            newX = snapped.x;
-            newY = snapped.y;
+            for (const point of selectedAction.points) {
+                point.x += dx;
+                point.y += dy;
+            }
+
+            // Update the last drag position
+            dragLastX = worldX;
+            dragLastY = worldY;
+        } else { // Handle other shapes (rect, circle, text)
+            let newX = worldX - selectionOffsetX;
+            let newY = worldY - selectionOffsetY;
+
+            if (gridSettings.snap) {
+                const snapped = getSnapPosition(newX, newY);
+                newX = snapped.x;
+                newY = snapped.y;
+            }
+            selectedAction.x = newX;
+            selectedAction.y = newY;
         }
-        selectedAction.x = newX;
-        selectedAction.y = newY;
-
     } else if (isDrawing) {
         if (gridSettings.snap) {
             const snapped = getSnapPosition(worldX, worldY);
@@ -440,18 +492,20 @@ tabletop.addEventListener('mousemove', function (e) {
   setTransform();
 });
 
+function zoomAt(x, y, delta) {
+    const xs = (x - view.x) / scale;
+    const ys = (y - view.y) / scale;
+    const newScale = delta > 0 ? scale * 1.2 : scale / 1.2;
+    view.x = x - xs * newScale;
+    view.y = y - ys * newScale;
+    scale = newScale;
+    setTransform();
+}
+
 tabletop.addEventListener('wheel', function (e) {
   e.preventDefault();
-  const xs = (e.clientX - view.x) / scale;
-  const ys = (e.clientY - view.y) / scale;
   const delta = -e.deltaY;
-
-  (delta > 0) ? (scale *= 1.2) : (scale /= 1.2);
-
-  view.x = e.clientX - xs * scale;
-  view.y = e.clientY - ys * scale;
-
-  setTransform();
+  zoomAt(e.clientX, e.clientY, delta);
 });
 
 // --- Other Setup ---
@@ -770,6 +824,13 @@ window.addEventListener('keydown', function (e) {
             break;
         case 'escape':
             deselectAll();
+            break;
+        case '=': // Plus key
+        case '+':
+            zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1);
+            break;
+        case '-': // Minus key
+            zoomAt(window.innerWidth / 2, window.innerHeight / 2, -1);
             break;
     }
     setTransform();
