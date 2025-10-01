@@ -1,125 +1,85 @@
-Virtual Tabletop (Local, Browser- Based) - Development Outline
+# Virtual Tabletop (Local, Browser-Based) - Development Outline
 
-Core Concept
-
+## Core Concept
 A local-only, browser-based infinite tabletop simulator for solo TTRPG play.
 Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/resizable windows on the virtual table. Player interacts via pan/zoom controls, grid snapping, and scene bookmarks.
 
-TODO:
-Phase 1 - Core Table
+---
 
-[x] Infinite 2D canvas.
-[x] Navigation: Mouse pan + scroll zoom, WASD movement.
-[x] Background "table skin" texture (default: green felt).
-[ ] Zoom in and out on the table with mouse or keyboard input.
+## Bugs / Immediate Improvements
+- [ ] **PDF Drag-and-Drop:** Dragging a PDF onto the tabletop opens it in a new browser tab instead of on the canvas. Use the "Upload" button as a workaround.
+- [ ] **Z-index:** New windows always appear on top, but there's no way to control the stacking order (bring to front/send to back).
+- [ ] **Resize:** Asset windows are not resizable.
 
+---
 
-Phase 2 - Asset Handling
+## TODO
 
-[ ] Drag-and-drop local files (images, PDFs) onto the table. 
--  Needs testing.
-[ ] Objects appear in movable, resizable windows.
--  Needs testing.
-[ ] Supported assets:
--  Maps: JPG, PNG, PDF
--  render maps, tokens, and assets on table.
-  -  Needs testing.
-[ ] Tokens/Tiles: PNG, JPG
--  Needs testing.
+### Phase 1 - Core Table
+- [x] Infinite 2D canvas.
+- [x] Navigation: Mouse pan + scroll zoom, WASD movement.
+- [x] Background "table skin" texture (default: green felt).
+- [x] Zoom in and out on the table with mouse or keyboard input.
 
-[ ] Cards: numbered image sequences with back image
--  Button or some way of adding a folder full of images that will be used as cards
--  Button to refresh deck of cards
--  Button to shuffle cards [randomizing them]
--  render deck of cards on table.
--  Render indivisual cards on table.
--  button to recall all cards to deck.
+### Phase 2 - Asset Handling
+- [x] Drag-and-drop for images.
+- [x] Upload button for reliable multi-file import (images, PDFs).
+- [x] Objects appear in movable windows.
+- [ ] Objects appear in resizable windows.
+- [x] Supported assets: Maps (JPG, PNG), Books (PDF).
+- [ ] Tokens/Tiles: PNG, JPG (Should snap to grid centers).
+- [ ] **Cards:**
+    - [ ] UI for creating a deck from a folder of images.
+    - [ ] Shuffle, Draw, Discard, Recall all cards to deck.
+    - [ ] Render deck and individual cards on the table.
 
-[ ] Books: multi-page PDFs
--  button or some way of uploading PDF books to the table
--  Render PDF books on table
--  Add flip ability to the PDF books.[like a button to page right, an another to page left]
+### Phase 3 - Documents (PDFs)
+- [x] PDF rendering (PDF.js).
+- [x] Books/character sheets as draggable windows.
+- [x] Page navigation + zoom within the PDF viewer.
+- [ ] Overlay layer for notes/marks on top of PDFs.
 
+### Phase 4 - Drawing / Annotation Tools
+- [x] Tools: pen, shapes (rect, circle), text labels.
+- [ ] Change the width of the lines.
+- [ ] **Editable objects:**
+    - [x] Select, move (for all shapes, including pen drawings).
+    - [x] Delete.
+    - [ ] Lock/unlock.
+    - [ ] Recolor.
+- [ ] Text manipulation (size, font, rotation).
+- [ ] Multi-select, group/ungroup.
+- [ ] Save annotations with session data.
 
-Phase 3 - Documents
+### Phase 5 - Character Sheets
+- [ ] Import PDF/image background for character sheet.
+- [ ] Overlay of editable text/number/checkbox fields linked to the sheet.
+- [ ] Edit Mode (arrange fields) vs. Play Mode (enter data).
+- [ ] Values persist between sessions.
+- [ ] Export a "flattened" version of the sheet with overlay values.
 
-[ ] PDF rendering (PDF.js).
--  Needs testing. with all functions
-[ ] Books/character sheets as draggable windows.
--  Needs testing.
-[ ] Page navigation + zoom.
--  Needs testing.
-[ ] Overlay layer for notes/marks.
--  Needs testing.
+### Phase 6 - Grid System
+- [x] Adjustable grid: size, color, style (square/hex), visibility toggle.
+- [x] Snap to grid for drawing and moving objects.
 
-Phase 4 - Drawing / Annotation Tools
+### Phase 7 - Organization & UI
+- [x] Collapsible UI Panels (Toolbar, Grid Settings).
+- [ ] **Layers Panel:**
+    - [ ] UI to toggle visibility and lock layers (e.g., Background, Maps, Tokens, Annotations).
+- [ ] **Saved Scenes:**
+    - [ ] Hotkeys 1-9 to save/load camera position + zoom.
 
-[ ] Tools: pen, shapes, text labels.
-[ ] change the width of the lines
-[ ] Editable objects: select, move, delete, lock/unlock, recolor.
-[ ] select multiple objects
-[ ] select pen objects
-[ ] change text size, and text clear, rotation, manapulation.
-[ ] Multi-select, group/ungroup.
-[ ] Annotations tied to objects (map/sheet/table).
-[ ] save location and posision of assets, and assets state.
-[ ] Save annotations with session data.
+### Phase 8 - Table Skins
+- [ ] Customizable table backgrounds (large image or tiling pattern).
+- [ ] UI for selecting/uploading skins.
 
-Phase 5 - Character Sheets
+### Phase 9 - Session Management
+- [ ] Export/import session JSON file (saves entire state of objects, drawings, camera).
+- [ ] Option to export snapshots (PNG of current view).
 
-[ ] Import PDF/image background for charater sheet.
-[ ] make a overlay linked to the charatersheet to add text and checkboxes, ect.
-[ ] make the overlay move with the charatersheet object.
-[ ] add export ability to save the state of the charater sheet.
-[ ] Overlay editable text/number/checkbox fields on charatersheets
-[ ] Edit Mode (arrange fields) vs. Play Mode (enter data).
-[ ] Values persist between sessions.
-[ ] Multiple floating windows allowed, minimize/collapse supported.
+---
 
-Phase 6 - Tokens, Tiles, and Cards
-
-[ ] Tokens: draggable, resizable images.
-[ ] Tiles: align to snap grid.
-[ ] Cards: decks that shuffle, draw, discard.
-
-Phase 7 - Organization Tools
-
-Layers Panel (checkbox UI)
-
-[ ] Table Background
-[ ] able to change background, select strech or tile.
-[ ] Maps & PDFs
-[ ] Tokens & Cards
-[ ] Annotations
-
-Features: toggle show/hide, lock/unlock.
-
-Resizing & Snapping
-
-[ ] All objects resizable.
-[ ] Grid snap (global grid across table).
-[ ] Adjustable grid: size, color, style, visibility toggle.
-
-Saved Scenes
-
-[ ] Hotkeys 1-9 save/load camera position + zoom.
-[ ] Persist in session save.
-
-Phase 8 - Table Skins
-
-[ ] Customizable table backgrounds.
-[ ] Supports large single image OR infinitely tiling pattern.
-[ ] Default skins: felt, wood, stone, parchment.
-[ ] Custom uploads allowed.
-
-Phase 9 - Session Management
-
-[ ] Export/import session JSON file (saves entire state).
-[ ] Option to export snapshots: PNG table capture, filled sheet PDFs.
-
-Future Expansion
-
-[ ] In-app character sheet builder (layouts without JSON).
-[ ] Dice roller widget.
-[ ] Extended annotation features (brushes, layers).
-[ ] Multiplayer sync/network play.
+## Future Expansion
+- [ ] In-app character sheet builder.
+- [ ] Dice roller widget.
+- [ ] Multiplayer sync/network play.
