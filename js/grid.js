@@ -3,12 +3,14 @@
 // This module handles all logic related to the grid system, including
 // rendering the grid on its canvas and calculating snap positions.
 
-import { dom, ctx, state } from './state.js';
+import { state, getDom, getCtx } from './state.js';
 
 /**
  * Draws the grid on the grid canvas based on current settings.
  */
 export function drawGrid() {
+    const dom = getDom();
+    const ctx = getCtx();
     const context = ctx.grid;
     if (!state.grid.visible) {
         context.clearRect(0, 0, dom.gridCanvas.width, dom.gridCanvas.height);
@@ -38,6 +40,7 @@ export function drawGrid() {
  * @param {CanvasRenderingContext2D} context - The context to draw on.
  */
 function drawSquareGrid(context) {
+    const dom = getDom();
     const size = state.grid.size;
     const startX = Math.floor(-state.view.x / state.scale / size) * size;
     const startY = Math.floor(-state.view.y / state.scale / size) * size;
@@ -61,6 +64,7 @@ function drawSquareGrid(context) {
  * @param {CanvasRenderingContext2D} context - The context to draw on.
  */
 function drawHexGrid(context) {
+    const dom = getDom();
     const size = state.grid.size;
     const hexHeight = Math.sqrt(3) * size;
     const hexWidth = 2 * size;

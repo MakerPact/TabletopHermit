@@ -2,42 +2,49 @@
 
 // A central place for all mutable state in the application.
 
-// DOM Element references
-export const dom = {
-    tableContainer: document.getElementById('table-container'),
-    tabletop: document.getElementById('tabletop'),
-    assetLayer: document.getElementById('asset-layer'),
-    toolbar: document.getElementById('toolbar'),
-    drawingColor: document.getElementById('drawing-color'),
-    lineWidth: document.getElementById('line-width'),
-    layersPanel: document.getElementById('layers-panel'),
-    layerList: document.querySelector('#layers-panel .layer-list'),
-    gridCanvas: document.getElementById('grid-canvas'),
-    drawingCanvas: document.getElementById('drawing-canvas'),
-    fileInput: document.getElementById('file-input'),
-    // Grid control panel elements
-    gridControls: {
-        type: document.getElementById('grid-type'),
-        visible: document.getElementById('grid-visible'),
-        color: document.getElementById('grid-color'),
-        size: document.getElementById('grid-size'),
-        opacity: document.getElementById('grid-opacity'),
-        snap: document.getElementById('grid-snap'),
-    }
-};
+const dom = {};
+const ctx = {};
 
-// Canvas contexts, derived from DOM elements
-export const ctx = {
-    grid: dom.gridCanvas.getContext('2d'),
-    drawing: dom.drawingCanvas.getContext('2d'),
-};
+/**
+ * Initializes DOM and Canvas context references.
+ * This function should be called after the DOM is fully loaded.
+ */
+function initStateInternal() {
+    // DOM Element references
+    Object.assign(dom, {
+        tableContainer: document.getElementById('table-container'),
+        tabletop: document.getElementById('tabletop'),
+        assetLayer: document.getElementById('asset-layer'),
+        toolbar: document.getElementById('toolbar'),
+        drawingColor: document.getElementById('drawing-color'),
+        lineWidth: document.getElementById('line-width'),
+        layersPanel: document.getElementById('layers-panel'),
+        layerList: document.querySelector('#layers-panel .layer-list'),
+        gridCanvas: document.getElementById('grid-canvas'),
+        drawingCanvas: document.getElementById('drawing-canvas'),
+        fileInput: document.getElementById('file-input'),
+        gridControls: {
+            type: document.getElementById('grid-type'),
+            visible: document.getElementById('grid-visible'),
+            color: document.getElementById('grid-color'),
+            size: document.getElementById('grid-size'),
+            opacity: document.getElementById('grid-opacity'),
+            snap: document.getElementById('grid-snap'),
+        }
+    });
 
+    // Canvas contexts, derived from DOM elements
+    Object.assign(ctx, {
+        grid: dom.gridCanvas.getContext('2d'),
+        drawing: dom.drawingCanvas.getContext('2d'),
+    });
+}
 
 // Application State
 export const state = {
     // Tool and selection state
     currentTool: 'select',
-    selectedAction: null,
+    selectedActions: [],
     selectedAsset: null,
 
     // Viewport state
@@ -81,3 +88,15 @@ export const state = {
     ],
     activeLayerId: null, // Will be set to the first layer's ID on init
 };
+
+export function getDom() {
+    return dom;
+}
+
+export function getCtx() {
+    return ctx;
+}
+
+export function init() {
+    initStateInternal();
+}

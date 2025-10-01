@@ -3,7 +3,7 @@
 // This module handles UI interactions, such as tool selection,
 // panel collapsing, and other interface-related functionalities.
 
-import { dom, state } from './state.js';
+import { state, getDom } from './state.js';
 import { deselectAll } from './tools.js';
 
 /**
@@ -11,6 +11,7 @@ import { deselectAll } from './tools.js';
  * @param {string} tool - The name of the tool to activate.
  */
 export function setActiveTool(tool) {
+    const dom = getDom();
     // When switching away from 'select', deselect any active items.
     if (state.currentTool === 'select' && tool !== 'select') {
         deselectAll();

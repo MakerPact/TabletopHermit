@@ -2,7 +2,7 @@
 
 // This module handles the creation, movement, and interaction of assets like images and PDFs.
 
-import { dom, state } from './state.js';
+import { state, getDom } from './state.js';
 import { getSnapPosition } from './grid.js';
 import { deselectAll } from './tools.js';
 
@@ -13,6 +13,7 @@ import { deselectAll } from './tools.js';
  * @param {number} y - The initial world y-coordinate.
  */
 export async function createImageWindow(file, x, y) {
+    const dom = getDom();
     const url = await readFileAsDataURL(file);
     const assetWindow = createAssetWindow(file.name, x, y);
 
@@ -32,6 +33,7 @@ export async function createImageWindow(file, x, y) {
  * @param {number} y - The initial world y-coordinate.
  */
 export async function createPdfWindow(file, x, y) {
+    const dom = getDom();
     const arrayBuffer = await readFileAsArrayBuffer(file);
     const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
     const assetWindow = createAssetWindow(file.name, x, y);
@@ -88,6 +90,7 @@ function createAssetWindow(title, x, y) {
     assetWindow.style.left = `${x}px`;
     assetWindow.style.top = `${y}px`;
     assetWindow.style.zIndex = state.maxZIndex++;
+    assetWindow.dataset.layerId = state.activeLayerId;
 
     const header = document.createElement('div');
     header.className = 'header';
@@ -281,6 +284,7 @@ async function handleFileUpload(e) {
  * @param {DragEvent} e - The drop event.
  */
 async function handleFileDrop(e) {
+    const dom = getDom();
     e.preventDefault();
     const files = e.dataTransfer.files;
     if (!files) return;
@@ -303,6 +307,7 @@ async function handleFileDrop(e) {
  * Initializes all asset-related event listeners.
  */
 export function initAssetListeners() {
+    const dom = getDom();
     dom.fileInput.addEventListener('change', handleFileUpload);
     dom.tableContainer.addEventListener('dragover', e => e.preventDefault());
     dom.tableContainer.addEventListener('drop', handleFileDrop);

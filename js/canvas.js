@@ -3,13 +3,15 @@
 // This module handles all drawing operations on the main canvas,
 // including rendering shapes, text, and selection highlights.
 
-import { dom, ctx, state } from './state.js';
+import { state, getDom, getCtx } from './state.js';
 import { drawGrid } from './grid.js';
 
 /**
  * Applies the current view transformation (pan and zoom) to all canvases.
  */
 export function setTransform() {
+    const dom = getDom();
+    const ctx = getCtx();
     const transform = `translate(${state.view.x}px, ${state.view.y}px) scale(${state.scale})`;
     dom.tabletop.style.transform = transform;
     dom.assetLayer.style.transform = transform;
@@ -26,6 +28,7 @@ export function setTransform() {
  * Resizes all canvases to fit the window and applies the current transform.
  */
 export function resizeCanvas() {
+    const dom = getDom();
     dom.drawingCanvas.width = window.innerWidth;
     dom.drawingCanvas.height = window.innerHeight;
     dom.gridCanvas.width = window.innerWidth;
@@ -37,6 +40,8 @@ export function resizeCanvas() {
  * Redraws all actions and selections on the drawing canvas.
  */
 export function redrawCanvas() {
+    const dom = getDom();
+    const ctx = getCtx();
     // Clear the entire canvas
     ctx.drawing.save();
     ctx.drawing.setTransform(1, 0, 0, 1, 0, 0);
@@ -106,32 +111,40 @@ function drawAction(action, context) {
  * Draws the selection highlight around the currently selected drawing object.
  */
 function drawSelection() {
+    const ctx = getCtx();
     state.textResizeHandle = null; // Reset resize handle
 
-    if (!state.selectedAction) return;
+    if (state.selectedActions.length === 0) return;
 
-    const action = state.selectedAction;
-    ctx.drawing.strokeStyle = 'rgba(0, 100, 255, 0.7)';
-    ctx.drawing.lineWidth = 2 / state.scale; // Keep highlight width consistent on screen
-    ctx.drawing.beginPath();
+    state.selectedActions.forEach(action => {
+        ctx.drawing.strokeStyle = 'rgba(0, 100, 255, 0.7)';
+        ctx.drawing.lineWidth = 2 / state.scale; // Keep highlight width consistent on screen
+        ctx.drawing.beginPath();
 
-    if (action.type === 'rect') {
-        ctx.drawing.strokeRect(action.x - 5, action.y - 5, action.width + 10, action.height + 10);
-    } else if (action.type === 'circle') {
-        ctx.drawing.arc(action.x, action.y, action.radius + 5, 0, Math.PI * 2);
-        ctx.drawing.stroke();
-    } else if (action.type === 'pen') {
-        const bounds = getPenBoundingBox(action);
-        const padding = 5;
-        ctx.drawing.strokeRect(
-            bounds.minX - padding,
-            bounds.minY - padding,
-            (bounds.maxX - bounds.minX) + (padding * 2),
-            (bounds.maxY - bounds.minY) + (padding * 2)
-        );
-    } else if (action.type === 'text') {
-        drawTextSelection(action);
-    }
+        if (action.type === 'rect') {
+            ctx.drawing.strokeRect(action.x - 5, action.y - 5, action.width + 10, action.height + 10);
+        } else if (action.type === 'circle') {
+            ctx.drawing.arc(action.x, action.y, action.radius + 5, 0, Math.PI * 2);
+            ctx.drawing.stroke();
+        } else if (action.type === 'pen') {
+            const bounds = getPenBoundingBox(action);
+            const padding = 5;
+            ctx.drawing.strokeRect(
+                bounds.minX - padding,
+                bounds.minY - padding,
+                (bounds.maxX - bounds.minX) + (padding * 2),
+                (bounds.maxY - bounds.minY) + (padding * 2)
+            );
+        } else if (action.type === 'text') {
+            drawTextSelection(action);
+        }
+
+        if (action.locked) {
+            ctx.drawing.font = `${20 / state.scale}px sans-serif`;
+            ctx.drawing.fillStyle = 'rgba(255, 0, 0, 0.7)';
+            ctx.drawing.fillText('🔒', action.x, action.y - 10 / state.scale);
+        }
+    });
 }
 
 /**
@@ -139,6 +152,7 @@ function drawSelection() {
  * @param {object} action - The text action object.
  */
 function drawTextSelection(action) {
+    const ctx = getCtx();
     ctx.drawing.font = `${action.fontSize}px ${action.fontFamily}`;
     const metrics = ctx.drawing.measureText(action.text);
     const padding = 5; // world-space padding
@@ -152,14 +166,16 @@ function drawTextSelection(action) {
 
     ctx.drawing.strokeRect(boxX, boxY, boxWidth, boxHeight);
 
-    // Draw resize handle at the bottom-right
-    const handleX = boxX + boxWidth;
-    const handleY = boxY + boxHeight;
-    ctx.drawing.fillStyle = 'rgba(0, 100, 255, 0.7)';
-    ctx.drawing.fillRect(handleX - handleWorldSize, handleY - handleWorldSize, handleWorldSize, handleWorldSize);
+    if (state.selectedActions.length === 1) {
+        // Draw resize handle at the bottom-right
+        const handleX = boxX + boxWidth;
+        const handleY = boxY + boxHeight;
+        ctx.drawing.fillStyle = 'rgba(0, 100, 255, 0.7)';
+        ctx.drawing.fillRect(handleX - handleWorldSize, handleY - handleWorldSize, handleWorldSize, handleWorldSize);
 
-    // Store the handle's position and size for hit detection
-    state.textResizeHandle = { x: handleX, y: handleY, size: handleWorldSize };
+        // Store the handle's position and size for hit detection
+        state.textResizeHandle = { x: handleX, y: handleY, size: handleWorldSize };
+    }
 }
 
 /**

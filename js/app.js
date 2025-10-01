@@ -3,7 +3,7 @@
 // Main application entry point.
 // This module imports all other modules and initializes the application.
 
-import { state } from './state.js';
+import { state, init } from './state.js';
 import { resizeCanvas } from './canvas.js';
 import { setActiveTool } from './ui.js';
 import { initEventListeners } from './events.js';
@@ -13,6 +13,9 @@ import { initLayers } from './layers.js';
  * Initializes the entire application.
  */
 function main() {
+    // Initialize DOM references, contexts, and event listeners.
+    init();
+
     // Set the source for the PDF.js worker. This is required for it to work correctly.
     if (window.pdfjsLib) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.worker.min.js';
@@ -24,9 +27,6 @@ function main() {
     if (state.layers.length > 0 && !state.activeLayerId) {
         state.activeLayerId = state.layers[0].id;
     }
-
-    // Initialize all event listeners for user interactions.
-    initEventListeners();
 
     // Initialize the layers panel UI
     initLayers();

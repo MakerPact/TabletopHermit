@@ -3,13 +3,14 @@
 // This module handles the logic for the layers panel,
 // including creating, deleting, and managing layer properties.
 
-import { dom, state } from './state.js';
+import { state, getDom } from './state.js';
 import { redrawCanvas } from './canvas.js';
 
 /**
  * Renders the entire layer list in the panel based on the current state.
  */
 export function renderLayers() {
+    const dom = getDom();
     dom.layerList.innerHTML = ''; // Clear the existing list
 
     state.layers.forEach(layer => {
@@ -113,6 +114,11 @@ function toggleLayerVisibility(layerId) {
         layer.visible = !layer.visible;
         renderLayers();
         redrawCanvas();
+        const dom = getDom();
+        const assets = dom.assetLayer.querySelectorAll(`.asset-window[data-layer-id="${layerId}"]`);
+        assets.forEach(asset => {
+            asset.style.display = layer.visible ? '' : 'none';
+        });
     }
 }
 
@@ -132,6 +138,7 @@ function toggleLayerLock(layerId) {
  * Initializes all event listeners for the layers panel.
  */
 export function initLayers() {
+    const dom = getDom();
     // Initial render
     renderLayers();
 
