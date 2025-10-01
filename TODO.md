@@ -7,7 +7,9 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 ---
 
 ## Bugs / Immediate Improvements
+
 - [ ] **PDF Drag-and-Drop:** Dragging a PDF onto the tabletop opens it in a new browser tab instead of on the canvas. Use the "Upload" button as a workaround.
+
 - [ ] **Z-index:** New windows always appear on top, but there's no way to control the stacking order (bring to front/send to back).
 - [ ] **Resize:** Asset windows are not resizable.
 
@@ -22,8 +24,10 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 - [x] Zoom in and out on the table with mouse or keyboard input.
 
 ### Phase 2 - Asset Handling
+
 - [x] Drag-and-drop for images.
 - [x] Upload button for reliable multi-file import (images, PDFs).
+- [x] Drag-and-drop local files (images, PDFs) onto the table.
 - [x] Objects appear in movable windows.
 - [ ] Objects appear in resizable windows.
 - [x] Supported assets: Maps (JPG, PNG), Books (PDF).
@@ -62,7 +66,9 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 - [x] Adjustable grid: size, color, style (square/hex), visibility toggle.
 - [x] Snap to grid for drawing and moving objects.
 
+
 ### Phase 7 - Organization & UI
+
 - [x] Collapsible UI Panels (Toolbar, Grid Settings).
 - [ ] **Layers Panel:**
     - [ ] UI to toggle visibility and lock layers (e.g., Background, Maps, Tokens, Annotations).

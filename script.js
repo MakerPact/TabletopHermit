@@ -519,6 +519,7 @@ toolbar.addEventListener('click', (e) => {
         const tool = e.target.id.replace('-tool', '');
         if (tool === 'delete') {
             deleteSelected();
+
         } else if (tool === 'upload') {
             document.getElementById('file-input').click();
         } else {
