@@ -1,0 +1,34 @@
+// js/app.js
+
+// Main application entry point.
+// This module imports all other modules and initializes the application.
+
+import { resizeCanvas } from './canvas.js';
+import { setActiveTool } from './ui.js';
+import { initEventListeners } from './events.js';
+
+/**
+ * Initializes the entire application.
+ */
+function main() {
+    // Set the source for the PDF.js worker. This is required for it to work correctly.
+    if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.worker.min.js';
+    } else {
+        console.error("PDF.js library not found. PDFs will not function.");
+    }
+
+    // Initialize all event listeners for user interactions.
+    initEventListeners();
+
+    // Set the initial size of the canvas to fit the window.
+    resizeCanvas();
+
+    // Set the default tool to 'select' on startup.
+    setActiveTool('select');
+
+    console.log("Welcome to the Virtual Tabletop! Refactored edition.");
+}
+
+// Run the application.
+main();

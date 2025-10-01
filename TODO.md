@@ -6,13 +6,18 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 
 ---
 
+## Code Quality
+- [x] **Code Refactoring:** The entire JavaScript codebase has been refactored from a single `script.js` file into a modular ES6 structure. This improves maintainability, readability, and scalability. The new structure includes modules for state management, canvas rendering, UI, assets, tools, and events.
+
+---
+
 ## Bugs / Immediate Improvements
-- [x] **Z-index:** New windows always appear on top, but there's no way to control the stacking order (bring to front/send to back).
-- [ ] **Collapsible UI:** The toolbar and grid settings panels should be collapsible to save screen space.
-- [ ] **Multi-file Upload:** Add a button to upload multiple files at once to avoid browser drag-and-drop issues with PDFs.
-- [ ] **PDF Interaction:** PDFs are not draggable and their controls (zoom, pagination) are not clickable due to canvas overlays.
-- [ ] **Text Resizing:** Text objects cannot be resized after creation.
-- [ ] **Resize:** Asset windows are not resizable.
+- [x] **Z-index:** New windows always appear on top, and clicking an asset brings it to the front.
+- [x] **Collapsible UI:** The toolbar and grid settings panels are collapsible and save their state.
+- [x] **Multi-file Upload:** A button allows uploading multiple files at once.
+- [x] **PDF Interaction:** PDFs are fully interactive when the 'Select' tool is active.
+- [x] **Text Resizing:** Text objects can be resized by dragging a handle.
+- [x] **Resize:** Asset windows are now resizable.
 
 ---
 
@@ -27,7 +32,7 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 ### Phase 2 - Asset Handling
 - [x] Drag-and-drop local files (images, PDFs) onto the table.
 - [x] Objects appear in movable windows.
-- [ ] Objects appear in resizable windows.
+- [x] Objects appear in resizable windows.
 - [x] Supported assets: Maps (JPG, PNG), Books (PDF).
 - [ ] Tokens/Tiles: PNG, JPG (Should snap to grid centers).
 - [ ] **Cards:**
@@ -43,13 +48,13 @@ Objects (PDFs, maps, character sheets, assets, tokens, cards) appear as movable/
 
 ### Phase 4 - Drawing / Annotation Tools
 - [x] Tools: pen, shapes (rect, circle), text labels.
-- [ ] Change the width of the lines.
-- [ ] **Editable objects:**
+- [x] **Editable objects:**
     - [x] Select, move (for all shapes, including pen drawings).
     - [x] Delete.
-    - [ ] Lock/unlock.
-    - [ ] Recolor.
-- [ ] Text manipulation (size, font, rotation).
+- [x] Text manipulation (size, font).
+- [ ] Change the width of the lines.
+- [ ] Lock/unlock objects.
+- [ ] Recolor objects.
 - [ ] Multi-select, group/ungroup.
 - [ ] Save annotations with session data.
 
