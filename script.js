@@ -520,10 +520,34 @@ toolbar.addEventListener('click', (e) => {
         const tool = e.target.id.replace('-tool', '');
         if (tool === 'delete') {
             deleteSelected();
+        } else if (tool === 'upload') {
+            document.getElementById('file-input').click();
         } else {
             setActiveTool(tool);
         }
     }
+});
+
+const fileInput = document.getElementById('file-input');
+fileInput.addEventListener('change', async (e) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+
+        // Place assets at a fixed, staggered position in the world
+        const worldX = 100 + (i * 50);
+        const worldY = 100 + (i * 50);
+
+        if (file.type.startsWith('image/')) {
+            await createImageWindow(file, worldX, worldY);
+        } else if (file.type === 'application/pdf') {
+            await createPdfWindow(file, worldX, worldY);
+        }
+    }
+    // Clear the input so the same file can be selected again
+    e.target.value = '';
 });
 
 function setActiveTool(tool) {
@@ -574,16 +598,12 @@ gridOpacitySlider.addEventListener('input', (e) => {
     drawGrid();
 });
 
-// Initial setup
-resizeCanvas();
-setActiveTool('select');
-console.log("Welcome to the Virtual Tabletop!");
-
 function createImageWindow(file, x, y) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const assetWindow = document.createElement('div');
-        assetWindow.className = 'asset-window';
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const assetWindow = document.createElement('div');
+            assetWindow.className = 'asset-window';
         assetWindow.style.zIndex = maxZIndex++;
 
         const header = document.createElement('div');
@@ -600,23 +620,25 @@ function createImageWindow(file, x, y) {
         assetWindow.appendChild(header);
         assetWindow.appendChild(content);
 
-        const tabletopRect = tabletop.getBoundingClientRect();
-        assetWindow.style.left = `${(x - tabletopRect.left) / scale}px`;
-        assetWindow.style.top = `${(y - tabletopRect.top) / scale}px`;
+        assetWindow.style.left = `${x}px`;
+        assetWindow.style.top = `${y}px`;
 
         tabletop.appendChild(assetWindow);
         makeDraggable(assetWindow);
+        resolve();
     };
     reader.readAsDataURL(file);
+    });
 }
 
 function createPdfWindow(file, x, y) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const arrayBuffer = e.target.result;
-        pdfjsLib.getDocument(arrayBuffer).promise.then(pdf => {
-            const assetWindow = document.createElement('div');
-            assetWindow.className = 'asset-window';
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const arrayBuffer = e.target.result;
+            pdfjsLib.getDocument(arrayBuffer).promise.then(pdf => {
+                const assetWindow = document.createElement('div');
+                assetWindow.className = 'asset-window';
             assetWindow.style.zIndex = maxZIndex++;
             assetWindow.style.resize = 'both';
             assetWindow.style.overflow = 'hidden';
@@ -697,16 +719,17 @@ function createPdfWindow(file, x, y) {
             assetWindow.appendChild(controls);
             assetWindow.appendChild(content);
 
-            const tabletopRect = tabletop.getBoundingClientRect();
-            assetWindow.style.left = `${(x - tabletopRect.left) / scale}px`;
-            assetWindow.style.top = `${(y - tabletopRect.top) / scale}px`;
+            assetWindow.style.left = `${x}px`;
+            assetWindow.style.top = `${y}px`;
 
             tabletop.appendChild(assetWindow);
             makeDraggable(assetWindow);
             renderPage(currentPage);
+            resolve();
         });
     };
     reader.readAsArrayBuffer(file);
+    });
 }
 
 function makeDraggable(element) {
@@ -774,11 +797,17 @@ tabletop.addEventListener('dragover', function(e) {
 tabletop.addEventListener('drop', function(e) {
     e.preventDefault();
     const files = e.dataTransfer.files;
+    const tabletopRect = tabletop.getBoundingClientRect();
+
     for (const file of files) {
+        // Convert screen coordinates to world coordinates
+        const worldX = (e.clientX - tabletopRect.left - view.x) / scale;
+        const worldY = (e.clientY - tabletopRect.top - view.y) / scale;
+
         if (file.type.startsWith('image/')) {
-            createImageWindow(file, e.clientX, e.clientY);
+            createImageWindow(file, worldX, worldY);
         } else if (file.type === 'application/pdf') {
-            createPdfWindow(file, e.clientX, e.clientY);
+            createPdfWindow(file, worldX, worldY);
         }
     }
 });
@@ -839,3 +868,27 @@ window.addEventListener('keydown', function (e) {
     }
     setTransform();
 });
+
+function initializePanels() {
+    document.querySelectorAll('.panel-dragger').forEach(dragger => {
+        const panel = dragger.closest('.panel');
+        if (!panel) return;
+        const panelId = panel.id;
+
+        // Load saved state
+        if (localStorage.getItem(`${panelId}-collapsed`) === 'true') {
+            panel.classList.add('collapsed');
+        }
+
+        dragger.addEventListener('click', () => {
+            panel.classList.toggle('collapsed');
+            // Save state
+            localStorage.setItem(`${panelId}-collapsed`, panel.classList.contains('collapsed'));
+        });
+    });
+}
+// Initial setup
+resizeCanvas();
+setActiveTool('select');
+initializePanels();
+console.log("Welcome to the Virtual Tabletop!");

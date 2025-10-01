@@ -7,15 +7,19 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="toolbar">
+    <div id="toolbar" class="panel">
+        <div class="panel-dragger">◀</div>
         <button id="pen-tool">Pen</button>
         <button id="rect-tool">Rectangle</button>
         <button id="circle-tool">Circle</button>
         <button id="text-tool">Text</button>
         <button id="select-tool">Select</button>
         <button id="delete-tool">Delete</button>
+        <button id="upload-tool">Upload Files</button>
     </div>
-    <div id="grid-controls">
+    <input type="file" id="file-input" multiple style="display: none;" />
+    <div id="grid-controls" class="panel">
+        <div class="panel-dragger">▶</div>
         <h3>Grid Settings</h3>
         <label>Type:
             <select id="grid-type">
