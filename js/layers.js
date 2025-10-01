@@ -37,6 +37,24 @@ export function renderLayers() {
         nameSpan.className = 'layer-name';
         nameSpan.textContent = layer.name;
         nameSpan.title = layer.name;
+        nameSpan.contentEditable = true; // Make the span editable
+
+        nameSpan.addEventListener('blur', (e) => {
+            const newName = e.target.textContent.trim();
+            if (newName && newName !== layer.name) {
+                layer.name = newName;
+                // No need to re-render all layers, just update the state
+            } else {
+                e.target.textContent = layer.name; // Revert if empty or unchanged
+            }
+        });
+
+        nameSpan.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // Prevent new line
+                e.target.blur(); // Trigger blur event to save changes
+            }
+        });
 
         const lockToggle = document.createElement('span');
         lockToggle.className = 'layer-lock';

@@ -127,8 +127,14 @@ export function createText(x, y) {
  * Deletes the currently selected drawing object or asset.
  */
 export function deleteSelected() {
-    state.drawingActions = state.drawingActions.filter(action => !state.selectedActions.includes(action) || action.locked);
-    state.selectedActions = state.selectedActions.filter(action => action.locked);
+    state.drawingActions = state.drawingActions.filter(action => {
+        const layer = state.layers.find(l => l.id === action.layerId);
+        return !state.selectedActions.includes(action) || (layer && layer.locked);
+    });
+    state.selectedActions = state.selectedActions.filter(action => {
+        const layer = state.layers.find(l => l.id === action.layerId);
+        return (layer && layer.locked);
+    });
     redrawCanvas();
 }
 
@@ -137,6 +143,13 @@ export function deleteSelected() {
  */
 export function toggleLockSelected() {
     state.selectedActions.forEach(action => {
+        const layer = state.layers.find(l => l.id === action.layerId);
+        // If the layer is locked, individual actions on it cannot be unlocked.
+        // They can still be locked if the layer is unlocked.
+        if (layer && layer.locked && !action.locked) {
+            console.log("Cannot unlock object on a locked layer.");
+            return;
+        }
         action.locked = !action.locked;
     });
     redrawCanvas();
@@ -161,6 +174,12 @@ export function deselectAll() {
 }
 
 export function handleDrawingMouseDown(worldX, worldY) {
+    const activeLayer = state.layers.find(l => l.id === state.activeLayerId);
+    if (activeLayer && activeLayer.locked) {
+        console.log("Cannot draw on a locked layer.");
+        return;
+    }
+
     deselectAll();
     const snapped = getSnapPosition(worldX, worldY);
     const startX = snapped.x;
@@ -213,6 +232,12 @@ export function handleDrawingMouseMove(worldX, worldY) {
     const currentAction = state.drawingActions[state.drawingActions.length - 1];
     if (!currentAction || currentAction.type !== state.currentTool) return;
 
+    const layer = state.layers.find(l => l.id === currentAction.layerId);
+    if (layer && layer.locked) {
+        console.log("Cannot modify drawing on a locked layer.");
+        return;
+    }
+
     switch (state.currentTool) {
         case 'pen':
             const lastPoint = currentAction.points[currentAction.points.length - 1];
@@ -244,6 +269,22 @@ export function handleSelectMouseDown(worldX, worldY, shiftKey) {
 
     const actionUnderMouse = getActionAtPosition(worldX, worldY);
 
+    if (actionUnderMouse) {
+        const layer = state.layers.find(l => l.id === actionUnderMouse.layerId);
+        if (layer && layer.locked) {
+            console.log("Cannot select for modification: Layer is locked.");
+            if (!shiftKey) {
+                deselectAll();
+            }
+            // Still allow selection for viewing, but not for modification
+            if (!state.selectedActions.includes(actionUnderMouse)) {
+                state.selectedActions = [actionUnderMouse];
+            }
+            redrawCanvas();
+            return;
+        }
+    }
+
     if (actionUnderMouse && actionUnderMouse.locked) {
         if (!shiftKey) {
             deselectAll();
@@ -258,7 +299,7 @@ export function handleSelectMouseDown(worldX, worldY, shiftKey) {
     if (state.selectedActions.length === 1 && isPointOnResizeHandle(worldX, worldY)) {
         const layer = state.layers.find(l => l.id === state.selectedActions[0].layerId);
         if (state.selectedActions[0].locked || (layer && layer.locked)) {
-            console.log("Cannot resize a locked object.");
+            console.log("Cannot resize a locked object or object on a locked layer.");
             return;
         }
         state.isResizingText = true;
@@ -326,7 +367,8 @@ function handleDragSelection(worldX, worldY) {
     const dx = worldX - state.dragLastPos.x;
     const dy = worldY - state.dragLastPos.y;
     state.selectedActions.forEach(action => {
-        if (action.locked) return;
+        const layer = state.layers.find(l => l.id === action.layerId);
+        if (action.locked || (layer && layer.locked)) return;
         if (action.type === 'pen') {
             action.points.forEach(p => { p.x += dx; p.y += dy; });
         } else {
@@ -338,8 +380,10 @@ function handleDragSelection(worldX, worldY) {
 }
 
 function handleResizeText(worldX) {
-    if (state.selectedActions.length !== 1 || state.selectedActions[0].locked) return;
+    if (state.selectedActions.length !== 1) return;
     const action = state.selectedActions[0];
+    const layer = state.layers.find(l => l.id === action.layerId);
+    if (action.locked || (layer && layer.locked)) return;
     const dx = worldX - state.resizeStart.x;
     const newWidth = state.resizeStart.width + dx;
     if (state.resizeStart.width > 0) {

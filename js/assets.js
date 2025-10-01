@@ -165,6 +165,14 @@ function makeDraggableAndResizable(element) {
     function onMouseDown(e) {
         e.stopPropagation();
 
+        const layerId = element.dataset.layerId;
+        const layer = state.layers.find(l => l.id === Number(layerId));
+
+        if (layer && layer.locked) {
+            console.log("Cannot drag or resize asset on a locked layer.");
+            return; // Prevent drag/resize if layer is locked
+        }
+
         if (e.target === header) {
             actionType = 'drag';
             deselectAll();

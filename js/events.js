@@ -91,6 +91,7 @@ function onDrawingCanvasMouseDown(e) {
         e.stopPropagation();
         handleDrawingMouseDown(worldX, worldY);
     }
+    redrawCanvas();
 }
 
 function onDrawingCanvasMouseMove(e) {
@@ -103,6 +104,7 @@ function onDrawingCanvasMouseMove(e) {
     } else { // Drawing tools
         handleDrawingMouseMove(worldX, worldY);
     }
+    redrawCanvas();
 }
 
 function onDrawingCanvasMouseUp() {
@@ -111,6 +113,7 @@ function onDrawingCanvasMouseUp() {
     } else { // Drawing tools
         handleDrawingMouseUp();
     }
+    redrawCanvas();
 }
 
 function onDrawingCanvasMouseLeave() {
