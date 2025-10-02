@@ -9,6 +9,7 @@ import { setActiveTool } from './ui.js';
 import { initEventListeners } from './events.js';
 import { initLayers } from './layers.js';
 import { initCardListeners } from './cards.js';
+import { initDiceRoller } from './dice.js';
 
 /**
  * Initializes the entire application.
@@ -37,6 +38,9 @@ function main() {
 
     // Initialize card-related event listeners
     initCardListeners();
+
+    // Initialize the dice roller
+    initDiceRoller();
 
     // Set the initial size of the canvas to fit the window.
     resizeCanvas();
