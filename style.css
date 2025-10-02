@@ -413,3 +413,23 @@ body, html {
 #deck-controls button {
     margin-bottom: 5px;
 }
+
+/* --- Notification Styles --- */
+.notification {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    z-index: 3000;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+    pointer-events: none;
+}
+
+.notification.show {
+    opacity: 1;
+}

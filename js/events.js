@@ -6,7 +6,7 @@
 import { state, getDom } from './state.js';
 import { resizeCanvas, setTransform, redrawCanvas } from './canvas.js';
 import { drawGrid } from './grid.js';
-import { setActiveTool, initializePanels } from './ui.js';
+import { setActiveTool, initializePanels, showNotification } from './ui.js';
 import { initAssetListeners } from './assets.js';
 import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, saveState, loadState } from './tools.js';
 import { flipSelectedCard, showDeckCreationModal } from './cards.js';
@@ -208,13 +208,13 @@ function onKeyDown(e) {
                     y: state.view.y,
                     scale: state.scale
                 };
-                console.log(`Scene ${sceneKey} saved.`);
+                showNotification(`Scene ${sceneKey} saved.`);
             } else if (state.savedScenes[sceneKey]) {
                 // Load scene
                 state.view.x = state.savedScenes[sceneKey].x;
                 state.view.y = state.savedScenes[sceneKey].y;
                 state.scale = state.savedScenes[sceneKey].scale;
-                console.log(`Scene ${sceneKey} loaded.`);
+                showNotification(`Scene ${sceneKey} loaded.`);
             }
             break;
     }

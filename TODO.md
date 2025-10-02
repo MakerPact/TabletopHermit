@@ -36,14 +36,14 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
     - [x] UI to toggle visibility and lock layers (e.g., Background, Maps, Tokens, Annotations).
     - [x] UI to rename layers.
 - [ ] Tokens/Tiles: PNG, JPG (Should snap to grid centers).
-- [ ] **Cards:**
-    - [ ] UI for creating a deck from a folder of images (up to 200 at once).
-    - [ ] Assign a "back" image for the entire deck.
-    - [ ] UI to change the card back.
-    - [ ] Controls: Shuffle, Draw, Discard, Recall all cards to deck.
-    - [ ] Drag from the deck to draw a card and place it on the table.
-    - [ ] Flip cards between face up and face down (e.g., with a keyboard shortcut).
-    - [ ] Render deck and individual cards on the table.
+- [x] **Cards:**
+    - [x] UI for creating a deck from a folder of images (up to 200 at once).
+    - [x] Assign a "back" image for the entire deck.
+    - [x] UI to change the card back.
+    - [x] Controls: Shuffle, Draw, Discard, Recall all cards to deck.
+    - [x] Drag from the deck to draw a card and place it on the table.
+    - [x] Flip cards between face up and face down (e.g., with a keyboard shortcut).
+    - [x] Render deck and individual cards on the table.
 
 ### Grid & Snapping
 - [x] Adjustable grid: size, color, style (square/hex), visibility toggle.
