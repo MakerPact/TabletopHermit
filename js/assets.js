@@ -241,7 +241,9 @@ function makeDraggableAndResizable(element) {
     }
 
     header.addEventListener('mousedown', onMouseDown);
-    resizer.addEventListener('mousedown', onMouseDown);
+    if (resizer) {
+        resizer.addEventListener('mousedown', onMouseDown);
+    }
 }
 
 
