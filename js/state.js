@@ -30,6 +30,11 @@ function initStateInternal() {
             size: document.getElementById('grid-size'),
             opacity: document.getElementById('grid-opacity'),
             snap: document.getElementById('grid-snap'),
+        },
+        background: {
+            imageInput: document.getElementById('background-image-input'),
+            tilingToggle: document.getElementById('background-tiling-toggle'),
+            clearButton: document.getElementById('clear-background-btn'),
         }
     });
 
@@ -75,7 +80,20 @@ export const state = {
     background: {
         image: null, // URL of the background image
         tiling: false // Whether the background image should tile
-    }
+    },
+
+    // Grid state
+    grid: {
+        type: 'square',
+        visible: true,
+        color: '#000000',
+        size: 50,
+        opacity: 0.5,
+        snap: false,
+    },
+
+    // Layers state
+    layers: [],
 };
 
 export function getDom() {

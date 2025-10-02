@@ -277,6 +277,40 @@ function initGridControlEvents() {
     });
 }
 
+function initBackgroundControls() {
+    const dom = getDom();
+
+    dom.background.imageInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                state.background.image = event.target.result;
+                redrawCanvas();
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    dom.background.tilingToggle.addEventListener('change', (e) => {
+        state.background.tiling = e.target.checked;
+        redrawCanvas();
+    });
+
+    dom.background.clearButton.addEventListener('click', () => {
+        state.background.image = null;
+        state.background.tiling = false;
+        dom.background.imageInput.value = ''; // Clear the file input
+        dom.background.tilingToggle.checked = false; // Uncheck tiling
+        redrawCanvas();
+    });
+}
+
+// --- Event Handler Functions ---
+
+function onDrawingCanvasMouseDown(e) {
+
+
 function zoomAtCenter(delta) {
     const x = window.innerWidth / 2;
     const y = window.innerHeight / 2;
