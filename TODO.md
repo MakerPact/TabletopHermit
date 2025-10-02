@@ -19,7 +19,7 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
     - [x] Select, move (for all shapes, including pen drawings).
     - [x] Delete.
 - [x] Text manipulation (size, font).
-- [ ] Change the width of the lines.
+- [x] Change the width of the lines.
 - [x] Lock/unlock objects.
 - [ ] Recolor objects.
 - [ ] Multi-select, group/ungroup.
@@ -77,3 +77,8 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 - [ ] In-app character sheet builder.
 - [ ] Dice roller widget.
 - [ ] Multiplayer sync/network play.
+
+---
+
+## Project Vision (from User)
+If you look at what this normally looks like in the real world. [I would have a LARGE table, a bunch of books, maybe two stacks, dice of all kinds. I would have playing cards, and or even custom cards like the "game masters apprentice" deck. I would have a map, a notebook, and minis, or tokens etc to represent things.] This is the same thing I hope to implement in this "app/game/vtt". I want to make an "endless" tabletop, that I can have many PDFs [books] open at the same time to their pages, I can zoom in and out as needed, place maps, tokens etc on the "table". And even have dice to roll. I don't need it to be 3D "graphics" so I can make do with a dice roller option in the game, even if it does not show real dice just the random number generator. And I need a way of handling and dealing with assets like decks of cards on the table, tokens, maps, and most importantly the character sheet will be the hardest. More or less if you were to see a person playing a solo tabletop RPG like Fallout, or Star Trek Captain's Log, Mythic Game Master Emulator, d100 Dungeon, 2d6 Dungeon. All of them if you look at how they are played that's what I am wanting to simulate as simple as possible in a web browser.

@@ -109,12 +109,12 @@ function drawHexagon(context, x, y, size) {
  * @param {number} y - The world y-coordinate.
  * @returns {{x: number, y: number}} The snapped coordinates.
  */
-export function getSnapPosition(x, y) {
+export function getSnapPosition(x, y, snapToCenter = false) {
     if (!state.grid.snap) {
         return { x, y };
     }
     if (state.grid.type === 'square') {
-        return getSquareSnapPosition(x, y);
+        return getSquareSnapPosition(x, y, snapToCenter);
     } else if (state.grid.type === 'hex') {
         // Hex snapping is more complex and requires a different approach
         // For now, we return the original position for hex grid
@@ -129,10 +129,19 @@ export function getSnapPosition(x, y) {
  * @param {number} y - The world y-coordinate.
  * @returns {{x: number, y: number}} The snapped coordinates.
  */
-function getSquareSnapPosition(x, y) {
+function getSquareSnapPosition(x, y, snapToCenter = false) {
     const size = state.grid.size;
-    const snappedX = Math.round(x / size) * size;
-    const snappedY = Math.round(y / size) * size;
+    let snappedX, snappedY;
+
+    if (snapToCenter) {
+        // To snap the center of an object (assumed to be size x size) to the center of a grid cell
+        snappedX = Math.round((x + size / 2) / size) * size - size / 2;
+        snappedY = Math.round((y + size / 2) / size) * size - size / 2;
+    } else {
+        // Snap to the top-left of the grid cell
+        snappedX = Math.round(x / size) * size;
+        snappedY = Math.round(y / size) * size;
+    }
     return { x: snappedX, y: snappedY };
 }
 

@@ -54,6 +54,12 @@
         <label>Size: <input type="range" id="grid-size" min="10" max="200" value="50"></label>
         <label>Opacity: <input type="range" id="grid-opacity" min="0" max="1" step="0.1" value="0.5"></label>
         <label>Snap to Grid: <input type="checkbox" id="grid-snap"></label>
+                <div class="control-group">
+                    <label>Background:</label>
+                    <input type="file" id="background-image-input" accept="image/*">
+                    <label><input type="checkbox" id="background-tiling-toggle"> Tiling</label>
+                    <button id="clear-background-btn">Clear Background</button>
+                </div>
     </div>
     <div id="table-container">
         <div id="tabletop"></div>
@@ -62,6 +68,6 @@
         <div id="asset-layer"></div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
-    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/app.js?v=1.1"></script>
 </body>
 </html>

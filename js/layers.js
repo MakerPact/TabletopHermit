@@ -27,6 +27,10 @@ export function renderLayers() {
         if (!layer.visible) {
             layerItem.classList.add('hidden');
         }
+        if (layer.isOverlay) {
+            layerItem.classList.add('is-overlay');
+            layerItem.title = 'Dedicated Overlay Layer';
+        }
 
         const visibilityToggle = document.createElement('span');
         visibilityToggle.className = 'layer-visibility';
@@ -107,6 +111,12 @@ function addLayer() {
 function deleteActiveLayer() {
     if (state.layers.length <= 1) {
         alert("You cannot delete the last layer.");
+        return;
+    }
+
+    const layerToDelete = state.layers.find(layer => layer.id === state.activeLayerId);
+    if (layerToDelete && layerToDelete.isOverlay) {
+        alert("The Overlay layer cannot be deleted.");
         return;
     }
 

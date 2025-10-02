@@ -56,15 +56,23 @@ export function redrawCanvas() {
     ctx.drawing.shadowOffsetY = 2;
 
     const visibleLayerIds = new Set(
-        state.layers.filter(layer => layer.visible).map(layer => layer.id)
+        state.layers.filter(layer => layer.visible && !layer.isOverlay).map(layer => layer.id)
     );
+    const overlayLayerId = state.layers.find(layer => layer.isOverlay)?.id;
 
     state.drawingActions.forEach(action => {
-        // Only draw the action if its layer is visible.
+        // Only draw the action if its layer is visible and not the overlay layer.
         if (visibleLayerIds.has(action.layerId)) {
             drawAction(action, ctx.drawing);
         }
     });
+
+    // Draw overlay layer actions last
+    if (overlayLayerId && state.layers.find(layer => layer.id === overlayLayerId && layer.visible)) {
+        state.drawingActions.filter(action => action.layerId === overlayLayerId).forEach(action => {
+            drawAction(action, ctx.drawing);
+        });
+    }
 
     ctx.drawing.restore(); // Restore context to remove shadow for selection highlight
 
@@ -116,35 +124,85 @@ function drawSelection() {
 
     if (state.selectedActions.length === 0) return;
 
-    state.selectedActions.forEach(action => {
-        ctx.drawing.strokeStyle = 'rgba(0, 100, 255, 0.7)';
-        ctx.drawing.lineWidth = 2 / state.scale; // Keep highlight width consistent on screen
-        ctx.drawing.beginPath();
+    // Calculate combined bounding box for all selected actions
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let hasTextSelected = false;
+    let singleTextAction = null;
 
+    state.selectedActions.forEach(action => {
+        let bounds;
         if (action.type === 'rect') {
-            ctx.drawing.strokeRect(action.x - 5, action.y - 5, action.width + 10, action.height + 10);
+            bounds = { minX: action.x, minY: action.y, maxX: action.x + action.width, maxY: action.y + action.height };
         } else if (action.type === 'circle') {
-            ctx.drawing.arc(action.x, action.y, action.radius + 5, 0, Math.PI * 2);
-            ctx.drawing.stroke();
+            bounds = { minX: action.x - action.radius, minY: action.y - action.radius, maxX: action.x + action.radius, maxY: action.y + action.radius };
         } else if (action.type === 'pen') {
-            const bounds = getPenBoundingBox(action);
-            const padding = 5;
-            ctx.drawing.strokeRect(
-                bounds.minX - padding,
-                bounds.minY - padding,
-                (bounds.maxX - bounds.minX) + (padding * 2),
-                (bounds.maxY - bounds.minY) + (padding * 2)
-            );
+            bounds = getPenBoundingBox(action);
         } else if (action.type === 'text') {
-            drawTextSelection(action);
+            hasTextSelected = true;
+            if (state.selectedActions.length === 1) {
+                singleTextAction = action;
+            }
+            // For text, we need to measure it to get accurate bounds
+            ctx.drawing.font = `${action.fontSize}px ${action.fontFamily}`;
+            const metrics = ctx.drawing.measureText(action.text);
+            bounds = {
+                minX: action.x,
+                minY: action.y - metrics.actualBoundingBoxAscent,
+                maxX: action.x + metrics.width,
+                maxY: action.y + metrics.actualBoundingBoxDescent
+            };
         }
 
+        if (bounds) {
+            minX = Math.min(minX, bounds.minX);
+            minY = Math.min(minY, bounds.minY);
+            maxX = Math.max(maxX, bounds.maxX);
+            maxY = Math.max(maxY, bounds.maxY);
+        }
+    });
+
+    const padding = 5 / state.scale; // Apply padding in world space, scaled
+    const selectionBoxX = minX - padding;
+    const selectionBoxY = minY - padding;
+    const selectionBoxWidth = (maxX - minX) + (padding * 2);
+    const selectionBoxHeight = (maxY - minY) + (padding * 2);
+
+    ctx.drawing.strokeStyle = 'rgba(0, 100, 255, 0.7)';
+    ctx.drawing.lineWidth = 2 / state.scale; // Keep highlight width consistent on screen
+    ctx.drawing.strokeRect(selectionBoxX, selectionBoxY, selectionBoxWidth, selectionBoxHeight);
+
+    // Draw individual lock icons for each locked item within the selection
+    state.selectedActions.forEach(action => {
         if (action.locked) {
             ctx.drawing.font = `${20 / state.scale}px sans-serif`;
             ctx.drawing.fillStyle = 'rgba(255, 0, 0, 0.7)';
-            ctx.drawing.fillText('🔒', action.x, action.y - 10 / state.scale);
+            // Position the lock icon near the top-left of each individual locked action
+            let lockX, lockY;
+            if (action.type === 'rect') {
+                lockX = action.x;
+                lockY = action.y - (10 / state.scale);
+            } else if (action.type === 'circle') {
+                lockX = action.x - action.radius;
+                lockY = action.y - action.radius - (10 / state.scale);
+            } else if (action.type === 'pen') {
+                const bounds = getPenBoundingBox(action);
+                lockX = bounds.minX;
+                lockY = bounds.minY - (10 / state.scale);
+            } else if (action.type === 'text') {
+                lockX = action.x;
+                ctx.drawing.font = `${action.fontSize}px ${action.fontFamily}`;
+                const metrics = ctx.drawing.measureText(action.text);
+                lockY = action.y - metrics.actualBoundingBoxAscent - (10 / state.scale);
+            }
+            ctx.drawing.fillText('🔒', lockX, lockY);
         }
     });
+
+    // Only draw text resize handle if a single text action is selected
+    if (singleTextAction) {
+        drawTextSelection(singleTextAction);
+    }
+
 }
 
 /**

@@ -70,23 +70,12 @@ export const state = {
     textResizeHandle: null, // For text resize handle rendering
 
     // Asset state
-    maxZIndex: 10,
-
-    // Grid settings
-    grid: {
-        type: 'square',
-        visible: true,
-        color: '#000000',
-        size: 50,
-        opacity: 0.5,
-        snap: false
-    },
-
-    // Layer state
-    layers: [
-        { id: Date.now(), name: 'Layer 1', visible: true, locked: false }
-    ],
-    activeLayerId: null, // Will be set to the first layer's ID on init
+    maxZIndex: 1000,
+    savedScenes: {},
+    background: {
+        image: null, // URL of the background image
+        tiling: false // Whether the background image should tile
+    }
 };
 
 export function getDom() {

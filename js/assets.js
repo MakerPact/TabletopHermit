@@ -16,9 +16,15 @@ export async function createImageWindow(file, x, y) {
     const dom = getDom();
     const url = await readFileAsDataURL(file);
     const assetWindow = createAssetWindow(file.name, x, y);
+    assetWindow.classList.add('token-asset'); // Add class for tokens
+    assetWindow.style.width = `${state.grid.size}px`; // Default width for tokens
+    assetWindow.style.height = `${state.grid.size}px`; // Default height for tokens
 
     const img = document.createElement('img');
     img.src = url;
+    img.style.width = '100%'; // Make image fill the asset window
+    img.style.height = '100%';
+    img.style.objectFit = 'contain'; // Ensure image fits without cropping
 
     const content = assetWindow.querySelector('.content');
     content.appendChild(img);
@@ -222,7 +228,8 @@ function makeDraggableAndResizable(element) {
         if (actionType === 'drag' && state.grid.snap) {
             const currentX = parseFloat(element.style.left);
             const currentY = parseFloat(element.style.top);
-            const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY);
+            const isToken = element.classList.contains('token-asset');
+            const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY, isToken);
             element.style.left = `${snappedX}px`;
             element.style.top = `${snappedY}px`;
         }

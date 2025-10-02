@@ -35,6 +35,7 @@ export function initEventListeners() {
     dom.toolbar.addEventListener('click', onToolbarClick);
     initDrawingControlEvents();
     initGridControlEvents();
+    initBackgroundControls(); // Initialize background controls
     initializePanels();
 
     // Asset-related events (like file drops)
@@ -185,6 +186,32 @@ function onKeyDown(e) {
             break;
         case '-':
             zoomAtCenter(-1);
+            break;
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            const sceneKey = e.key;
+            if (e.shiftKey) {
+                // Save scene
+                state.savedScenes[sceneKey] = {
+                    x: state.view.x,
+                    y: state.view.y,
+                    scale: state.scale
+                };
+                console.log(`Scene ${sceneKey} saved.`);
+            } else if (state.savedScenes[sceneKey]) {
+                // Load scene
+                state.view.x = state.savedScenes[sceneKey].x;
+                state.view.y = state.savedScenes[sceneKey].y;
+                state.scale = state.savedScenes[sceneKey].scale;
+                console.log(`Scene ${sceneKey} loaded.`);
+            }
             break;
     }
     setTransform();

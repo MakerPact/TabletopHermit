@@ -324,7 +324,23 @@ export function handleSelectMouseDown(worldX, worldY, shiftKey) {
             }
             return;
         }
-        if (shiftKey) {
+
+        if (actionUnderMouse.groupId) {
+            // If the clicked action belongs to a group, select all actions in that group
+            const groupActions = state.drawingActions.filter(a => a.groupId === actionUnderMouse.groupId);
+            if (shiftKey) {
+                // If shift is held, toggle selection of the entire group
+                const allSelected = groupActions.every(a => state.selectedActions.includes(a));
+                if (allSelected) {
+                    state.selectedActions = state.selectedActions.filter(a => !groupActions.includes(a));
+                } else {
+                    state.selectedActions.push(...groupActions.filter(a => !state.selectedActions.includes(a)));
+                }
+            } else {
+                // If no shift, select only this group
+                state.selectedActions = groupActions;
+            }
+        } else if (shiftKey) {
             if (state.selectedActions.includes(actionUnderMouse)) {
                 state.selectedActions = state.selectedActions.filter(a => a !== actionUnderMouse);
             } else {
@@ -426,6 +442,26 @@ export function saveState() {
     URL.revokeObjectURL(url);
 }
 
+export function setColorForSelected(newColor) {
+    state.selectedActions.forEach(action => {
+        const layer = state.layers.find(l => l.id === action.layerId);
+        if (action.locked || (layer && layer.locked)) return;
+        action.color = newColor;
+    });
+    redrawCanvas();
+}
+
+export function setLineWidthForSelected(newLineWidth) {
+    state.selectedActions.forEach(action => {
+        const layer = state.layers.find(l => l.id === action.layerId);
+        if (action.locked || (layer && layer.locked)) return;
+        if (action.lineWidth !== undefined) {
+            action.lineWidth = newLineWidth;
+        }
+    });
+    redrawCanvas();
+}
+
 export function loadState(file) {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -436,8 +472,21 @@ export function loadState(file) {
             state.drawingActions = loadedData.drawingActions || [];
 
             // Load layers and set active layer
-            state.layers = loadedData.layers || [{ id: Date.now(), name: 'Layer 1', visible: true, locked: false }];
-            state.activeLayerId = state.layers[0].id; // Always set first layer as active on load
+            state.layers = loadedData.layers || [{
+                id: Date.now(),
+                name: 'Layer 1',
+                visible: true,
+                locked: false
+            }, {
+                id: Date.now() + 1, // Ensure unique ID
+                name: 'Overlay',
+                visible: true,
+                locked: false,
+                isOverlay: true // Mark this as the dedicated overlay layer
+            }];
+            // Set activeLayerId to the first non-overlay layer, or the first layer if no overlay exists
+            const firstNonOverlayLayer = state.layers.find(layer => !layer.isOverlay);
+            state.activeLayerId = firstNonOverlayLayer ? firstNonOverlayLayer.id : state.layers[0].id;
 
             // Load view and scale
             state.view = loadedData.view || { x: 0, y: 0 };
