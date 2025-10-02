@@ -96,7 +96,11 @@ export function createText(x, y) {
 
     setTimeout(() => textInput.focus(), 0);
 
+    let finalized = false;
     const finalizeText = () => {
+        if (finalized) return;
+        finalized = true;
+
         if (textInput.value.trim() !== '') {
             state.drawingActions.push({
                 type: 'text',
@@ -110,16 +114,19 @@ export function createText(x, y) {
             });
             redrawCanvas();
         }
-        document.body.removeChild(textInput);
+        if (textInput.parentNode) {
+            document.body.removeChild(textInput);
+        }
     };
 
-    textInput.addEventListener('blur', finalizeText, { once: true });
+    textInput.addEventListener('blur', finalizeText);
     textInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             finalizeText();
-        }
-        if (e.key === 'Escape') {
-            document.body.removeChild(textInput);
+        } else if (e.key === 'Escape') {
+            if (textInput.parentNode) {
+                document.body.removeChild(textInput);
+            }
         }
     });
 }
@@ -128,14 +135,33 @@ export function createText(x, y) {
  * Deletes the currently selected drawing object or asset.
  */
 export function deleteSelected() {
-    state.drawingActions = state.drawingActions.filter(action => {
+    const actionsToDelete = new Set();
+    const actionsToKeepSelected = [];
+
+    // First, identify which selected items can be deleted
+    for (const action of state.selectedActions) {
         const layer = state.layers.find(l => l.id === action.layerId);
-        return !state.selectedActions.includes(action) || (layer && layer.locked);
-    });
-    state.selectedActions = state.selectedActions.filter(action => {
-        const layer = state.layers.find(l => l.id === action.layerId);
-        return (layer && layer.locked);
-    });
+        // An action can be deleted if its layer does not exist, or if the layer is not locked.
+        if (!layer || !layer.locked) {
+            actionsToDelete.add(action);
+        } else {
+            // This action is on a locked layer, so we keep it selected.
+            actionsToKeepSelected.push(action);
+        }
+    }
+
+    // If nothing is to be deleted, exit early.
+    if (actionsToDelete.size === 0) {
+        redrawCanvas(); // Redraw to remove selection box from items on locked layers if needed
+        return;
+    }
+
+    // Filter the main drawing list to remove the deletable actions.
+    state.drawingActions = state.drawingActions.filter(action => !actionsToDelete.has(action));
+
+    // Update the selection list to only contain items that were on locked layers.
+    state.selectedActions = actionsToKeepSelected;
+
     redrawCanvas();
 }
 

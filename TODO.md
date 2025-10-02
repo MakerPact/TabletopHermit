@@ -6,6 +6,7 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 ---
 
 ## Bugs
+- [ ] Layer management is unstable and causes application crashes when adding new layers.
 - [x] PDFs are not associated with any layer and are not affected by layer visibility.
 - [x] The lock icon on layers does not prevent objects on that layer from being modified.
 

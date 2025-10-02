@@ -106,7 +106,7 @@ function createAssetWindow(title, x, y) {
     content.className = 'content';
 
     const resizer = document.createElement('div');
-    resizer.className = 'resizer';
+    resizer.className = 'resize-handle';
 
     assetWindow.appendChild(header);
     assetWindow.appendChild(content);
@@ -163,7 +163,7 @@ function createPdfControls(onPrev, onNext, onZoomIn, onZoomOut) {
  */
 function makeDraggableAndResizable(element) {
     const header = element.querySelector('.header');
-    const resizer = element.querySelector('.resizer');
+    const resizer = element.querySelector('.resize-handle');
 
     let startPos = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 };
     let actionType = null; // 'drag' or 'resize'

@@ -1,0 +1,64 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3] [cursor=pointer]: ◀
+    - button "Pen" [ref=e4] [cursor=pointer]
+    - button "Rectangle" [ref=e5] [cursor=pointer]
+    - button "Circle" [ref=e6] [cursor=pointer]
+    - button "Text" [ref=e7] [cursor=pointer]
+    - textbox "Drawing Color" [ref=e9] [cursor=pointer]: "#000000"
+    - slider "Line Width" [ref=e10] [cursor=pointer]: "2"
+    - button "Select" [ref=e12] [cursor=pointer]
+    - button "Lock" [ref=e13] [cursor=pointer]
+    - button "Delete" [ref=e14] [cursor=pointer]
+    - button "Group" [ref=e15] [cursor=pointer]
+    - button "Ungroup" [ref=e16] [cursor=pointer]
+    - button "Save" [ref=e18] [cursor=pointer]
+    - button "Load" [ref=e19] [cursor=pointer]
+    - button "Upload Files" [ref=e20] [cursor=pointer]
+  - generic [ref=e21]:
+    - generic [ref=e22] [cursor=pointer]: ◀
+    - heading "Layers" [level=3] [ref=e23]
+    - generic [ref=e24]:
+      - generic [ref=e25] [cursor=pointer]:
+        - generic "Toggle Visibility" [ref=e26] [cursor=pointer]: 👁️
+        - generic "Toggle Lock" [ref=e28] [cursor=pointer]: 🔓
+      - generic [ref=e29] [cursor=pointer]:
+        - generic "Toggle Visibility" [ref=e30] [cursor=pointer]: 👁️
+        - generic "Toggle Lock" [ref=e32] [cursor=pointer]: 🔓
+    - generic [ref=e33]:
+      - button "+" [active] [ref=e34]
+      - button "-" [ref=e35]
+  - generic [ref=e36]:
+    - generic [ref=e37] [cursor=pointer]: ▶
+    - heading "Grid Settings" [level=3] [ref=e38]
+    - generic [ref=e39]:
+      - text: "Type:"
+      - combobox "Type:" [ref=e40]:
+        - option "Square" [selected]
+        - option "Hexagonal"
+    - generic [ref=e41]:
+      - text: "Visible:"
+      - checkbox "Visible:" [checked] [ref=e42]
+    - generic [ref=e43]:
+      - text: "Color:"
+      - textbox "Color:" [ref=e44]: "#000000"
+    - generic [ref=e45]:
+      - text: "Size:"
+      - slider "Size:" [ref=e46]: "50"
+    - generic [ref=e47]:
+      - text: "Opacity:"
+      - slider "Opacity:" [ref=e48]: "0.5"
+    - generic [ref=e49]:
+      - text: "Snap to Grid:"
+      - checkbox "Snap to Grid:" [ref=e50]
+    - generic [ref=e51]:
+      - generic [ref=e52]: "Background:"
+      - button "Choose File" [ref=e53]
+      - generic [ref=e54]:
+        - checkbox "Tiling" [ref=e55]
+        - text: Tiling
+      - button "Clear Background" [ref=e56]
+```
