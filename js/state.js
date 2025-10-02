@@ -35,7 +35,21 @@ function initStateInternal() {
             imageInput: document.getElementById('background-image-input'),
             tilingToggle: document.getElementById('background-tiling-toggle'),
             clearButton: document.getElementById('clear-background-btn'),
-        }
+        },
+        deckCreationModal: document.getElementById('deck-creation-modal'),
+        createDeckTool: document.getElementById('create-deck-tool'),
+        deckNameInput: document.getElementById('deck-name'),
+        cardFacesInput: document.getElementById('card-faces-input'),
+        cardBackInput: document.getElementById('card-back-input'),
+        createDeckBtn: document.getElementById('create-deck-btn'),
+        cancelDeckBtn: document.getElementById('cancel-deck-btn'),
+        closeDeckModalBtn: document.getElementById('close-deck-modal-btn'),
+        deckControls: document.getElementById('deck-controls'),
+        shuffleDeckBtn: document.getElementById('shuffle-deck-btn'),
+        drawCardBtn: document.getElementById('draw-card-btn'),
+        discardCardBtn: document.getElementById('discard-card-btn'),
+        recallAllBtn: document.getElementById('recall-all-btn'),
+        changeBackBtn: document.getElementById('change-back-btn'),
     });
 
     // Canvas contexts, derived from DOM elements
@@ -94,6 +108,10 @@ export const state = {
 
     // Layers state
     layers: [],
+
+    // Decks state
+    decks: [],
+    selectedDeckId: null,
 };
 
 export function getDom() {
