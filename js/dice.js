@@ -219,6 +219,7 @@ function createDiceSelectors() {
  * Initializes all event listeners for the dice roller panel.
  */
 export function initDiceRoller() {
+    console.log("... attaching dice roller listeners.");
     const dom = getDom();
     createDiceSelectors();
 

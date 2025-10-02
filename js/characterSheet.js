@@ -110,6 +110,7 @@ async function handleCreateSheetFromModal() {
  * Initializes all event listeners for character sheet functionality.
  */
 export function initCharacterSheetListeners() {
+    console.log("... attaching character sheet listeners.");
     const dom = getDom();
 
     dom.createSheetTool.addEventListener('click', () => {

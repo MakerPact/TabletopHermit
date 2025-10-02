@@ -15,6 +15,7 @@ import { flipSelectedCard, showDeckCreationModal } from './cards.js';
  * Initializes all event listeners for the application.
  */
 export function initEventListeners() {
+    console.log("... attaching main event listeners.");
     const dom = getDom();
     // Canvas drawing events
     dom.drawingCanvas.addEventListener('mousedown', onDrawingCanvasMouseDown);

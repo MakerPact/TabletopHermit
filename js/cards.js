@@ -270,6 +270,7 @@ export function showDeckCreationModal() {
  * Initializes all event listeners related to card decks.
  */
 export function initCardListeners() {
+    console.log("... attaching card listeners.");
     const dom = getDom();
 
     // Modal Listeners
