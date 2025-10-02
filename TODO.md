@@ -22,7 +22,7 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 - [x] Text manipulation (size, font).
 - [x] Change the width of the lines.
 - [x] Lock/unlock objects.
-- [ ] Recolor objects.
+- [x] Recolor objects.
 - [ ] Multi-select, group/ungroup.
 - [x] Save annotations with session data.
 - [ ] Overlay layer for notes/marks on top of PDFs.
