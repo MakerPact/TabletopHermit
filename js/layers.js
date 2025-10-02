@@ -41,38 +41,7 @@ export function renderLayers() {
         nameSpan.className = 'layer-name';
         nameSpan.textContent = layer.name;
         nameSpan.title = layer.name;
-        nameSpan.contentEditable = true; // Make the span editable
-
-        nameSpan.addEventListener('click', (e) => {
-            e.stopPropagation(); // Prevent layer item click from activating layer
-            e.target.focus();
-            // Select all text for easier renaming
-            const range = document.createRange();
-            range.selectNodeContents(e.target);
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-        });
-
-        nameSpan.addEventListener('blur', (e) => {
-            const newName = e.target.textContent.trim();
-            const layerId = Number(layerItem.dataset.layerId); // Get layerId from the parent item
-            const targetLayer = state.layers.find(l => l.id === layerId);
-
-            if (targetLayer && newName && newName !== targetLayer.name) {
-                targetLayer.name = newName;
-            } else if (targetLayer) {
-                e.target.textContent = targetLayer.name; // Revert if empty or unchanged
-            }
-        });
-
-        nameSpan.addEventListener('keydown', (e) => {
-            console.log("Keydown event on layer name:", e.key); // Debugging log
-            if (e.key === 'Enter') {
-                e.preventDefault(); // Prevent new line
-                e.target.blur(); // Trigger blur event to save changes
-            }
-        });
+        nameSpan.contentEditable = true;
 
         const lockToggle = document.createElement('span');
         lockToggle.className = 'layer-lock';
@@ -102,7 +71,7 @@ function addLayer() {
         locked: false,
     };
     state.layers.push(newLayer);
-    setActiveLayer(newLayer.id); // Set the new layer as active
+    renderLayers(); // Re-render the list to show the new layer
 }
 
 /**
@@ -142,8 +111,18 @@ function deleteActiveLayer() {
  * @param {number} layerId - The ID of the layer to make active.
  */
 function setActiveLayer(layerId) {
+    if (state.activeLayerId === layerId) return; // No change needed
+
     state.activeLayerId = layerId;
-    renderLayers();
+    const dom = getDom();
+    // Instead of a full re-render, just update the 'active' class
+    dom.layerList.querySelectorAll('.layer-item').forEach(item => {
+        if (Number(item.dataset.layerId) === layerId) {
+            item.classList.add('active');
+        } else {
+            item.classList.remove('active');
+        }
+    });
 }
 
 /**
@@ -181,30 +160,99 @@ function toggleLayerLock(layerId) {
  */
 export function initLayers() {
     const dom = getDom();
+
+    // If no layers exist, create a default starting layer.
+    if (state.layers.length === 0) {
+        const defaultLayer = {
+            id: Date.now(),
+            name: 'Layer 1',
+            visible: true,
+            locked: false,
+        };
+        state.layers.push(defaultLayer);
+        state.activeLayerId = defaultLayer.id;
+    }
+
     // Initial render
     renderLayers();
 
-    // Listener for the whole panel to handle clicks on items/icons
+    // DELEGATED EVENT LISTENERS for the entire layer panel
+
+    // Main click handler for the panel
     dom.layersPanel.addEventListener('click', (e) => {
         const layerItem = e.target.closest('.layer-item');
-        if (!layerItem) return;
 
+        // Handle add/delete button clicks
+        if (e.target.id === 'add-layer-btn') {
+            addLayer();
+            return;
+        }
+        if (e.target.id === 'delete-layer-btn') {
+            deleteActiveLayer();
+            return;
+        }
+
+        // Handle clicks within a layer item
+        if (!layerItem) return;
         const layerId = Number(layerItem.dataset.layerId);
 
         if (e.target.classList.contains('layer-visibility')) {
             toggleLayerVisibility(layerId);
         } else if (e.target.classList.contains('layer-lock')) {
             toggleLayerLock(layerId);
+        } else if (e.target.classList.contains('layer-name')) {
+            // Click on name span: focus for editing
+            e.stopPropagation(); // Prevent the layer from being activated
+            const nameSpan = e.target;
+            nameSpan.focus();
+            const range = document.createRange();
+            range.selectNodeContents(nameSpan);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
         } else {
-            // Clicked on the layer item itself, so set it as active
+            // Click on layer item body: activate layer
             setActiveLayer(layerId);
         }
     });
 
-    // Listeners for the add/delete buttons
-    const addBtn = document.getElementById('add-layer-btn');
-    const deleteBtn = document.getElementById('delete-layer-btn');
+    // Delegated blur handler for layer names (using capture)
+    dom.layerList.addEventListener('blur', (e) => {
+        if (e.target.classList.contains('layer-name')) {
+            const span = e.target;
+            const newName = span.textContent.trim();
+            const layerItem = span.closest('.layer-item');
+            if (!layerItem) return;
 
-    addBtn.addEventListener('click', addLayer);
-    deleteBtn.addEventListener('click', deleteActiveLayer);
+            const layerId = Number(layerItem.dataset.layerId);
+            const targetLayer = state.layers.find(l => l.id === layerId);
+
+            if (targetLayer && newName && newName !== targetLayer.name) {
+                targetLayer.name = newName;
+            } else if (targetLayer) {
+                span.textContent = targetLayer.name; // Revert if empty or unchanged
+            }
+        }
+    }, true);
+
+    // Delegated keydown handler for layer names
+    dom.layerList.addEventListener('keydown', (e) => {
+        if (e.target.classList.contains('layer-name')) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.target.blur();
+            } else if (e.key === 'Escape') {
+                const span = e.target;
+                const layerItem = span.closest('.layer-item');
+                if (layerItem) {
+                    const layerId = Number(layerItem.dataset.layerId);
+                    const targetLayer = state.layers.find(l => l.id === layerId);
+                    if (targetLayer) {
+                        span.textContent = targetLayer.name; // Revert
+                    }
+                }
+                span.blur();
+            }
+        }
+    });
 }

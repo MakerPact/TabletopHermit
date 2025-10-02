@@ -306,11 +306,6 @@ function initBackgroundControls() {
     });
 }
 
-// --- Event Handler Functions ---
-
-function onDrawingCanvasMouseDown(e) {
-
-
 function zoomAtCenter(delta) {
     const x = window.innerWidth / 2;
     const y = window.innerHeight / 2;
