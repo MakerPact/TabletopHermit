@@ -435,20 +435,6 @@ function handleResizeText(worldX) {
     }
 }
 
-export function groupSelected() {
-    if (state.selectedActions.length < 2) return;
-    const groupId = Date.now();
-    state.selectedActions.forEach(action => {
-        action.groupId = groupId;
-    });
-}
-
-export function ungroupSelected() {
-    state.selectedActions.forEach(action => {
-        delete action.groupId;
-    });
-}
-
 export function saveState() {
     const dataToSave = {
         drawingActions: state.drawingActions,
@@ -466,26 +452,6 @@ export function saveState() {
     a.download = 'vtt-session.json';
     a.click();
     URL.revokeObjectURL(url);
-}
-
-export function setColorForSelected(newColor) {
-    state.selectedActions.forEach(action => {
-        const layer = state.layers.find(l => l.id === action.layerId);
-        if (action.locked || (layer && layer.locked)) return;
-        action.color = newColor;
-    });
-    redrawCanvas();
-}
-
-export function setLineWidthForSelected(newLineWidth) {
-    state.selectedActions.forEach(action => {
-        const layer = state.layers.find(l => l.id === action.layerId);
-        if (action.locked || (layer && layer.locked)) return;
-        if (action.lineWidth !== undefined) {
-            action.lineWidth = newLineWidth;
-        }
-    });
-    redrawCanvas();
 }
 
 export function loadState(file) {

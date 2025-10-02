@@ -241,7 +241,7 @@ function drawTextSelection(action) {
  * @param {object} action - The pen action object.
  * @returns {{minX: number, minY: number, maxX: number, maxY: number}}
  */
-export function getPenBoundingBox(action) {
+function getPenBoundingBox(action) {
     if (action.points.length === 0) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
 
     let minX = action.points[0].x;
