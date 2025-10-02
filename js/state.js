@@ -76,6 +76,22 @@ function initStateInternal() {
         requiredFilesInput: document.getElementById('required-files-input'),
         proceedImportBtn: document.getElementById('proceed-import-btn'),
         cancelImportBtn: document.getElementById('cancel-import-btn'),
+
+        // Character Sheet elements
+        createSheetTool: document.getElementById('create-sheet-tool'),
+        sheetCreationModal: document.getElementById('sheet-creation-modal'),
+        sheetNameInput: document.getElementById('sheet-name'),
+        sheetBackgroundInput: document.getElementById('sheet-background-input'),
+        sheetSize: document.getElementById('sheet-size'),
+        createSheetBtn: document.getElementById('create-sheet-btn'),
+        cancelSheetBtn: document.getElementById('cancel-sheet-btn'),
+        closeSheetModalBtn: document.getElementById('close-sheet-modal-btn'),
+
+        // Annotation Properties Panel
+        editSheetTool: document.getElementById('edit-sheet-tool'),
+        annotationPropsPanel: document.getElementById('annotation-props-panel'),
+        annotationFontSize: document.getElementById('annotation-font-size'),
+        annotationFontFamily: document.getElementById('annotation-font-family'),
     });
 
     // Canvas contexts, derived from DOM elements
@@ -163,6 +179,11 @@ export const state = {
             '4': null,
         }
     },
+
+    // Character Sheet state
+    characterSheets: [],
+    selectedSheetId: null,
+    selectedAnnotationId: null,
 };
 
 export function getDom() {

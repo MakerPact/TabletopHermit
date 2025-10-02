@@ -63,19 +63,22 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 
 ### Documents & Character Sheets
 - [x] PDF rendering (PDF.js).
-- [x] Books/character sheets as draggable windows.
+- [x] Books as draggable windows.
 - [x] Page navigation + zoom within the PDF viewer.
-- [ ] Import PDF/image background for character sheet.
-- [ ] Overlay of editable text/number/checkbox fields linked to the sheet.
-- [ ] Edit Mode (arrange fields) vs. Play Mode (enter data).
-- [ ] Values persist between sessions.
-- [ ] Export a "flattened" version of the sheet with overlay values.
+- [ ] **Annotatable Character Sheets:**
+    - [ ] Create a "Character Sheet" container that holds a background image and an interactive overlay.
+    - [ ] Add a new "Edit Sheet" tool to the toolbar.
+    - [ ] In Edit Mode, allow adding and positioning of text, number, and checkbox fields.
+    - [ ] In Edit Mode, allow styling of individual fields (font size, etc.).
+    - [ ] In Play Mode, allow users to easily input data into the fields.
+    - [ ] Save all character sheet data (background, fields, values) in the session file.
+    - [ ] Support fixed sheet sizes (e.g., Small, Medium, Large) for reliable annotation placement.
 
 ### Session Management
-- [ ] **Export/Import Session:**
-    - [ ] Export a session "blueprint" JSON file containing all asset metadata.
-    - [ ] On import, prompt the user to provide the required asset files.
-    - [ ] Intelligently match and restore all assets, drawings, and state.
+- [x] **Export/Import Session:**
+    - [x] Export a session "blueprint" JSON file containing all asset metadata.
+    - [x] On import, prompt the user to provide the required asset files.
+    - [x] Intelligently match and restore all assets, drawings, and state.
 - [ ] Option to export snapshots (PNG of current view).
 
 ---

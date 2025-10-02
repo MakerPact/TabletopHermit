@@ -247,6 +247,9 @@ function onToolbarClick(e) {
             case 'create-deck':
                 showDeckCreationModal();
                 break;
+            case 'edit-sheet':
+                setActiveTool(tool);
+                break;
             default:
                 setActiveTool(tool);
                 break;

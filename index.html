@@ -22,12 +22,14 @@
         <button id="delete-tool">Delete</button>
         <button id="group-tool">Group</button>
         <button id="ungroup-tool">Ungroup</button>
+        <button id="edit-sheet-tool">Edit Sheet</button>
         <div class="tool-separator"></div>
         <button id="save-tool">Save</button>
         <button id="load-tool">Load</button>
         <button id="export-session-tool">Export Session</button>
         <button id="upload-tool">Upload Files</button>
         <button id="create-deck-tool">Create Deck</button>
+        <button id="create-sheet-tool">Create Sheet</button>
     </div>
 
     <!-- Deck Creation Modal -->
@@ -62,6 +64,50 @@
         <button id="discard-card-btn">Discard</button>
         <button id="recall-all-btn">Recall All</button>
         <button id="change-back-btn">Change Back</button>
+    </div>
+
+    <!-- Character Sheet Creation Modal -->
+    <div id="sheet-creation-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span id="close-sheet-modal-btn" class="close-button">&times;</span>
+            <h3>Create New Character Sheet</h3>
+            <div class="form-group">
+                <label for="sheet-name">Sheet Name:</label>
+                <input type="text" id="sheet-name" placeholder="e.g., Player Character">
+            </div>
+            <div class="form-group">
+                <label for="sheet-background-input">Background Image/PDF:</label>
+                <input type="file" id="sheet-background-input" accept="image/*,application/pdf">
+            </div>
+            <div class="form-group">
+                <label for="sheet-size">Sheet Size:</label>
+                <select id="sheet-size">
+                    <option value="medium">Medium (800x1000px)</option>
+                    <option value="large">Large (1200x1500px)</option>
+                    <option value="small">Small (600x750px)</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button id="create-sheet-btn">Create Sheet</button>
+                <button id="cancel-sheet-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Annotation Properties Panel -->
+    <div id="annotation-props-panel" class="panel" style="display: none;">
+        <div class="panel-dragger">▶</div>
+        <h3>Field Properties</h3>
+        <div class="control-group">
+            <label>Font Size: <input type="number" id="annotation-font-size" class="small-input" value="16"></label>
+            <label>Font Family:
+                <select id="annotation-font-family">
+                    <option value="sans-serif">Sans-Serif</option>
+                    <option value="serif">Serif</option>
+                    <option value="monospace">Monospace</option>
+                </select>
+            </label>
+        </div>
     </div>
 
     <!-- Asset Matching Modal -->

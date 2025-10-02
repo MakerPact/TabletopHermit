@@ -596,3 +596,91 @@ body, html {
     width: 40px;
     height: 40px;
 }
+
+/* --- Character Sheet Styles --- */
+.character-sheet .content {
+    padding: 0; /* Remove default padding to make background fill the space */
+    overflow: hidden; /* Hide any overflow from background/overlay */
+}
+
+.sheet-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.sheet-overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* By default, clicks go through to the background */
+}
+
+.character-sheet.edit-mode .sheet-overlay {
+    pointer-events: auto; /* Clicks are captured by the overlay in edit mode */
+    border: 2px dashed #007bff;
+    cursor: crosshair;
+}
+
+#annotation-props-panel {
+    position: fixed;
+    top: 300px; /* Adjust as needed */
+    right: 10px;
+    z-index: 1000;
+    background-color: #fff;
+    border: 1px solid #000;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    width: 220px;
+}
+
+#annotation-props-panel.collapsed {
+    transform: translateX(calc(100% + 12px));
+}
+
+#annotation-props-panel .panel-dragger {
+    left: -21px;
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-right: none;
+}
+
+#annotation-props-panel.collapsed .panel-dragger {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.annotation-field {
+    position: absolute;
+    border: 1px solid transparent;
+    cursor: move;
+    padding: 2px;
+    white-space: nowrap;
+}
+
+.annotation-field:hover {
+    border-color: #007bff;
+}
+
+.annotation-field.selected {
+    border-color: #ff0000;
+    border-style: dashed;
+}
+
+.annotation-field input, .annotation-field textarea {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.annotation-field input[type="checkbox"] {
+    width: auto;
+    height: auto;
+}
