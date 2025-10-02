@@ -69,6 +69,13 @@ function initStateInternal() {
         diceRollBreakdown: document.getElementById('dice-roll-breakdown'),
         diceHistoryList: document.getElementById('dice-history-list'),
         diceMemorySlots: document.getElementById('dice-memory-slots'),
+
+        // Asset Matching Modal elements
+        assetMatchingModal: document.getElementById('asset-matching-modal'),
+        requiredFilesList: document.getElementById('required-files-list'),
+        requiredFilesInput: document.getElementById('required-files-input'),
+        proceedImportBtn: document.getElementById('proceed-import-btn'),
+        cancelImportBtn: document.getElementById('cancel-import-btn'),
     });
 
     // Canvas contexts, derived from DOM elements

@@ -72,26 +72,28 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 - [ ] Export a "flattened" version of the sheet with overlay values.
 
 ### Session Management
-- [x] Export/import session JSON file (saves core state: drawings, layers, view, scale, grid).
-- [ ] Export/import session JSON file (saves assets).
+- [ ] **Export/Import Session:**
+    - [ ] Export a session "blueprint" JSON file containing all asset metadata.
+    - [ ] On import, prompt the user to provide the required asset files.
+    - [ ] Intelligently match and restore all assets, drawings, and state.
 - [ ] Option to export snapshots (PNG of current view).
 
 ---
 
 ## Future Expansion
 - [ ] In-app character sheet builder.
-- [ ] **Dice Roller Widget:**
-    - [ ] Collapsible side panel UI.
-    - [ ] Standard dice (d4, d6, d8, d10, d12, d20, d100).
-    - [ ] Add/remove dice from the roll.
-    - [ ] Add/subtract a modifier to the total.
-    - [ ] Roll button and expandable results display.
-    - [ ] Roll history with detailed context.
-    - [ ] Memory slots to save/load common rolls.
-    - [ ] **Advanced Rules:**
-        - [ ] Exploding dice.
-        - [ ] Dice pools with success counting.
-        - [ ] Roll and keep/drop dice.
+- [x] **Dice Roller Widget:**
+    - [x] Collapsible side panel UI.
+    - [x] Standard dice (d4, d6, d8, d10, d12, d20, d100).
+    - [x] Add/remove dice from the roll.
+    - [x] Add/subtract a modifier to the total.
+    - [x] Roll button and expandable results display.
+    - [x] Roll history with detailed context.
+    - [x] Memory slots to save/load common rolls.
+    - [x] **Advanced Rules:**
+        - [x] Exploding dice.
+        - [x] Dice pools with success counting.
+        - [x] Roll and keep/drop dice.
 - [ ] Multiplayer sync/network play.
 
 ---

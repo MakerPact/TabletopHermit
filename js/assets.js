@@ -93,6 +93,7 @@ export async function createPdfWindow(file, x, y) {
 function createAssetWindow(title, x, y) {
     const assetWindow = document.createElement('div');
     assetWindow.className = 'asset-window';
+    assetWindow.dataset.filename = title;
     assetWindow.style.left = `${x}px`;
     assetWindow.style.top = `${y}px`;
     assetWindow.style.zIndex = state.maxZIndex++;
