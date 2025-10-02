@@ -23,7 +23,7 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 - [x] Change the width of the lines.
 - [x] Lock/unlock objects.
 - [x] Recolor objects.
-- [ ] Multi-select, group/ungroup.
+- [x] Multi-select, group/ungroup.
 - [x] Save annotations with session data.
 - [ ] Overlay layer for notes/marks on top of PDFs.
 
@@ -35,7 +35,7 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 - [x] **Layers Panel:**
     - [x] UI to toggle visibility and lock layers (e.g., Background, Maps, Tokens, Annotations).
     - [x] UI to rename layers.
-- [ ] Tokens/Tiles: PNG, JPG (Should snap to grid centers).
+- [x] Tokens/Tiles: PNG, JPG (Should snap to grid centers).
 - [x] **Cards:**
     - [x] UI for creating a deck from a folder of images (up to 200 at once).
     - [x] Assign a "back" image for the entire deck.
@@ -56,9 +56,9 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 - [x] Zoom in and out on the table with mouse or keyboard input.
 - [x] Collapsible UI: The toolbar and grid settings panels are collapsible and save their state.
 - [x] Multi-file Upload: A button allows uploading multiple files at once.
-- [ ] **Saved Scenes:**
-    - [ ] Hotkeys 1-9 to save/load camera position + zoom.
-- [ ] Customizable table backgrounds (large image or tiling pattern).
+- [x] **Saved Scenes:**
+    - [x] Hotkeys 1-9 to save/load camera position + zoom.
+- [x] Customizable table backgrounds (large image or tiling pattern).
 - [ ] UI for selecting/uploading skins.
 
 ### Documents & Character Sheets
@@ -80,7 +80,18 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 
 ## Future Expansion
 - [ ] In-app character sheet builder.
-- [ ] Dice roller widget.
+- [ ] **Dice Roller Widget:**
+    - [ ] Collapsible side panel UI.
+    - [ ] Standard dice (d4, d6, d8, d10, d12, d20, d100).
+    - [ ] Add/remove dice from the roll.
+    - [ ] Add/subtract a modifier to the total.
+    - [ ] Roll button and expandable results display.
+    - [ ] Roll history with detailed context.
+    - [ ] Memory slots to save/load common rolls.
+    - [ ] **Advanced Rules:**
+        - [ ] Exploding dice.
+        - [ ] Dice pools with success counting.
+        - [ ] Roll and keep/drop dice.
 - [ ] Multiplayer sync/network play.
 
 ---
