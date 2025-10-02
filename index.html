@@ -26,7 +26,43 @@
         <button id="save-tool">Save</button>
         <button id="load-tool">Load</button>
         <button id="upload-tool">Upload Files</button>
+        <button id="create-deck-tool">Create Deck</button>
     </div>
+
+    <!-- Deck Creation Modal -->
+    <div id="deck-creation-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span id="close-deck-modal-btn" class="close-button">&times;</span>
+            <h3>Create a New Deck</h3>
+            <div class="form-group">
+                <label for="deck-name">Deck Name:</label>
+                <input type="text" id="deck-name" placeholder="e.g., My Awesome Deck">
+            </div>
+            <div class="form-group">
+                <label for="card-faces-input">Card Faces (select multiple images):</label>
+                <input type="file" id="card-faces-input" multiple accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="card-back-input">Card Back (select one image):</label>
+                <input type="file" id="card-back-input" accept="image/*">
+            </div>
+            <div class="modal-actions">
+                <button id="create-deck-btn">Create Deck</button>
+                <button id="cancel-deck-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deck Controls Panel -->
+    <div id="deck-controls" class="panel" style="display: none;">
+        <h3>Deck Controls</h3>
+        <button id="shuffle-deck-btn">Shuffle</button>
+        <button id="draw-card-btn">Draw</button>
+        <button id="discard-card-btn">Discard</button>
+        <button id="recall-all-btn">Recall All</button>
+        <button id="change-back-btn">Change Back</button>
+    </div>
+
     <input type="file" id="file-input" multiple style="display: none;" />
     <input type="file" id="load-input" style="display: none;" accept=".json" />
     <div id="layers-panel" class="panel">

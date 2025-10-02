@@ -9,6 +9,7 @@ import { drawGrid } from './grid.js';
 import { setActiveTool, initializePanels } from './ui.js';
 import { initAssetListeners } from './assets.js';
 import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, saveState, loadState } from './tools.js';
+import { flipSelectedCard, showDeckCreationModal } from './cards.js';
 
 /**
  * Initializes all event listeners for the application.
@@ -173,6 +174,9 @@ function onKeyDown(e) {
         case 'a': state.view.x += moveSpeed; break;
         case 's': state.view.y -= moveSpeed; break;
         case 'd': state.view.x -= moveSpeed; break;
+        case 'f':
+            flipSelectedCard();
+            break;
         case 'delete':
         case 'backspace':
             deleteSelected();
@@ -236,6 +240,9 @@ function onToolbarClick(e) {
                 break;
             case 'upload':
                 dom.fileInput.click();
+                break;
+            case 'create-deck':
+                showDeckCreationModal();
                 break;
             default:
                 setActiveTool(tool);

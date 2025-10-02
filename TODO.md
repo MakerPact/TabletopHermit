@@ -6,7 +6,7 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 ---
 
 ## Bugs
-- [ ] Layer management is unstable and causes application crashes when adding new layers.
+- [x] Layer management is unstable and causes application crashes when adding new layers.
 - [x] PDFs are not associated with any layer and are not affected by layer visibility.
 - [x] The lock icon on layers does not prevent objects on that layer from being modified.
 
@@ -37,8 +37,12 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
     - [x] UI to rename layers.
 - [ ] Tokens/Tiles: PNG, JPG (Should snap to grid centers).
 - [ ] **Cards:**
-    - [ ] UI for creating a deck from a folder of images.
-    - [ ] Shuffle, Draw, Discard, Recall all cards to deck.
+    - [ ] UI for creating a deck from a folder of images (up to 200 at once).
+    - [ ] Assign a "back" image for the entire deck.
+    - [ ] UI to change the card back.
+    - [ ] Controls: Shuffle, Draw, Discard, Recall all cards to deck.
+    - [ ] Drag from the deck to draw a card and place it on the table.
+    - [ ] Flip cards between face up and face down (e.g., with a keyboard shortcut).
     - [ ] Render deck and individual cards on the table.
 
 ### Grid & Snapping
