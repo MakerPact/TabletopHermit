@@ -8,7 +8,7 @@ import { resizeCanvas, setTransform, redrawCanvas } from './canvas.js';
 import { drawGrid } from './grid.js';
 import { setActiveTool, initializePanels, showNotification } from './ui.js';
 import { initAssetListeners } from './assets.js';
-import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, saveState, loadState } from './tools.js';
+import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, saveState, loadState, exportSession } from './tools.js';
 import { flipSelectedCard, showDeckCreationModal } from './cards.js';
 
 /**
@@ -237,6 +237,9 @@ function onToolbarClick(e) {
                 break;
             case 'load':
                 document.getElementById('load-input').click();
+                break;
+            case 'export-session':
+                exportSession();
                 break;
             case 'upload':
                 dom.fileInput.click();

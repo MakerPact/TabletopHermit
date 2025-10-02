@@ -25,6 +25,7 @@
         <div class="tool-separator"></div>
         <button id="save-tool">Save</button>
         <button id="load-tool">Load</button>
+        <button id="export-session-tool">Export Session</button>
         <button id="upload-tool">Upload Files</button>
         <button id="create-deck-tool">Create Deck</button>
     </div>
@@ -61,6 +62,25 @@
         <button id="discard-card-btn">Discard</button>
         <button id="recall-all-btn">Recall All</button>
         <button id="change-back-btn">Change Back</button>
+    </div>
+
+    <!-- Asset Matching Modal -->
+    <div id="asset-matching-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Session Import</h3>
+            <p>This session requires the following files. Please select them below.</p>
+            <ul id="required-files-list">
+                <!-- Required filenames will be dynamically inserted here -->
+            </ul>
+            <div class="form-group">
+                <label for="required-files-input">Required Asset Files:</label>
+                <input type="file" id="required-files-input" multiple>
+            </div>
+            <div class="modal-actions">
+                <button id="proceed-import-btn">Import Session</button>
+                <button id="cancel-import-btn">Cancel</button>
+            </div>
+        </div>
     </div>
 
     <input type="file" id="file-input" multiple style="display: none;" />

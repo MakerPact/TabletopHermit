@@ -22,10 +22,10 @@ function readFileAsDataURL(file) {
 /**
  * Creates a new deck from the user's input in the modal.
  */
-async function createDeck() {
+async function handleCreateDeckFromModal() {
     const dom = getDom();
     const deckName = dom.deckNameInput.value || 'Untitled Deck';
-    const cardFaceFiles = dom.cardFacesInput.files;
+    const cardFaceFiles = Array.from(dom.cardFacesInput.files);
     const cardBackFile = dom.cardBackInput.files[0];
 
     if (!cardFaceFiles.length || !cardBackFile) {
@@ -33,19 +33,41 @@ async function createDeck() {
         return;
     }
 
-    const cardFaceUrls = await Promise.all(Array.from(cardFaceFiles).map(readFileAsDataURL));
+    const cardFaceUrls = await Promise.all(cardFaceFiles.map(readFileAsDataURL));
     const cardBackUrl = await readFileAsDataURL(cardBackFile);
+    const cardFaceFilenames = cardFaceFiles.map(file => file.name);
 
+    createDeck(deckName, cardFaceUrls, cardBackUrl, cardFaceFilenames, cardBackFile.name);
+
+    // Close the modal
+    dom.deckCreationModal.style.display = 'none';
+    dom.cardFacesInput.value = '';
+    dom.cardBackInput.value = '';
+}
+
+/**
+ * Creates a new deck object, adds it to the state, and renders it.
+ * This is the core, reusable function for deck creation.
+ * @param {string} name - The name of the deck.
+ * @param {string[]} faceUrls - An array of data URLs for the card faces.
+ * @param {string} backUrl - The data URL for the card back.
+ * @param {string[]} faceFilenames - An array of original filenames for the faces.
+ * @param {string} backFilename - The original filename for the back.
+ * @returns {object} The newly created deck object.
+ */
+export function createDeck(name, faceUrls, backUrl, faceFilenames, backFilename) {
     const newDeck = {
         id: `deck-${Date.now()}`,
-        name: deckName,
-        cards: cardFaceUrls.map((url, index) => ({
+        name: name,
+        cardFaceFilenames: faceFilenames,
+        cardBackFilename: backFilename,
+        cards: faceUrls.map((url, index) => ({
             id: `card-${Date.now()}-${index}`,
             faceUrl: url,
-            backUrl: cardBackUrl,
+            backUrl: backUrl,
             isFaceUp: false,
         })),
-        pile: [...Array(cardFaceUrls.length).keys()], // Array of indices
+        pile: [...Array(faceUrls.length).keys()], // Array of indices
         discardPile: [],
         x: 100, // Initial position
         y: 100,
@@ -55,9 +77,7 @@ async function createDeck() {
 
     state.decks.push(newDeck);
     renderDeck(newDeck);
-
-    // Close the modal
-    dom.deckCreationModal.style.display = 'none';
+    return newDeck;
 }
 
 /**
@@ -173,8 +193,9 @@ function drawCard(deckId) {
  * @param {object} cardData - The data for the card to create.
  * @param {number} x - The initial x-coordinate.
  * @param {number} y - The initial y-coordinate.
+ * @returns {HTMLElement} The created card element.
  */
-function createCardElement(cardData, x, y) {
+export function createCardElement(cardData, x, y) {
     const dom = getDom();
     const cardElement = document.createElement('div');
     cardElement.className = 'asset-window card';
@@ -260,7 +281,7 @@ export function initCardListeners() {
         dom.deckCreationModal.style.display = 'none';
     });
 
-    dom.createDeckBtn.addEventListener('click', createDeck);
+    dom.createDeckBtn.addEventListener('click', handleCreateDeckFromModal);
 
     // Deck Control Listeners
     dom.shuffleDeckBtn.addEventListener('click', () => {

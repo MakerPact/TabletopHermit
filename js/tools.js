@@ -7,6 +7,8 @@ import { state, getCtx } from './state.js';
 import { redrawCanvas, setTransform } from './canvas.js';
 import { getSnapPosition, drawGrid } from './grid.js';
 import { renderLayers } from './layers.js';
+import { createImageWindow, createPdfWindow } from './assets.js';
+import { createDeck, createCardElement } from './cards.js';
 
 /**
  * Finds the topmost drawing action at a given world coordinate.
@@ -55,6 +57,20 @@ export function getActionAtPosition(worldX, worldY) {
         if (found) return action;
     }
     return null;
+}
+
+/**
+ * Reads a file and returns its content as a data URL.
+ * @param {File} file - The file to read.
+ * @returns {Promise<string>} A promise that resolves with the data URL.
+ */
+function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
 }
 
 /**
@@ -454,51 +470,39 @@ export function saveState() {
     URL.revokeObjectURL(url);
 }
 
+function findCardState(cardId) {
+    for (const deck of state.decks) {
+        const card = deck.cards.find(c => c.id === cardId);
+        if (card) return card;
+    }
+    return null;
+}
+
 export function loadState(file) {
     const reader = new FileReader();
     reader.onload = (e) => {
         try {
             const loadedData = JSON.parse(e.target.result);
 
-            // Load drawing actions
+            // Check for new session format
+            if (loadedData.version && loadedData.version === "1.0") {
+                initiateSessionImport(loadedData);
+                return;
+            }
+
+            // Handle old format for backward compatibility
             state.drawingActions = loadedData.drawingActions || [];
-
-            // Load layers and set active layer
-            state.layers = loadedData.layers || [{
-                id: Date.now(),
-                name: 'Layer 1',
-                visible: true,
-                locked: false
-            }, {
-                id: Date.now() + 1, // Ensure unique ID
-                name: 'Overlay',
-                visible: true,
-                locked: false,
-                isOverlay: true // Mark this as the dedicated overlay layer
-            }];
-            // Set activeLayerId to the first non-overlay layer, or the first layer if no overlay exists
+            state.layers = loadedData.layers || [{ id: Date.now(), name: 'Layer 1', visible: true, locked: false }];
             const firstNonOverlayLayer = state.layers.find(layer => !layer.isOverlay);
-            state.activeLayerId = firstNonOverlayLayer ? firstNonOverlayLayer.id : state.layers[0].id;
-
-            // Load view and scale
+            state.activeLayerId = firstNonOverlayLayer ? firstNonOverlayLayer.id : (state.layers[0] ? state.layers[0].id : null);
             state.view = loadedData.view || { x: 0, y: 0 };
             state.scale = loadedData.scale || 1;
+            state.grid = loadedData.grid || { type: 'square', visible: true, color: '#000000', size: 50, opacity: 0.5, snap: false };
 
-            // Load grid settings
-            state.grid = loadedData.grid || {
-                type: 'square',
-                visible: true,
-                color: '#000000',
-                size: 50,
-                opacity: 0.5,
-                snap: false
-            };
-
-            // Re-render all affected components
             redrawCanvas();
-            setTransform(); // Apply loaded view and scale
-            drawGrid(); // Apply loaded grid settings
-            renderLayers(); // Update layers panel
+            setTransform();
+            drawGrid();
+            renderLayers();
 
         } catch (error) {
             console.error("Error parsing JSON file:", error);
@@ -506,4 +510,214 @@ export function loadState(file) {
         }
     };
     reader.readAsText(file);
+}
+
+/**
+ * Initiates the session import process by showing the asset matching modal.
+ * @param {object} sessionData - The parsed data from the session JSON file.
+ */
+function initiateSessionImport(sessionData) {
+    const dom = getDom();
+
+    const requiredFilenames = new Set();
+    sessionData.assets.forEach(asset => requiredFilenames.add(asset.filename));
+    sessionData.decks.forEach(deck => {
+        if(deck.cardBackFilename) requiredFilenames.add(deck.cardBackFilename);
+        if(deck.cardFaceFilenames) deck.cardFaceFilenames.forEach(name => requiredFilenames.add(name));
+    });
+
+    if (requiredFilenames.size === 0) {
+        rebuildScene(sessionData, []);
+        return;
+    }
+
+    dom.requiredFilesList.innerHTML = [...requiredFilenames].map(name => `<li>${name}</li>`).join('');
+    dom.assetMatchingModal.style.display = 'flex';
+
+    let proceedHandler, cancelHandler;
+
+    const closeModal = () => {
+        dom.assetMatchingModal.style.display = 'none';
+        dom.proceedImportBtn.removeEventListener('click', proceedHandler);
+        dom.cancelImportBtn.removeEventListener('click', cancelHandler);
+        dom.requiredFilesInput.value = '';
+    };
+
+    proceedHandler = () => {
+        const providedFiles = dom.requiredFilesInput.files;
+        rebuildScene(sessionData, providedFiles);
+        closeModal();
+    };
+
+    cancelHandler = () => {
+        closeModal();
+    };
+
+    dom.proceedImportBtn.addEventListener('click', proceedHandler);
+    dom.cancelImportBtn.addEventListener('click', cancelHandler);
+}
+
+/**
+ * Clears the current scene and rebuilds it from the session data and provided files.
+ * @param {object} sessionData - The session data object.
+ * @param {FileList} providedFiles - The files provided by the user.
+ */
+async function rebuildScene(sessionData, providedFiles) {
+    const dom = getDom();
+    const fileMap = new Map(Array.from(providedFiles).map(file => [file.name, file]));
+
+    // Clear existing scene
+    state.drawingActions = [];
+    dom.assetLayer.innerHTML = '';
+
+    // Restore state from session data
+    state.layers = sessionData.layers;
+    state.activeLayerId = sessionData.activeLayerId;
+    state.view = sessionData.view;
+    state.scale = sessionData.scale;
+    state.grid = sessionData.grid;
+    state.background = sessionData.background || { image: null, tiling: false };
+    state.diceRoller = sessionData.diceRoller || state.diceRoller;
+    state.drawingActions = sessionData.drawingActions;
+    state.decks = [];
+
+    // Recreate assets
+    for (const asset of sessionData.assets) {
+        const file = fileMap.get(asset.filename);
+        if (file) {
+            let assetEl;
+            if (file.type.startsWith('image/')) {
+                assetEl = await createImageWindow(file, 0, 0);
+            } else if (file.type === 'application/pdf') {
+                assetEl = await createPdfWindow(file, 0, 0);
+            }
+            if (assetEl) {
+                assetEl.style.left = asset.x;
+                assetEl.style.top = asset.y;
+                assetEl.style.width = asset.width;
+                assetEl.style.height = asset.height;
+                assetEl.style.zIndex = asset.zIndex;
+            }
+        }
+    }
+
+    // Recreate decks
+    for (const deckData of sessionData.decks) {
+        const faceFiles = deckData.cardFaceFilenames.map(name => fileMap.get(name)).filter(Boolean);
+        const backFile = fileMap.get(deckData.cardBackFilename);
+
+        if (faceFiles.length === deckData.cardFaceFilenames.length && backFile) {
+            const faceUrls = await Promise.all(faceFiles.map(readFileAsDataURL));
+            const backUrl = await readFileAsDataURL(backFile);
+            const newDeck = createDeck(deckData.name, faceUrls, backUrl, deckData.cardFaceFilenames, deckData.cardBackFilename);
+
+            // Restore deck state
+            newDeck.pile = deckData.pile;
+            newDeck.discardPile = deckData.discardPile;
+
+            // Restore deck element position
+            const deckEl = dom.assetLayer.querySelector(`[data-deck-id="${newDeck.id}"]`);
+            if (deckEl) {
+                deckEl.style.left = deckData.x;
+                deckEl.style.top = deckData.y;
+                deckEl.style.width = deckData.width;
+                deckEl.style.height = deckData.height;
+                deckEl.style.zIndex = deckData.zIndex;
+            }
+        }
+    }
+
+    // Recreate drawn cards
+    for (const cardData of sessionData.drawnCards) {
+        const cardState = findCardState(cardData.cardId);
+        if (cardState) {
+            cardState.isFaceUp = cardData.isFaceUp;
+            const cardEl = createCardElement(cardState, 0, 0);
+            cardEl.style.left = cardData.x;
+            cardEl.style.top = cardData.y;
+            cardEl.style.width = cardData.width;
+            cardEl.style.height = cardData.height;
+            cardEl.style.zIndex = cardData.zIndex;
+        }
+    }
+
+    // Final UI updates
+    redrawCanvas();
+    setTransform();
+    drawGrid();
+    renderLayers();
+}
+
+/**
+ * Gathers all session data, including asset metadata, and triggers a download.
+ */
+export function exportSession() {
+    const dom = getDom();
+
+    // 1. Gather metadata for all assets on the table
+    const assets = [];
+    dom.assetLayer.querySelectorAll('.asset-window').forEach(el => {
+        // Skip decks and cards, as they are handled separately
+        if (el.classList.contains('deck') || el.classList.contains('card')) {
+            return;
+        }
+        assets.push({
+            filename: el.dataset.filename,
+            x: el.style.left,
+            y: el.style.top,
+            width: el.style.width,
+            height: el.style.height,
+            zIndex: el.style.zIndex
+        });
+    });
+
+    // 2. Gather metadata for all decks and drawn cards
+    const decks = state.decks.map(deck => {
+        const deckData = { ...deck };
+        delete deckData.cards; // Don't save the full card data URLs
+        return deckData;
+    });
+
+    const drawnCards = [];
+    dom.assetLayer.querySelectorAll('.card').forEach(el => {
+        const cardId = el.dataset.cardId;
+        const cardState = findCardState(cardId);
+        if (cardState) {
+            drawnCards.push({
+                cardId: cardId,
+                isFaceUp: cardState.isFaceUp,
+                x: el.style.left,
+                y: el.style.top,
+                width: el.style.width,
+                height: el.style.height,
+                zIndex: el.style.zIndex
+            });
+        }
+    });
+
+    // 3. Combine all data into a single session object
+    const sessionData = {
+        version: "1.0", // Add a version for future compatibility
+        assets,
+        decks,
+        drawnCards,
+        drawingActions: state.drawingActions,
+        layers: state.layers,
+        activeLayerId: state.activeLayerId,
+        view: state.view,
+        scale: state.scale,
+        grid: state.grid,
+        background: state.background,
+        diceRoller: state.diceRoller
+    };
+
+    // 4. Trigger download
+    const data = JSON.stringify(sessionData, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'vtt-session-snapshot.json';
+    a.click();
+    URL.revokeObjectURL(url);
 }
