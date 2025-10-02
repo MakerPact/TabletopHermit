@@ -57,3 +57,21 @@ export function initializePanels() {
         });
     });
 }
+
+/**
+ * Displays a temporary notification message to the user.
+ * @param {string} message - The message to display.
+ * @param {number} duration - How long to display the message in milliseconds.
+ */
+export function showNotification(message, duration = 2000) {
+    const dom = getDom();
+    const notificationArea = dom.notificationArea;
+    if (!notificationArea) return;
+
+    notificationArea.textContent = message;
+    notificationArea.classList.add('show');
+
+    setTimeout(() => {
+        notificationArea.classList.remove('show');
+    }, duration);
+}

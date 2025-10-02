@@ -50,6 +50,7 @@ function initStateInternal() {
         discardCardBtn: document.getElementById('discard-card-btn'),
         recallAllBtn: document.getElementById('recall-all-btn'),
         changeBackBtn: document.getElementById('change-back-btn'),
+        notificationArea: document.getElementById('notification-area'),
     });
 
     // Canvas contexts, derived from DOM elements
