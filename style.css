@@ -334,3 +334,166 @@ body, html {
     font-size: 16px;
     line-height: 1;
 }
+
+/* --- Dice Roller Styles --- */
+#dice-roller-panel {
+    position: fixed;
+    top: 150px; /* Adjust to fit below other panels */
+    right: 10px;
+    z-index: 1000;
+    background-color: #fff;
+    border: 1px solid #000;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    width: 220px; /* Set a fixed width */
+    max-height: calc(100vh - 160px); /* Prevent it from going off-screen */
+    overflow-y: auto;
+    transition: transform 0.3s ease-in-out;
+}
+
+#dice-roller-panel.collapsed {
+    transform: translateX(calc(100% + 12px));
+}
+
+#dice-roller-panel .panel-dragger {
+    left: -21px;
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-right: none;
+}
+
+#dice-roller-panel.collapsed .panel-dragger {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.control-group {
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.control-group:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.control-group h4 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+#dice-selection-area {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.dice-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.dice-selector .die-button {
+    width: 100%;
+    padding: 10px 5px;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.dice-quantity-controls {
+    display: flex;
+    align-items: center;
+}
+
+.quantity-btn {
+    width: 25px;
+    height: 25px;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+}
+
+.dice-quantity {
+    margin: 0 10px;
+    font-size: 16px;
+    font-weight: bold;
+    min-width: 20px;
+    text-align: center;
+}
+
+.dice-roller-label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.small-input {
+    width: 40px;
+}
+
+.modifier-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#dice-modifier-value {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#dice-roll-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 18px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+}
+
+#dice-clear-btn {
+    width: 100%;
+    margin-top: 5px;
+}
+
+#dice-results-area {
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #f0f0f0;
+    border-radius: 5px;
+}
+
+#dice-roll-total {
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+}
+
+#dice-roll-breakdown {
+    margin-top: 10px;
+    font-size: 12px;
+    word-wrap: break-word;
+}
+
+#dice-history-list {
+    max-height: 100px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 5px;
+    font-size: 12px;
+}
+
+#dice-memory-slots {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 5px;
+}
+
+.memory-slot {
+    width: 40px;
+    height: 40px;
+}
