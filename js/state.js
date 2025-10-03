@@ -44,6 +44,8 @@ function initStateInternal() {
         diceResult: document.getElementById('dice-result'),
         charSheetTool: document.getElementById('char-sheet-tool'),
         characterSheetPanel: document.getElementById('character-sheet-panel'),
+        charSheetSelector: document.getElementById('char-sheet-selector'),
+        deleteCharSheetBtn: document.getElementById('delete-char-sheet-btn'),
         charSheetUpload: document.getElementById('char-sheet-upload'),
         charSheetSize: document.getElementById('char-sheet-size'),
         charSheetMode: document.getElementById('char-sheet-mode'),
@@ -114,14 +116,8 @@ export const state = {
     layers: [],
 
     // Character Sheet state
-    characterSheet: {
-        src: null, // The data URL of the sheet image/pdf
-        width: 0,
-        height: 0,
-        elements: [], // Interactive elements on the sheet
-        selectedElements: [], // Track selected elements
-        isPinned: false, // Is the sheet pinned to the sidebar?
-    },
+    characterSheets: [], // Array to hold all character sheet data objects
+    activeCharacterSheetId: null, // ID of the currently active sheet
 };
 
 export function getDom() {

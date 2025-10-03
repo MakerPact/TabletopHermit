@@ -7,8 +7,9 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 
 ## Bugs
 - [x] Layer management is unstable and causes application crashes when adding new layers.
-- [x] PDFs are not associated with any layer and are not affected by layer visibility.
-- [x] The lock icon on layers does not prevent objects on that layer from being modified.
+- [x] **[FIXED]** PDFs are not associated with any layer and are not affected by layer visibility. (This was a documentation bug; the functionality was already working).
+- [x] **[FIXED]** The lock icon on layers does not prevent objects on that layer from being modified.
+- [x] **[FIXED]** Deleting a layer did not delete the assets on it, leaving them orphaned.
 
 ---
 

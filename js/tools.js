@@ -447,7 +447,8 @@ export function saveState() {
         view: state.view,
         scale: state.scale,
         grid: state.grid,
-        characterSheet: state.characterSheet,
+        characterSheets: state.characterSheets,
+        activeCharacterSheetId: state.activeCharacterSheetId,
         // activeLayerId: state.activeLayerId, // This will be set on load based on layers
     };
     const data = JSON.stringify(dataToSave);
@@ -501,14 +502,9 @@ export function loadState(file) {
             };
 
             // Load character sheet
-            state.characterSheet = loadedData.characterSheet || {
-                src: null,
-                width: 0,
-                height: 0,
-                elements: [],
-                x: 100,
-                y: 100
-            };
+            state.characterSheets = loadedData.characterSheets || [];
+            state.activeCharacterSheetId = loadedData.activeCharacterSheetId || null;
+
 
             // Re-render all affected components
             redrawCanvas();

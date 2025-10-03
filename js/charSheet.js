@@ -11,11 +11,24 @@ const SHEET_SIZES = {
 };
 
 /**
+ * Gets the currently active character sheet from the state.
+ * @returns {object|null} The active character sheet object or null if not found.
+ */
+function getActiveCharacterSheet() {
+    if (!state.activeCharacterSheetId) return null;
+    return state.characterSheets.find(s => s.id === state.activeCharacterSheetId);
+}
+
+
+/**
  * Initializes the character sheet system.
  */
 export function initCharacterSheet() {
     const dom = getDom();
     dom.charSheetUpload.addEventListener('change', handleSheetUpload);
+    dom.charSheetSelector.addEventListener('change', handleSheetSelectionChange);
+    dom.deleteCharSheetBtn.addEventListener('click', handleDeleteSheet);
+    dom.charSheetSize.addEventListener('change', handleSheetResize);
     dom.editControls.addTextBtn.addEventListener('click', () => addElement('text'));
     dom.editControls.addCheckboxBtn.addEventListener('click', () => addElement('checkbox'));
     dom.charSheetMode.addEventListener('change', handleModeChange);
@@ -24,57 +37,140 @@ export function initCharacterSheet() {
     // Listen for font size changes
     dom.editControls.fontSizeInput.addEventListener('input', handleFontSizeChange);
 
-    // Hide font size control initially
-    updateFontSizeControlVisibility();
+    // Hide font size control initially and set initial control states
+    updateControlsForActiveSheet();
 
     // Listen for the stateLoaded event to re-render the sheet
-    window.addEventListener('stateLoaded', renderCharacterSheetFromState);
+    window.addEventListener('stateLoaded', renderAllCharacterSheetsFromState);
 
     console.log('Character Sheet system initialized.');
 }
 
 /**
- * Renders the character sheet and its elements from the global state.
- * Called when loading a session.
+ * Populates the character sheet selector dropdown.
  */
-export function renderCharacterSheetFromState() {
+function updateSheetSelector() {
     const dom = getDom();
-    const sheetData = state.characterSheet;
+    dom.charSheetSelector.innerHTML = ''; // Clear existing options
 
-    if (!sheetData || !sheetData.src) return;
-
-    // Clear any existing sheet
-    dom.characterSheetLayer.innerHTML = '';
-    document.querySelector('.character-sheet.pinned')?.remove(); // Remove old pinned sheet if any
-    state.characterSheet.selectedElements = []; // Clear selection
-
-    // Create the main sheet container
-    const sheetContainer = createSheetContainer('Character Sheet', sheetData.width, sheetData.height);
-
-    // Set position for unpinned sheet
-    sheetContainer.style.left = sheetData.x + 'px';
-    sheetContainer.style.top = sheetData.y + 'px';
-
-    const img = document.createElement('img');
-    img.src = sheetData.src;
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.objectFit = 'contain';
-    sheetContainer.querySelector('.content').appendChild(img);
-
-    // Re-create all the interactive elements
-    for (const elementData of sheetData.elements) {
-        const element = createSheetElement(elementData);
-        sheetContainer.querySelector('.content').appendChild(element);
+    if (state.characterSheets.length === 0) {
+        const option = document.createElement('option');
+        option.textContent = 'No sheets loaded';
+        dom.charSheetSelector.appendChild(option);
+        dom.charSheetSelector.disabled = true;
+        dom.deleteCharSheetBtn.disabled = true;
+        return;
     }
 
-    // This will handle placing it in the correct parent (body or layer)
-    updateSheetPinning(sheetContainer, false);
+    dom.charSheetSelector.disabled = false;
+    dom.deleteCharSheetBtn.disabled = false;
 
-    // Update UI controls to match loaded state
-    dom.pinToggle.checked = sheetData.isPinned;
-    updateFontSizeControlVisibility();
+    state.characterSheets.forEach(sheet => {
+        const option = document.createElement('option');
+        option.value = sheet.id;
+        option.textContent = sheet.name;
+        dom.charSheetSelector.appendChild(option);
+    });
+
+    dom.charSheetSelector.value = state.activeCharacterSheetId;
 }
+
+/**
+ * Handles switching the active character sheet via the selector.
+ */
+function handleSheetSelectionChange(e) {
+    const newId = e.target.value;
+    // Check if the newId exists in the sheets array to prevent errors
+    if (newId && state.characterSheets.some(s => s.id === newId)) {
+        state.activeCharacterSheetId = newId;
+        updateControlsForActiveSheet();
+    }
+}
+
+/**
+ * Handles deleting the currently active character sheet.
+ */
+function handleDeleteSheet() {
+    const activeSheetId = state.activeCharacterSheetId;
+    if (!activeSheetId) return;
+
+    const sheetIndex = state.characterSheets.findIndex(s => s.id === activeSheetId);
+    if (sheetIndex > -1) {
+        state.characterSheets.splice(sheetIndex, 1);
+    }
+
+    const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheetId}"]`);
+    if (sheetContainer) {
+        sheetContainer.remove();
+    }
+
+    if (state.characterSheets.length > 0) {
+        const newIndex = Math.max(0, sheetIndex - 1);
+        state.activeCharacterSheetId = state.characterSheets[newIndex].id;
+    } else {
+        state.activeCharacterSheetId = null;
+    }
+
+    updateControlsForActiveSheet();
+}
+
+/**
+ * Handles resizing the active character sheet.
+ */
+function handleSheetResize(e) {
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) return;
+
+    const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheet.id}"]`);
+    if (!sheetContainer) return;
+
+    const newSizeValue = e.target.value;
+    const { width, height } = SHEET_SIZES[newSizeValue];
+
+    // Update state
+    activeSheet.size = newSizeValue;
+    activeSheet.width = width;
+    activeSheet.height = height;
+
+    // Update DOM
+    sheetContainer.style.width = `${width}px`;
+    sheetContainer.style.height = `${height}px`;
+}
+
+
+/**
+ * Renders all character sheets and their elements from the global state.
+ * Called when loading a session.
+ */
+export function renderAllCharacterSheetsFromState() {
+    const dom = getDom();
+    dom.characterSheetLayer.innerHTML = '';
+    document.querySelectorAll('.character-sheet.pinned').forEach(el => el.remove());
+
+    for (const sheetData of state.characterSheets) {
+        // Ensure each sheet has a selectedElements array
+        sheetData.selectedElements = sheetData.selectedElements || [];
+
+        const sheetContainer = createSheetContainer(sheetData);
+        const img = document.createElement('img');
+        img.src = sheetData.src;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'contain';
+        sheetContainer.querySelector('.content').appendChild(img);
+
+        for (const elementData of sheetData.elements) {
+            const element = createSheetElement(elementData);
+            sheetContainer.querySelector('.content').appendChild(element);
+        }
+
+        updateSheetPinning(sheetContainer, sheetData, false);
+    }
+
+    // After rendering all, update the UI for the active one
+    updateControlsForActiveSheet();
+}
+
 
 /**
  * Handles the character sheet file upload.
@@ -84,65 +180,89 @@ async function handleSheetUpload(e) {
     if (!file) return;
 
     const dom = getDom();
-    dom.characterSheetLayer.innerHTML = '';
-    document.querySelector('.character-sheet.pinned')?.remove();
-    // Reset state but keep isPinned from the checkbox
-    state.characterSheet = {
-        src: null, width: 0, height: 0, elements: [], selectedElements: [],
-        x: 100, y: 100, isPinned: dom.pinToggle.checked
-    };
-
     let dataUrl;
-    if (file.type.startsWith('image/')) {
-        dataUrl = await readFileAsDataURL(file);
-    } else if (file.type === 'application/pdf') {
-        // PDF rendering logic...
-        const arrayBuffer = await readFileAsArrayBuffer(file);
-        const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
-        const page = await pdf.getPage(1);
-        const viewport = page.getViewport({ scale: 1.5 });
-        const canvas = document.createElement('canvas');
-        canvas.height = viewport.height;
-        canvas.width = viewport.width;
-        const renderContext = { canvasContext: canvas.getContext('2d'), viewport: viewport };
-        await page.render(renderContext).promise;
-        dataUrl = canvas.toDataURL();
-    } else {
-        alert('Unsupported file type.');
+
+    try {
+        if (file.type.startsWith('image/')) {
+            dataUrl = await readFileAsDataURL(file);
+        } else if (file.type === 'application/pdf') {
+            const arrayBuffer = await readFileAsArrayBuffer(file);
+            const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+            const page = await pdf.getPage(1);
+            const viewport = page.getViewport({ scale: 1.5 });
+            const canvas = document.createElement('canvas');
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            const renderContext = { canvasContext: canvas.getContext('2d'), viewport: viewport };
+            await page.render(renderContext).promise;
+            dataUrl = canvas.toDataURL();
+        } else {
+            alert('Unsupported file type.');
+            return;
+        }
+    } catch (error) {
+        console.error('Error processing file:', error);
+        alert('Failed to process file.');
         return;
     }
 
+
     const sizeValue = dom.charSheetSize.value;
     const { width, height } = SHEET_SIZES[sizeValue];
-    const sheetContainer = createSheetContainer(file.name, width, height);
 
+    const newSheetData = {
+        id: `cs-${Date.now()}`,
+        name: file.name,
+        src: dataUrl,
+        width,
+        height,
+        size: sizeValue,
+        x: 100,
+        y: 100,
+        elements: [],
+        selectedElements: [],
+        isPinned: dom.pinToggle.checked,
+    };
+
+    state.characterSheets.push(newSheetData);
+    state.activeCharacterSheetId = newSheetData.id;
+
+    const sheetContainer = createSheetContainer(newSheetData);
     const img = document.createElement('img');
-    img.src = dataUrl;
+    img.src = newSheetData.src;
     img.style.width = '100%';
     img.style.height = '100%';
     img.style.objectFit = 'contain';
     sheetContainer.querySelector('.content').appendChild(img);
 
-    state.characterSheet.src = dataUrl;
-    state.characterSheet.width = width;
-    state.characterSheet.height = height;
+    updateSheetPinning(sheetContainer, newSheetData, false);
+    updateControlsForActiveSheet();
 
-    updateSheetPinning(sheetContainer, false);
+    e.target.value = '';
 }
 
 /**
- * Creates the base container for the character sheet.
+ * Creates the base container for a character sheet.
+ * @param {object} sheetData The data for the sheet to create.
  */
-function createSheetContainer(title, width, height) {
+function createSheetContainer(sheetData) {
     const sheetContainer = document.createElement('div');
     sheetContainer.className = 'asset-window character-sheet';
-    sheetContainer.style.width = `${width}px`;
-    sheetContainer.style.height = `${height}px`;
+    sheetContainer.dataset.id = sheetData.id;
+    sheetContainer.style.width = `${sheetData.width}px`;
+    sheetContainer.style.height = `${sheetData.height}px`;
+    sheetContainer.style.left = `${sheetData.x}px`;
+    sheetContainer.style.top = `${sheetData.y}px`;
     sheetContainer.style.zIndex = state.maxZIndex++;
 
     const header = document.createElement('div');
     header.className = 'header';
-    header.textContent = title;
+    header.textContent = sheetData.name;
+    header.addEventListener('mousedown', () => {
+        state.activeCharacterSheetId = sheetData.id;
+        updateControlsForActiveSheet();
+    });
+
 
     const content = document.createElement('div');
     content.className = 'content';
@@ -158,14 +278,15 @@ function createSheetContainer(title, width, height) {
     sheetContainer.appendChild(content);
     sheetContainer.appendChild(resizer);
 
-    makeDraggableAndResizable(sheetContainer, false);
+    makeDraggableAndResizable(sheetContainer, false, sheetData);
 
     const observer = new MutationObserver(() => {
-        if (state.characterSheet && !state.characterSheet.isPinned) {
-            state.characterSheet.x = sheetContainer.offsetLeft;
-            state.characterSheet.y = sheetContainer.offsetTop;
-            state.characterSheet.width = sheetContainer.offsetWidth;
-            state.characterSheet.height = sheetContainer.offsetHeight;
+        const activeSheet = getActiveCharacterSheet();
+        if (activeSheet && !activeSheet.isPinned) {
+            activeSheet.x = sheetContainer.offsetLeft;
+            activeSheet.y = sheetContainer.offsetTop;
+            activeSheet.width = sheetContainer.offsetWidth;
+            activeSheet.height = sheetContainer.offsetHeight;
         }
     });
     observer.observe(sheetContainer, { attributes: true, attributeFilter: ['style'] });
@@ -177,30 +298,31 @@ function createSheetContainer(title, width, height) {
  * Event handler for the "Pin to Sidebar" toggle.
  */
 function handlePinToggle() {
-    const sheetContainer = document.querySelector('.character-sheet');
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) return;
+    const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheet.id}"]`);
     if (!sheetContainer) return;
 
-    state.characterSheet.isPinned = getDom().pinToggle.checked;
-    updateSheetPinning(sheetContainer, true);
+
+    activeSheet.isPinned = getDom().pinToggle.checked;
+    updateSheetPinning(sheetContainer, activeSheet, true);
 }
 
 /**
  * Moves the sheet between a pinned (fixed) and unpinned (absolute) state.
  */
-function updateSheetPinning(sheetContainer, fromToggle) {
+function updateSheetPinning(sheetContainer, sheetData, fromToggle) {
     const dom = getDom();
-    const isPinned = state.characterSheet.isPinned;
+    const isPinned = sheetData.isPinned;
 
     if (isPinned) {
-        // Save position before pinning if it's being toggled now
         if (fromToggle) {
-            state.characterSheet.x = sheetContainer.offsetLeft;
-            state.characterSheet.y = sheetContainer.offsetTop;
+            sheetData.x = sheetContainer.offsetLeft;
+            sheetData.y = sheetContainer.offsetTop;
         }
 
         sheetContainer.classList.add('pinned');
 
-        // Add dragger if it doesn't exist
         if (!sheetContainer.querySelector('.panel-dragger')) {
             const dragger = document.createElement('div');
             dragger.className = 'panel-dragger';
@@ -211,28 +333,46 @@ function updateSheetPinning(sheetContainer, fromToggle) {
             });
             sheetContainer.appendChild(dragger);
         }
-
-        // Move to body for fixed positioning
         document.body.appendChild(sheetContainer);
 
     } else { // Unpinned
         sheetContainer.classList.remove('pinned', 'collapsed');
-
-        // Remove dragger
         sheetContainer.querySelector('.panel-dragger')?.remove();
-
-        // Move back to the asset layer for absolute positioning on the tabletop
         dom.characterSheetLayer.appendChild(sheetContainer);
-
-        // Restore position
-        sheetContainer.style.left = `${state.characterSheet.x}px`;
-        sheetContainer.style.top = `${state.characterSheet.y}px`;
+        sheetContainer.style.left = `${sheetData.x}px`;
+        sheetContainer.style.top = `${sheetData.y}px`;
     }
+}
+
+/**
+ * Updates the main UI controls (pin, mode, selector) to reflect the active sheet's state.
+ */
+function updateControlsForActiveSheet() {
+    const dom = getDom();
+    const activeSheet = getActiveCharacterSheet();
+
+    updateSheetSelector();
+
+    const controlsDisabled = !activeSheet;
+    dom.pinToggle.disabled = controlsDisabled;
+    dom.charSheetMode.disabled = controlsDisabled;
+    dom.charSheetSize.disabled = controlsDisabled;
+    dom.editControls.addTextBtn.disabled = controlsDisabled;
+    dom.editControls.addCheckboxBtn.disabled = controlsDisabled;
+
+
+    if (activeSheet) {
+        dom.pinToggle.checked = activeSheet.isPinned;
+        dom.charSheetSize.value = activeSheet.size || 'medium';
+    } else {
+        dom.pinToggle.checked = false;
+        dom.charSheetSize.value = 'medium';
+    }
+    updateFontSizeControlVisibility();
 }
 
 
 // --- Element Creation and Interaction ---
-// (The following functions are largely unchanged but included for completeness)
 
 function handleModeChange(e) {
     const dom = getDom();
@@ -242,20 +382,26 @@ function handleModeChange(e) {
     dom.editControls.addTextBtn.style.display = isEditMode ? 'inline-block' : 'none';
     dom.editControls.addCheckboxBtn.style.display = isEditMode ? 'inline-block' : 'none';
 
-    const sheetContainer = document.querySelector('.character-sheet');
-    if (sheetContainer) {
-        sheetContainer.classList.toggle('play-mode', !isEditMode);
-    }
+    // Apply play-mode class to all sheets
+    document.querySelectorAll('.character-sheet').forEach(container => {
+        container.classList.toggle('play-mode', !isEditMode);
+    });
 
     deselectAllElements();
 }
 
 function addElement(type) {
-    const sheetContainer = document.querySelector('.character-sheet .content');
-    if (!sheetContainer) {
-        alert('Please upload a character sheet first.');
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) {
+        alert('Please select a character sheet first.');
         return;
     }
+    const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheet.id}"] .content`);
+    if (!sheetContainer) {
+        alert('Could not find the active character sheet container.');
+        return;
+    }
+
 
     const elementData = {
         id: `cs-el-${Date.now()}`, type, x: 20, y: 20,
@@ -265,7 +411,7 @@ function addElement(type) {
         fontSize: 16,
     };
 
-    state.characterSheet.elements.push(elementData);
+    activeSheet.elements.push(elementData);
     const element = createSheetElement(elementData);
     sheetContainer.appendChild(element);
 }
@@ -358,24 +504,31 @@ function makeElementDraggableAndResizable(element, elementData) {
 }
 
 function selectElement(element, elementData) {
-    if (state.characterSheet.selectedElements.includes(elementData)) return;
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet || activeSheet.selectedElements.includes(elementData)) return;
+
     deselectAllElements();
-    state.characterSheet.selectedElements.push(elementData);
+    activeSheet.selectedElements.push(elementData);
     element.classList.add('selected');
     updateFontSizeControlVisibility();
 }
 
 function deselectAllElements() {
-    for (const elData of state.characterSheet.selectedElements) {
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) return;
+
+    for (const elData of activeSheet.selectedElements) {
         document.getElementById(elData.id)?.classList.remove('selected');
     }
-    state.characterSheet.selectedElements = [];
+    activeSheet.selectedElements = [];
     updateFontSizeControlVisibility();
 }
 
 function updateFontSizeControlVisibility() {
     const controlGroup = document.getElementById('font-size-control-group');
-    const selected = state.characterSheet.selectedElements;
+    const activeSheet = getActiveCharacterSheet();
+    const selected = activeSheet ? activeSheet.selectedElements : [];
+
     if (selected.length === 1 && selected[0].type === 'text') {
         controlGroup.style.display = 'block';
         getDom().editControls.fontSizeInput.value = selected[0].fontSize;
@@ -385,10 +538,13 @@ function updateFontSizeControlVisibility() {
 }
 
 function handleFontSizeChange(e) {
-    const newSize = parseInt(e.target.value, 10);
-    if (isNaN(newSize) || state.characterSheet.selectedElements.length !== 1) return;
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) return;
 
-    const elData = state.characterSheet.selectedElements[0];
+    const newSize = parseInt(e.target.value, 10);
+    if (isNaN(newSize) || activeSheet.selectedElements.length !== 1) return;
+
+    const elData = activeSheet.selectedElements[0];
     if (elData.type === 'text') {
         elData.fontSize = newSize;
         const textInput = document.getElementById(elData.id)?.querySelector('input');
