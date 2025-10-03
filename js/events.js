@@ -4,7 +4,7 @@
 // It connects user actions to the appropriate functions in other modules.
 
 import { state, getDom } from './state.js';
-import { rollDice } from './dice.js';
+import { rollDice, createDiceUI, updateDiceInputString } from './dice.js';
 import { resizeCanvas, setTransform, redrawCanvas } from './canvas.js';
 import { drawGrid } from './grid.js';
 import { setActiveTool, initializePanels } from './ui.js';
@@ -315,15 +315,60 @@ function zoomAtCenter(delta) {
 
 function initDiceRoller() {
     const dom = getDom();
+    createDiceUI(dom.diceContainer);
+
+    dom.diceContainer.addEventListener('click', (e) => {
+        const target = e.target;
+        const dieEl = target.closest('.die');
+        if (!dieEl) return;
+
+        let needsUpdate = false;
+
+        if (target.matches('.count-up')) {
+            const countSpan = dieEl.querySelector('.die-count');
+            countSpan.textContent = Math.min(parseInt(countSpan.textContent, 10) + 1, 99);
+            needsUpdate = true;
+        } else if (target.matches('.count-down')) {
+            const countSpan = dieEl.querySelector('.die-count');
+            countSpan.textContent = Math.max(parseInt(countSpan.textContent, 10) - 1, 0);
+            needsUpdate = true;
+        } else if (target.matches('.die-image')) {
+            dieEl.querySelector('.die-count').textContent = '0';
+            needsUpdate = true;
+        }
+
+        if (target.matches('.mod-up')) {
+            const modSpan = dieEl.querySelector('.mod-value');
+            modSpan.textContent = Math.min(parseInt(modSpan.textContent, 10) + 1, 99);
+            needsUpdate = true;
+        } else if (target.matches('.mod-down')) {
+            const modSpan = dieEl.querySelector('.mod-value');
+            modSpan.textContent = Math.max(parseInt(modSpan.textContent, 10) - 1, -99);
+            needsUpdate = true;
+        }
+
+        if (needsUpdate) {
+            dom.diceInput.value = updateDiceInputString(dom.diceContainer);
+        }
+    });
+
     dom.rollDiceBtn.addEventListener('click', () => {
         const notation = dom.diceInput.value;
         const result = rollDice(notation);
+
         if (result.error) {
             dom.diceResult.textContent = result.error;
         } else {
-            const rollsStr = result.rolls.join(', ');
-            const modifierStr = result.modifier > 0 ? ` + ${result.modifier}` : (result.modifier < 0 ? ` - ${Math.abs(result.modifier)}` : '');
-            dom.diceResult.innerHTML = `<strong>Total: ${result.total}</strong><br><small>Rolls: [${rollsStr}]${modifierStr}</small>`;
+            let html = `<strong>Grand Total: ${result.total}</strong>`;
+            if (result.results.length > 1) {
+                const resultDetails = result.results.map(res => {
+                    const rollsStr = res.rolls.join(', ');
+                    const modStr = res.modifier !== 0 ? (res.modifier > 0 ? `+${res.modifier}` : res.modifier) : '';
+                    return `<small>${res.notation}: [${rollsStr}]${modStr} = ${res.total}</small>`;
+                }).join('<br>');
+                html += `<br>${resultDetails}`;
+            }
+            dom.diceResult.innerHTML = html;
         }
     });
 

@@ -135,32 +135,37 @@ export function createText(x, y) {
  * Deletes the currently selected drawing object or asset.
  */
 export function deleteSelected() {
+    // --- Handle selected drawing actions ---
     const actionsToDelete = new Set();
     const actionsToKeepSelected = [];
 
-    // First, identify which selected items can be deleted
     for (const action of state.selectedActions) {
         const layer = state.layers.find(l => l.id === action.layerId);
-        // An action can be deleted if its layer does not exist, or if the layer is not locked.
         if (!layer || !layer.locked) {
             actionsToDelete.add(action);
         } else {
-            // This action is on a locked layer, so we keep it selected.
             actionsToKeepSelected.push(action);
         }
     }
 
-    // If nothing is to be deleted, exit early.
-    if (actionsToDelete.size === 0) {
-        redrawCanvas(); // Redraw to remove selection box from items on locked layers if needed
-        return;
+    if (actionsToDelete.size > 0) {
+        state.drawingActions = state.drawingActions.filter(action => !actionsToDelete.has(action));
     }
-
-    // Filter the main drawing list to remove the deletable actions.
-    state.drawingActions = state.drawingActions.filter(action => !actionsToDelete.has(action));
-
-    // Update the selection list to only contain items that were on locked layers.
     state.selectedActions = actionsToKeepSelected;
+
+    // --- Handle selected asset ---
+    if (state.selectedAsset) {
+        const layerId = state.selectedAsset.dataset.layerId;
+        const layer = state.layers.find(l => l.id === Number(layerId));
+        if (!layer || !layer.locked) {
+            const assetId = Number(state.selectedAsset.dataset.assetId);
+            // Remove from state array
+            state.assets = state.assets.filter(asset => asset.id !== assetId);
+            // Remove from DOM
+            state.selectedAsset.remove();
+            state.selectedAsset = null;
+        }
+    }
 
     redrawCanvas();
 }

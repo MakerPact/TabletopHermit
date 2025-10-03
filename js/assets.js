@@ -91,12 +91,23 @@ export async function createPdfWindow(file, x, y) {
  * @returns {HTMLElement} The created asset window element.
  */
 function createAssetWindow(title, x, y) {
+    const assetId = Date.now();
     const assetWindow = document.createElement('div');
     assetWindow.className = 'asset-window';
     assetWindow.style.left = `${x}px`;
     assetWindow.style.top = `${y}px`;
     assetWindow.style.zIndex = state.maxZIndex++;
+    assetWindow.dataset.assetId = assetId;
     assetWindow.dataset.layerId = state.activeLayerId;
+
+    const assetData = {
+        id: assetId,
+        element: assetWindow,
+        title: title,
+        x: x,
+        y: y
+    };
+    state.assets.push(assetData);
 
     const header = document.createElement('div');
     header.className = 'header';

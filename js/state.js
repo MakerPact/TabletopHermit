@@ -36,6 +36,7 @@ function initStateInternal() {
             tilingToggle: document.getElementById('background-tiling-toggle'),
             clearButton: document.getElementById('clear-background-btn'),
         },
+        diceContainer: document.getElementById('dice-container'),
         diceInput: document.getElementById('dice-input'),
         rollDiceBtn: document.getElementById('roll-dice-btn'),
         diceResult: document.getElementById('dice-result'),
@@ -78,6 +79,7 @@ export const state = {
     textResizeHandle: null, // For text resize handle rendering
 
     // Asset state
+    assets: [], // Array to hold asset data objects
     maxZIndex: 1000,
     savedScenes: {},
     background: {
