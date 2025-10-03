@@ -4,6 +4,7 @@
 // It connects user actions to the appropriate functions in other modules.
 
 import { state, getDom } from './state.js';
+import { rollDice } from './dice.js';
 import { resizeCanvas, setTransform, redrawCanvas } from './canvas.js';
 import { drawGrid } from './grid.js';
 import { setActiveTool, initializePanels } from './ui.js';
@@ -36,6 +37,7 @@ export function initEventListeners() {
     initDrawingControlEvents();
     initGridControlEvents();
     initBackgroundControls(); // Initialize background controls
+    initDiceRoller();
     initializePanels();
 
     // Asset-related events (like file drops)
@@ -309,4 +311,25 @@ function zoomAtCenter(delta) {
     state.view.x = x - xs * newScale;
     state.view.y = y - ys * newScale;
     state.scale = newScale;
+}
+
+function initDiceRoller() {
+    const dom = getDom();
+    dom.rollDiceBtn.addEventListener('click', () => {
+        const notation = dom.diceInput.value;
+        const result = rollDice(notation);
+        if (result.error) {
+            dom.diceResult.textContent = result.error;
+        } else {
+            const rollsStr = result.rolls.join(', ');
+            const modifierStr = result.modifier > 0 ? ` + ${result.modifier}` : (result.modifier < 0 ? ` - ${Math.abs(result.modifier)}` : '');
+            dom.diceResult.innerHTML = `<strong>Total: ${result.total}</strong><br><small>Rolls: [${rollsStr}]${modifierStr}</small>`;
+        }
+    });
+
+    dom.diceInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            dom.rollDiceBtn.click();
+        }
+    });
 }
