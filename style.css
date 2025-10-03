@@ -214,7 +214,12 @@ body, html {
 }
 
 .character-sheet.pinned.collapsed {
-    transform: translateX(calc(100% + 12px));
+    transform: translateX(calc(100% - 40px)); /* Leave a small tab visible */
+}
+
+.character-sheet.pinned.collapsed .content,
+.character-sheet.pinned.collapsed .resize-handle {
+    display: none; /* Hide content when folded */
 }
 
 .character-sheet.pinned .panel-dragger {
