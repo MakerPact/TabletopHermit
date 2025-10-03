@@ -43,18 +43,7 @@ function initStateInternal() {
         rollDiceBtn: document.getElementById('roll-dice-btn'),
         diceResult: document.getElementById('dice-result'),
         charSheetTool: document.getElementById('char-sheet-tool'),
-        characterSheetPanel: document.getElementById('character-sheet-panel'),
-        charSheetSelector: document.getElementById('char-sheet-selector'),
-        deleteCharSheetBtn: document.getElementById('delete-char-sheet-btn'),
-        charSheetUpload: document.getElementById('char-sheet-upload'),
-        charSheetSize: document.getElementById('char-sheet-size'),
-        charSheetMode: document.getElementById('char-sheet-mode'),
-        pinToggle: document.getElementById('char-sheet-pin-toggle'),
-        editControls: {
-            addTextBtn: document.getElementById('add-text-btn'),
-            addCheckboxBtn: document.getElementById('add-checkbox-btn'),
-            fontSizeInput: document.getElementById('char-sheet-font-size'),
-        },
+        charSheetUploadInput: document.getElementById('char-sheet-upload-input'),
     });
 
     // Canvas contexts, derived from DOM elements

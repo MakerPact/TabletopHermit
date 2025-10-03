@@ -127,7 +127,7 @@ body, html {
 }
 
 .asset-window .header {
-    padding: 5px;
+    padding: 5px 8px;
     cursor: move;
     background-color: #f1f1f1;
     color: #000;
@@ -135,6 +135,41 @@ body, html {
     font-size: 14px;
     border-bottom: 1px solid #000;
     flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.asset-window .header .title {
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.asset-window .header .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Spacing between controls */
+    flex-shrink: 0; /* Prevent controls from shrinking */
+}
+
+.asset-window .header .controls label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.asset-window .header .controls button,
+.asset-window .header .controls select {
+    padding: 2px 5px;
+    font-size: 12px;
+    border-radius: 3px;
+    border: 1px solid #ccc;
 }
 
 .asset-window .content {
@@ -230,10 +265,18 @@ body, html {
     border-right: none;
 }
 
-.character-sheet.pinned.collapsed .panel-dragger {
-    transform: translateY(-50%) rotate(180deg);
+.character-sheet.pinned.collapsed .header .collapse-btn::after {
+    content: 'Expand';
 }
 
+.character-sheet.pinned.collapsed .content,
+.character-sheet.pinned.collapsed .resize-handle {
+    display: none;
+}
+
+.character-sheet.pinned.collapsed {
+    transform: translateX(calc(100% - 100px)); /* Show only part of the header */
+}
 
 /* --- Panel Styles --- */
 .panel.hidden {
@@ -279,13 +322,6 @@ body, html {
     border-bottom-right-radius: 0;
 }
 
-#character-sheet-panel {
-    top: 450px; /* Position below dice roller */
-    right: 10px;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
 .panel-dragger {
     position: absolute;
     transition: transform 0.3s ease-in-out;
@@ -310,7 +346,7 @@ body, html {
     border-left: none;
 }
 
-#grid-controls .panel-dragger, #dice-roller-panel .panel-dragger, #character-sheet-panel .panel-dragger {
+#grid-controls .panel-dragger, #dice-roller-panel .panel-dragger {
     left: -21px; /* Position it outside the panel */
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
@@ -330,7 +366,7 @@ body, html {
     transform: translateX(calc(-100% - 12px));
 }
 
-#grid-controls.collapsed, #dice-roller-panel.collapsed, #character-sheet-panel.collapsed {
+#grid-controls.collapsed, #dice-roller-panel.collapsed {
     transform: translateX(calc(100% + 12px));
 }
 
@@ -338,7 +374,7 @@ body, html {
     transform: translateY(-50%) rotate(180deg);
 }
 
-#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger, #character-sheet-panel.collapsed .panel-dragger {
+#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger {
     transform: translateY(-50%) rotate(180deg);
 }
 

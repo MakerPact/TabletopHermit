@@ -27,10 +27,11 @@
         <button id="load-tool">Load</button>
         <button id="upload-tool">Upload Files</button>
         <div class="tool-separator"></div>
-        <button id="char-sheet-tool">Character Sheet</button>
+        <button id="char-sheet-tool">New Sheet</button>
     </div>
     <input type="file" id="file-input" multiple style="display: none;" />
     <input type="file" id="load-input" style="display: none;" accept=".json" />
+    <input type="file" id="char-sheet-upload-input" accept=".pdf,.jpg,.jpeg,.png,.webp" style="display: none;">
     <div id="layers-panel" class="panel">
         <div class="panel-dragger">◀</div>
         <h3>Layers</h3>
@@ -74,46 +75,6 @@
             <button id="roll-dice-btn">Roll</button>
         </div>
         <div id="dice-result"></div>
-    </div>
-    <div id="character-sheet-panel" class="panel hidden">
-        <div class="panel-dragger">▶</div>
-        <h3>Character Sheet</h3>
-        <div class="control-group">
-            <label>Active Sheet:</label>
-            <select id="char-sheet-selector"></select>
-            <button id="delete-char-sheet-btn">Delete</button>
-        </div>
-        <div class="control-group">
-            <label>Upload New Sheet:</label>
-            <input type="file" id="char-sheet-upload" accept=".pdf,.jpg,.jpeg,.png,.webp">
-        </div>
-        <div class="control-group">
-            <label>Sheet Size:</label>
-            <select id="char-sheet-size">
-                <option value="small">Small</option>
-                <option value="medium" selected>Medium</option>
-                <option value="large">Large</option>
-            </select>
-        </div>
-        <div class="control-group">
-            <label>Mode:</label>
-            <select id="char-sheet-mode">
-                <option value="edit">Edit</option>
-                <option value="play">Play</option>
-            </select>
-        </div>
-        <div class="control-group">
-            <label>Pin to Sidebar:</label>
-            <input type="checkbox" id="char-sheet-pin-toggle">
-        </div>
-        <div id="char-sheet-edit-controls">
-            <button id="add-text-btn">Add Text</button>
-            <button id="add-checkbox-btn">Add Checkbox</button>
-            <div class="control-group" id="font-size-control-group">
-                <label>Font Size:</label>
-                <input type="number" id="char-sheet-font-size" min="8" max="100" value="16">
-            </div>
-        </div>
     </div>
     <div id="table-container">
         <div id="tabletop"></div>
