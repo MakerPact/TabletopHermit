@@ -43,17 +43,6 @@
     <div id="grid-controls" class="panel">
         <div class="panel-dragger">▶</div>
         <h3>Grid Settings</h3>
-        <div id="dice-roller" class="control-group">
-            <h3>Dice Roller</h3>
-            <div id="dice-container">
-                <!-- Dice will be added here dynamically -->
-            </div>
-            <div class="dice-roller-controls">
-                <input type="text" id="dice-input" placeholder="e.g., 2d6, d20+3">
-                <button id="roll-dice-btn">Roll</button>
-            </div>
-            <div id="dice-result"></div>
-        </div>
         <label>Type:
             <select id="grid-type">
                 <option value="square">Square</option>
@@ -71,6 +60,18 @@
                     <label><input type="checkbox" id="background-tiling-toggle" title="Tiling Background"> Tiling</label>
                     <button id="clear-background-btn">Clear Background</button>
                 </div>
+    </div>
+    <div id="dice-roller-panel" class="panel">
+        <div class="panel-dragger">▶</div>
+        <h3>Dice Roller</h3>
+        <div id="dice-container">
+            <!-- Dice will be added here dynamically -->
+        </div>
+        <div class="dice-roller-controls">
+            <input type="text" id="dice-input" placeholder="e.g., 2d6, d20+3">
+            <button id="roll-dice-btn">Roll</button>
+        </div>
+        <div id="dice-result"></div>
     </div>
     <div id="table-container">
         <div id="tabletop"></div>

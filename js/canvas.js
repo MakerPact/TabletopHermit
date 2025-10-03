@@ -42,6 +42,17 @@ export function resizeCanvas() {
 export function redrawCanvas() {
     const dom = getDom();
     const ctx = getCtx();
+
+    // Update background image from state
+    if (state.background.image) {
+        dom.tabletop.style.backgroundImage = `url(${state.background.image})`;
+        dom.tabletop.style.backgroundRepeat = state.background.tiling ? 'repeat' : 'no-repeat';
+        dom.tabletop.style.backgroundSize = state.background.tiling ? 'auto' : 'cover';
+        dom.tabletop.style.backgroundPosition = 'center';
+    } else {
+        dom.tabletop.style.backgroundImage = ''; // Revert to CSS default
+    }
+
     // Clear the entire canvas
     ctx.drawing.save();
     ctx.drawing.setTransform(1, 0, 0, 1, 0, 0);
