@@ -35,7 +35,10 @@ function initStateInternal() {
             imageInput: document.getElementById('background-image-input'),
             tilingToggle: document.getElementById('background-tiling-toggle'),
             clearButton: document.getElementById('clear-background-btn'),
-        }
+        },
+        diceInput: document.getElementById('dice-input'),
+        rollDiceBtn: document.getElementById('roll-dice-btn'),
+        diceResult: document.getElementById('dice-result'),
     });
 
     // Canvas contexts, derived from DOM elements
