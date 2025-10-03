@@ -36,6 +36,7 @@ function initStateInternal() {
             tilingToggle: document.getElementById('background-tiling-toggle'),
             clearButton: document.getElementById('clear-background-btn'),
         },
+        diceRollerPanel: document.getElementById('dice-roller-panel'),
         diceContainer: document.getElementById('dice-container'),
         diceInput: document.getElementById('dice-input'),
         rollDiceBtn: document.getElementById('roll-dice-btn'),

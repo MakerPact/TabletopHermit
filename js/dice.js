@@ -73,16 +73,18 @@ export function createDiceUI(container) {
         dieEl.dataset.sides = sides;
 
         dieEl.innerHTML = `
-            <div class="die-modifier">
-                <button class="mod-up">+</button>
-                <span class="mod-value">0</span>
-                <button class="mod-down">-</button>
-            </div>
-            <img src="images/dice/d${sides}.svg" alt="d${sides}" class="die-image">
             <div class="die-controls">
                 <button class="count-down">-</button>
-                <span class="die-count">0</span>
                 <button class="count-up">+</button>
+            </div>
+            <div class="die-image-container">
+                <img src="images/dice/d${sides}.svg" alt="d${sides}" class="die-image">
+                <span class="die-count">0</span>
+            </div>
+            <div class="die-modifier">
+                <button class="mod-down">-</button>
+                <span class="mod-value">0</span>
+                <button class="mod-up">+</button>
             </div>
         `;
         container.appendChild(dieEl);
