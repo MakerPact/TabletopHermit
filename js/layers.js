@@ -159,7 +159,6 @@ function toggleLayerLock(layerId) {
  * Initializes all event listeners for the layers panel.
  */
 export function initLayers() {
-    console.log("... attaching layer listeners.");
     const dom = getDom();
 
     // If no layers exist, create a default starting layer.

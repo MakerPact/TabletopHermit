@@ -6,16 +6,14 @@
 import { state, getDom } from './state.js';
 import { resizeCanvas, setTransform, redrawCanvas } from './canvas.js';
 import { drawGrid } from './grid.js';
-import { setActiveTool, initializePanels, showNotification } from './ui.js';
+import { setActiveTool, initializePanels } from './ui.js';
 import { initAssetListeners } from './assets.js';
-import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, saveState, loadState, exportSession } from './tools.js';
-import { flipSelectedCard, showDeckCreationModal } from './cards.js';
+import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, saveState, loadState } from './tools.js';
 
 /**
  * Initializes all event listeners for the application.
  */
 export function initEventListeners() {
-    console.log("... attaching main event listeners.");
     const dom = getDom();
     // Canvas drawing events
     dom.drawingCanvas.addEventListener('mousedown', onDrawingCanvasMouseDown);
@@ -175,9 +173,6 @@ function onKeyDown(e) {
         case 'a': state.view.x += moveSpeed; break;
         case 's': state.view.y -= moveSpeed; break;
         case 'd': state.view.x -= moveSpeed; break;
-        case 'f':
-            flipSelectedCard();
-            break;
         case 'delete':
         case 'backspace':
             deleteSelected();
@@ -209,13 +204,13 @@ function onKeyDown(e) {
                     y: state.view.y,
                     scale: state.scale
                 };
-                showNotification(`Scene ${sceneKey} saved.`);
+                console.log(`Scene ${sceneKey} saved.`);
             } else if (state.savedScenes[sceneKey]) {
                 // Load scene
                 state.view.x = state.savedScenes[sceneKey].x;
                 state.view.y = state.savedScenes[sceneKey].y;
                 state.scale = state.savedScenes[sceneKey].scale;
-                showNotification(`Scene ${sceneKey} loaded.`);
+                console.log(`Scene ${sceneKey} loaded.`);
             }
             break;
     }
@@ -239,17 +234,8 @@ function onToolbarClick(e) {
             case 'load':
                 document.getElementById('load-input').click();
                 break;
-            case 'export-session':
-                exportSession();
-                break;
             case 'upload':
                 dom.fileInput.click();
-                break;
-            case 'create-deck':
-                showDeckCreationModal();
-                break;
-            case 'edit-sheet':
-                setActiveTool(tool);
                 break;
             default:
                 setActiveTool(tool);

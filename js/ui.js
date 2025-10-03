@@ -5,7 +5,6 @@
 
 import { state, getDom } from './state.js';
 import { deselectAll } from './tools.js';
-import { enterSheetEditMode, exitSheetEditMode } from './characterSheet.js';
 
 /**
  * Sets the currently active tool and updates the UI to reflect the change.
@@ -13,23 +12,12 @@ import { enterSheetEditMode, exitSheetEditMode } from './characterSheet.js';
  */
 export function setActiveTool(tool) {
     const dom = getDom();
-
-    // Exit edit mode if we are switching away from it
-    if (state.currentTool === 'edit-sheet' && tool !== 'edit-sheet') {
-        exitSheetEditMode();
-    }
-
     // When switching away from 'select', deselect any active items.
     if (state.currentTool === 'select' && tool !== 'select') {
         deselectAll();
     }
 
     state.currentTool = tool;
-
-    // Enter edit mode if the new tool is 'edit-sheet'
-    if (tool === 'edit-sheet') {
-        enterSheetEditMode();
-    }
 
     // Update button styles
     document.querySelectorAll('#toolbar button').forEach(btn => {
@@ -68,22 +56,4 @@ export function initializePanels() {
             localStorage.setItem(`${panelId}-collapsed`, panel.classList.contains('collapsed'));
         });
     });
-}
-
-/**
- * Displays a temporary notification message to the user.
- * @param {string} message - The message to display.
- * @param {number} duration - How long to display the message in milliseconds.
- */
-export function showNotification(message, duration = 2000) {
-    const dom = getDom();
-    const notificationArea = dom.notificationArea;
-    if (!notificationArea) return;
-
-    notificationArea.textContent = message;
-    notificationArea.classList.add('show');
-
-    setTimeout(() => {
-        notificationArea.classList.remove('show');
-    }, duration);
 }

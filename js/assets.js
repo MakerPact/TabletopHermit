@@ -93,7 +93,6 @@ export async function createPdfWindow(file, x, y) {
 function createAssetWindow(title, x, y) {
     const assetWindow = document.createElement('div');
     assetWindow.className = 'asset-window';
-    assetWindow.dataset.filename = title;
     assetWindow.style.left = `${x}px`;
     assetWindow.style.top = `${y}px`;
     assetWindow.style.zIndex = state.maxZIndex++;
@@ -162,7 +161,7 @@ function createPdfControls(onPrev, onNext, onZoomIn, onZoomOut) {
  * event handling pattern that attaches/detaches listeners on the fly.
  * @param {HTMLElement} element - The asset window element.
  */
-function makeDraggableAndResizable(element) {
+export function makeDraggableAndResizable(element) {
     const header = element.querySelector('.header');
     const resizer = element.querySelector('.resize-handle');
 
@@ -241,9 +240,7 @@ function makeDraggableAndResizable(element) {
     }
 
     header.addEventListener('mousedown', onMouseDown);
-    if (resizer) {
-        resizer.addEventListener('mousedown', onMouseDown);
-    }
+    resizer.addEventListener('mousedown', onMouseDown);
 }
 
 
