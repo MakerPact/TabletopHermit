@@ -61,6 +61,76 @@
                     <button id="clear-background-btn">Clear Background</button>
                 </div>
     </div>
+
+    <!-- Dice Roller Panel -->
+    <div id="dice-roller-panel" class="panel">
+        <div class="panel-dragger">▶</div>
+        <h3>Dice Roller</h3>
+
+        <!-- Dice Selection -->
+        <div id="dice-selection-area" class="control-group">
+            <!-- Dice will be dynamically inserted here by dice.js -->
+        </div>
+
+        <!-- Advanced Settings -->
+        <div class="control-group">
+            <h4>Advanced</h4>
+            <label class="dice-roller-label"><input type="checkbox" id="dice-explode-toggle"> Exploding Dice</label>
+            <label class="dice-roller-label">Keep/Drop:
+                <select id="dice-keep-drop-rule">
+                    <option value="none">None</option>
+                    <option value="kh1">Keep Highest 1</option>
+                    <option value="kh2">Keep Highest 2</option>
+                    <option value="kh3">Keep Highest 3</option>
+                    <option value="dl1">Drop Lowest 1</option>
+                    <option value="dl2">Drop Lowest 2</option>
+                </select>
+            </label>
+        </div>
+
+        <!-- Roll Mode -->
+        <div class="control-group">
+            <label class="dice-roller-label"><input type="radio" name="roll-mode" value="sum" checked> Sum Total</label>
+            <label class="dice-roller-label"><input type="radio" name="roll-mode" value="success"> Count Successes</label>
+            <div id="dice-success-target-container" style="display: none;">
+                <label class="dice-roller-label">Target >= <input type="number" id="dice-success-target" value="4" class="small-input" title="Success Target"></label>
+            </div>
+        </div>
+
+        <!-- Modifier -->
+        <div class="control-group modifier-group">
+            <label class="dice-roller-label">Modifier:</label>
+            <button id="dice-modifier-down" class="quantity-btn" title="Decrease Modifier">-</button>
+            <span id="dice-modifier-value">0</span>
+            <button id="dice-modifier-up" class="quantity-btn" title="Increase Modifier">+</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="control-group">
+            <button id="dice-roll-btn" class="primary-btn">Roll</button>
+            <button id="dice-clear-btn">Clear</button>
+        </div>
+
+        <!-- Results -->
+        <div id="dice-results-area">
+            <div id="dice-roll-total">Total: <span id="dice-roll-total-value">0</span></div>
+            <div id="dice-roll-breakdown" style="display: none;"></div>
+        </div>
+
+        <!-- History & Memory -->
+        <div class="control-group">
+            <h4>History</h4>
+            <div id="dice-history-list"></div>
+            <h4>Memory (Shift+Click to Save)</h4>
+            <div id="dice-memory-slots">
+                <button class="memory-slot" data-slot="1">1</button>
+                <button class="memory-slot" data-slot="2">2</button>
+                <button class="memory-slot" data-slot="3">3</button>
+                <button class="memory-slot" data-slot="4">4</button>
+            </div>
+        </div>
+    </div>
+
     <div id="table-container">
         <div id="tabletop"></div>
         <canvas id="grid-canvas"></canvas>

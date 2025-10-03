@@ -35,7 +35,25 @@ function initStateInternal() {
             imageInput: document.getElementById('background-image-input'),
             tilingToggle: document.getElementById('background-tiling-toggle'),
             clearButton: document.getElementById('clear-background-btn'),
-        }
+        },
+
+        // Dice Roller elements
+        diceRollerPanel: document.getElementById('dice-roller-panel'),
+        diceSelectionArea: document.getElementById('dice-selection-area'),
+        diceExplodeToggle: document.getElementById('dice-explode-toggle'),
+        diceKeepDropRule: document.getElementById('dice-keep-drop-rule'),
+        diceSuccessTargetContainer: document.getElementById('dice-success-target-container'),
+        diceSuccessTarget: document.getElementById('dice-success-target'),
+        diceModifierDown: document.getElementById('dice-modifier-down'),
+        diceModifierValue: document.getElementById('dice-modifier-value'),
+        diceModifierUp: document.getElementById('dice-modifier-up'),
+        diceRollBtn: document.getElementById('dice-roll-btn'),
+        diceClearBtn: document.getElementById('dice-clear-btn'),
+        diceRollTotal: document.getElementById('dice-roll-total'),
+        diceRollTotalValue: document.getElementById('dice-roll-total-value'),
+        diceRollBreakdown: document.getElementById('dice-roll-breakdown'),
+        diceHistoryList: document.getElementById('dice-history-list'),
+        diceMemorySlots: document.getElementById('dice-memory-slots'),
     });
 
     // Canvas contexts, derived from DOM elements
@@ -94,6 +112,31 @@ export const state = {
 
     // Layers state
     layers: [],
+
+    // Dice Roller state
+    diceRoller: {
+        dice: {
+            d4: 0,
+            d6: 0,
+            d8: 0,
+            d10: 0,
+            d12: 0,
+            d20: 0,
+            d100: 0,
+        },
+        modifier: 0,
+        rollMode: 'sum', // 'sum' or 'success'
+        isExploding: false,
+        keepDropRule: 'none', // e.g., 'kh1', 'dl1'
+        targetNumber: 4,
+        history: [],
+        memory: {
+            '1': null,
+            '2': null,
+            '3': null,
+            '4': null,
+        }
+    },
 };
 
 export function getDom() {
