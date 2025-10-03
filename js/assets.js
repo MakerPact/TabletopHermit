@@ -180,6 +180,10 @@ export function makeDraggableAndResizable(element, enableSnap = true) {
     let actionType = null; // 'drag' or 'resize'
 
     function onMouseDown(e) {
+        // If the element is pinned (like a character sheet), don't allow dragging/resizing.
+        if (element.classList.contains('pinned')) {
+            return;
+        }
         e.stopPropagation();
 
         const layerId = element.dataset.layerId;
