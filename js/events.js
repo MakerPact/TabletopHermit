@@ -323,8 +323,11 @@ function zoomAtCenter(delta) {
     state.scale = newScale;
 }
 
+
 function initDiceRoller() {
     const dom = getDom();
+    if (!dom.diceContainer) return; // Exit if dice roller isn't in the DOM
+
     createDiceUI(dom.diceContainer);
 
     dom.diceContainer.addEventListener('click', (e) => {
@@ -334,6 +337,7 @@ function initDiceRoller() {
 
         let needsUpdate = false;
 
+        // Handle dice count changes
         if (target.matches('.count-up')) {
             const countSpan = dieEl.querySelector('.die-count');
             countSpan.textContent = Math.min(parseInt(countSpan.textContent, 10) + 1, 99);
@@ -343,10 +347,12 @@ function initDiceRoller() {
             countSpan.textContent = Math.max(parseInt(countSpan.textContent, 10) - 1, 0);
             needsUpdate = true;
         } else if (target.matches('.die-image')) {
+            // Reset count to 0 on image click
             dieEl.querySelector('.die-count').textContent = '0';
             needsUpdate = true;
         }
 
+        // Handle modifier changes
         if (target.matches('.mod-up')) {
             const modSpan = dieEl.querySelector('.mod-value');
             modSpan.textContent = Math.min(parseInt(modSpan.textContent, 10) + 1, 99);
@@ -370,14 +376,16 @@ function initDiceRoller() {
             dom.diceResult.textContent = result.error;
         } else {
             let html = `<strong>Grand Total: ${result.total}</strong>`;
-            if (result.results.length > 1) {
-                const resultDetails = result.results.map(res => {
-                    const rollsStr = res.rolls.join(', ');
-                    const modStr = res.modifier !== 0 ? (res.modifier > 0 ? `+${res.modifier}` : res.modifier) : '';
-                    return `<small>${res.notation}: [${rollsStr}]${modStr} = ${res.total}</small>`;
-                }).join('<br>');
-                html += `<br>${resultDetails}`;
+            const resultDetails = result.results.map(res => {
+                const rollsStr = res.rolls.join(', ');
+                const modStr = res.modifier !== 0 ? (res.modifier > 0 ? `+${res.modifier}` : res.modifier) : '';
+                return `<small>${res.notation}: [${rollsStr}]${modStr} = ${res.total}</small>`;
+            }).join('<br>');
+
+            if (resultDetails) {
+                 html += `<br>${resultDetails}`;
             }
+
             dom.diceResult.innerHTML = html;
         }
     });
