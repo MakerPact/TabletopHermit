@@ -26,6 +26,8 @@
         <button id="save-tool">Save</button>
         <button id="load-tool">Load</button>
         <button id="upload-tool">Upload Files</button>
+        <div class="tool-separator"></div>
+        <button id="char-sheet-tool">Character Sheet</button>
     </div>
     <input type="file" id="file-input" multiple style="display: none;" />
     <input type="file" id="load-input" style="display: none;" accept=".json" />
@@ -73,11 +75,39 @@
         </div>
         <div id="dice-result"></div>
     </div>
+    <div id="character-sheet-panel" class="panel hidden">
+        <div class="panel-dragger">▶</div>
+        <h3>Character Sheet</h3>
+        <div class="control-group">
+            <label>Upload Sheet:</label>
+            <input type="file" id="char-sheet-upload" accept=".pdf,.jpg,.jpeg,.png,.webp">
+        </div>
+        <div class="control-group">
+            <label>Sheet Size:</label>
+            <select id="char-sheet-size">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>Mode:</label>
+            <select id="char-sheet-mode">
+                <option value="edit">Edit</option>
+                <option value="play">Play</option>
+            </select>
+        </div>
+        <div id="char-sheet-edit-controls">
+            <button id="add-text-btn">Add Text</button>
+            <button id="add-checkbox-btn">Add Checkbox</button>
+        </div>
+    </div>
     <div id="table-container">
         <div id="tabletop"></div>
         <canvas id="grid-canvas"></canvas>
         <canvas id="drawing-canvas"></canvas>
         <div id="asset-layer"></div>
+        <div id="character-sheet-layer"></div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
     <script type="module" src="js/app.js?v=1.1"></script>

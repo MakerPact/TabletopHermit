@@ -15,6 +15,7 @@ function initStateInternal() {
         tableContainer: document.getElementById('table-container'),
         tabletop: document.getElementById('tabletop'),
         assetLayer: document.getElementById('asset-layer'),
+        characterSheetLayer: document.getElementById('character-sheet-layer'),
         toolbar: document.getElementById('toolbar'),
         drawingColor: document.getElementById('drawing-color'),
         lineWidth: document.getElementById('line-width'),
@@ -41,6 +42,15 @@ function initStateInternal() {
         diceInput: document.getElementById('dice-input'),
         rollDiceBtn: document.getElementById('roll-dice-btn'),
         diceResult: document.getElementById('dice-result'),
+        charSheetTool: document.getElementById('char-sheet-tool'),
+        characterSheetPanel: document.getElementById('character-sheet-panel'),
+        charSheetUpload: document.getElementById('char-sheet-upload'),
+        charSheetSize: document.getElementById('char-sheet-size'),
+        charSheetMode: document.getElementById('char-sheet-mode'),
+        editControls: {
+            addTextBtn: document.getElementById('add-text-btn'),
+            addCheckboxBtn: document.getElementById('add-checkbox-btn'),
+        },
     });
 
     // Canvas contexts, derived from DOM elements
@@ -100,6 +110,14 @@ export const state = {
 
     // Layers state
     layers: [],
+
+    // Character Sheet state
+    characterSheet: {
+        src: null, // The data URL of the sheet image/pdf
+        width: 0,
+        height: 0,
+        elements: [], // Interactive elements on the sheet
+    },
 };
 
 export function getDom() {

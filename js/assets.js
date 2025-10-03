@@ -172,7 +172,7 @@ function createPdfControls(onPrev, onNext, onZoomIn, onZoomOut) {
  * event handling pattern that attaches/detaches listeners on the fly.
  * @param {HTMLElement} element - The asset window element.
  */
-export function makeDraggableAndResizable(element) {
+export function makeDraggableAndResizable(element, enableSnap = true) {
     const header = element.querySelector('.header');
     const resizer = element.querySelector('.resize-handle');
 
@@ -236,7 +236,7 @@ export function makeDraggableAndResizable(element) {
     }
 
     function onMouseUp() {
-        if (actionType === 'drag' && state.grid.snap) {
+        if (actionType === 'drag' && state.grid.snap && enableSnap) {
             const currentX = parseFloat(element.style.left);
             const currentY = parseFloat(element.style.top);
             const isToken = element.classList.contains('token-asset');

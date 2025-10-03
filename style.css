@@ -92,13 +92,20 @@ body, html {
     z-index: 2;
 }
 
-#asset-layer {
+#asset-layer, #character-sheet-layer {
     position: absolute;
     width: 100%;
     height: 100%;
     transform-origin: 0 0;
-    z-index: 3;
     pointer-events: none;
+}
+
+#asset-layer {
+    z-index: 3;
+}
+
+#character-sheet-layer {
+    z-index: 4; /* Place it above assets */
 }
 
 .asset-window {
@@ -176,7 +183,27 @@ body, html {
     opacity: 1;
 }
 
+/* Character Sheet Element Styles */
+.cs-element {
+    /* Base styles for character sheet elements */
+    box-sizing: border-box; /* Important for sizing */
+    z-index: 10; /* Ensure elements are on top of the sheet image */
+}
+
+.character-sheet.play-mode .cs-element {
+    border: 1px solid transparent; /* Hide border in play mode */
+}
+
+.character-sheet.play-mode .resize-handle {
+    display: none; /* Hide resize handle in play mode */
+}
+
+
 /* --- Panel Styles --- */
+.panel.hidden {
+    display: none;
+}
+
 .panel {
     position: fixed;
     background-color: #fff;
@@ -201,6 +228,21 @@ body, html {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
+
+#character-sheet-panel {
+    top: 400px; /* Position below dice roller, adjust as needed */
+    right: 10px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+#dice-roller-panel {
+    top: 250px; /* Position below grid controls, adjust as needed */
+    right: 10px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
 
 #layers-panel {
     top: 75px; /* Position below the toolbar */
