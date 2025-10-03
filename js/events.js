@@ -57,11 +57,9 @@ function initDrawingControlEvents() {
     dom.drawingColor.addEventListener('input', (e) => {
         state.drawingColor = e.target.value;
         state.selectedActions.forEach(action => {
-            if (!action.locked) {
-                const layer = state.layers.find(l => l.id === action.layerId);
-                if (layer && !layer.locked) {
-                    action.color = state.drawingColor;
-                }
+            const layer = state.layers.find(l => l.id === action.layerId);
+            if (!action.locked && layer && !layer.locked) {
+                action.color = state.drawingColor;
             }
         });
         redrawCanvas();
@@ -70,11 +68,9 @@ function initDrawingControlEvents() {
     dom.lineWidth.addEventListener('input', (e) => {
         state.lineWidth = parseInt(e.target.value, 10);
         state.selectedActions.forEach(action => {
-            if (action.hasOwnProperty('lineWidth') && !action.locked) {
-                const layer = state.layers.find(l => l.id === action.layerId);
-                if (layer && !layer.locked) {
-                    action.lineWidth = state.lineWidth;
-                }
+            const layer = state.layers.find(l => l.id === action.layerId);
+            if (action.hasOwnProperty('lineWidth') && !action.locked && layer && !layer.locked) {
+                action.lineWidth = state.lineWidth;
             }
         });
         redrawCanvas();

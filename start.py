@@ -7,10 +7,15 @@ import time
 PORT = 8000
 URL = f"http://localhost:{PORT}"
 
+class CustomHandler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/':
+            self.path = '/index.html'
+        return http.server.SimpleHTTPRequestHandler.do_GET(self)
+
 def start_server():
     """Starts a simple HTTP server for the current directory."""
-    Handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    with socketserver.TCPServer(("", PORT), CustomHandler) as httpd:
         print(f"Serving at port {PORT}")
         httpd.serve_forever()
 

@@ -97,6 +97,15 @@ function deleteActiveLayer() {
         // Remove all drawings on that layer
         state.drawingActions = state.drawingActions.filter(action => action.layerId !== state.activeLayerId);
 
+        // Remove all assets on that layer
+        const dom = getDom();
+        const assetsToDelete = dom.assetLayer.querySelectorAll(`.asset-window[data-layer-id="${state.activeLayerId}"]`);
+        assetsToDelete.forEach(assetEl => {
+            const assetId = Number(assetEl.dataset.assetId);
+            state.assets = state.assets.filter(asset => asset.id !== assetId);
+            assetEl.remove();
+        });
+
         // Set the new active layer to the one before, or the first one
         const newActiveIndex = Math.max(0, layerIndex - 1);
         state.activeLayerId = state.layers[newActiveIndex].id;
@@ -196,13 +205,16 @@ export function initLayers() {
         if (!layerItem) return;
         const layerId = Number(layerItem.dataset.layerId);
 
+        // Activate the layer on any click within the item.
+        setActiveLayer(layerId);
+
+        // Handle clicks on specific controls within the item.
         if (e.target.classList.contains('layer-visibility')) {
             toggleLayerVisibility(layerId);
         } else if (e.target.classList.contains('layer-lock')) {
             toggleLayerLock(layerId);
         } else if (e.target.classList.contains('layer-name')) {
-            // Click on name span: focus for editing
-            e.stopPropagation(); // Prevent the layer from being activated
+            // Also make the name editable.
             const nameSpan = e.target;
             nameSpan.focus();
             const range = document.createRange();
@@ -210,9 +222,6 @@ export function initLayers() {
             const selection = window.getSelection();
             selection.removeAllRanges();
             selection.addRange(range);
-        } else {
-            // Click on layer item body: activate layer
-            setActiveLayer(layerId);
         }
     });
 
