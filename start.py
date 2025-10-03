@@ -10,7 +10,7 @@ URL = f"http://localhost:{PORT}"
 class CustomHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/':
-            self.path = '/index.html'
+            self.path = 'index.html'
         return http.server.SimpleHTTPRequestHandler.do_GET(self)
 
 def start_server():
