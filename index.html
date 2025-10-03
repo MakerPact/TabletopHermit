@@ -45,8 +45,13 @@
         <h3>Grid Settings</h3>
         <div id="dice-roller" class="control-group">
             <h3>Dice Roller</h3>
-            <input type="text" id="dice-input" placeholder="e.g., 2d6+3">
-            <button id="roll-dice-btn">Roll</button>
+            <div id="dice-container">
+                <!-- Dice will be added here dynamically -->
+            </div>
+            <div class="dice-roller-controls">
+                <input type="text" id="dice-input" placeholder="e.g., 2d6, d20+3">
+                <button id="roll-dice-btn">Roll</button>
+            </div>
             <div id="dice-result"></div>
         </div>
         <label>Type:

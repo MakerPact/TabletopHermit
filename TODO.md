@@ -76,7 +76,12 @@ A local-only, browser-based infinite tabletop simulator for solo TTRPG play. Obj
 
 ## Future Expansion
 - [ ] In-app character sheet builder.
-- [ ] Dice roller widget.
+- [x] Dice roller widget.
+  - [ ] Graphical UI with dice images (d4, d6, d8, d10, d12, d20).
+  - [ ] Buttons to increment/decrement dice count.
+  - [ ] Buttons to add/remove flat modifiers.
+  - [ ] Support for multiple, comma-separated dice rolls (e.g., "2d6, d20").
+  - [ ] Dynamically update input field based on UI interactions.
 - [ ] Multiplayer sync/network play.
 
 ---
