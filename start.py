@@ -3,20 +3,24 @@ import socketserver
 import threading
 import webbrowser
 import time
+import os
 
 PORT = 8000
 URL = f"http://localhost:{PORT}"
 
-class CustomHandler(http.server.SimpleHTTPRequestHandler):
-    def do_GET(self):
-        if self.path == '/':
-            self.path = 'index.html'
-        return http.server.SimpleHTTPRequestHandler.do_GET(self)
-
 def start_server():
-    """Starts a simple HTTP server for the current directory."""
-    with socketserver.TCPServer(("", PORT), CustomHandler) as httpd:
-        print(f"Serving at port {PORT}")
+    """
+    Starts a simple HTTP server for the current directory, ensuring it serves
+    from the script's own directory.
+    """
+    # Get the absolute path of the directory where the script is located
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    # Change the current working directory to the script's directory
+    os.chdir(script_dir)
+
+    Handler = http.server.SimpleHTTPRequestHandler
+    with socketserver.TCPServer(("", PORT), Handler) as httpd:
+        print(f"Serving at port {PORT} from directory {script_dir}")
         httpd.serve_forever()
 
 # --- Main Execution ---
@@ -25,11 +29,11 @@ if __name__ == "__main__":
 
     # Start the server in a new thread
     server_thread = threading.Thread(target=start_server)
-    server_thread.daemon = True  # Allows main thread to exit while server is running
+    server_thread.daemon = True
     server_thread.start()
 
     print(f"Waiting for 2 seconds before opening browser...")
-    time.sleep(2) # Wait for the server to initialize
+    time.sleep(2)
 
     print(f"Opening {URL} in your default browser.")
     webbrowser.open(URL)
@@ -41,4 +45,3 @@ if __name__ == "__main__":
             time.sleep(1)
     except KeyboardInterrupt:
         print("\nShutting down the server.")
-        # The script will exit here, and the daemon thread will be terminated.
