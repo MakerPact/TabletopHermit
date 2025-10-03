@@ -447,6 +447,8 @@ export function saveState() {
         view: state.view,
         scale: state.scale,
         grid: state.grid,
+        characterSheets: state.characterSheets,
+        activeCharacterSheetId: state.activeCharacterSheetId,
         // activeLayerId: state.activeLayerId, // This will be set on load based on layers
     };
     const data = JSON.stringify(dataToSave);
@@ -499,11 +501,19 @@ export function loadState(file) {
                 snap: false
             };
 
+            // Load character sheet
+            state.characterSheets = loadedData.characterSheets || [];
+            state.activeCharacterSheetId = loadedData.activeCharacterSheetId || null;
+
+
             // Re-render all affected components
             redrawCanvas();
             setTransform(); // Apply loaded view and scale
             drawGrid(); // Apply loaded grid settings
             renderLayers(); // Update layers panel
+
+            // Dispatch event to notify modules that state has been loaded
+            window.dispatchEvent(new CustomEvent('stateLoaded'));
 
         } catch (error) {
             console.error("Error parsing JSON file:", error);

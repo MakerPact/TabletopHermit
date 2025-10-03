@@ -8,6 +8,7 @@ import { resizeCanvas } from './canvas.js';
 import { setActiveTool } from './ui.js';
 import { initEventListeners } from './events.js';
 import { initLayers } from './layers.js';
+import { initCharacterSheet } from './charSheet.js';
 
 /**
  * Initializes the entire application.
@@ -33,6 +34,9 @@ function main() {
 
     // Initialize the layers panel UI
     initLayers();
+
+    // Initialize the character sheet system
+    initCharacterSheet();
 
     // Set the initial size of the canvas to fit the window.
     resizeCanvas();
