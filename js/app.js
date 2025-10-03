@@ -8,9 +8,6 @@ import { resizeCanvas } from './canvas.js';
 import { setActiveTool } from './ui.js';
 import { initEventListeners } from './events.js';
 import { initLayers } from './layers.js';
-import { initCardListeners } from './cards.js';
-import { initDiceRoller } from './dice.js';
-import { initCharacterSheetListeners } from './characterSheet.js';
 
 /**
  * Initializes the entire application.
@@ -36,15 +33,6 @@ function main() {
 
     // Initialize the layers panel UI
     initLayers();
-
-    // Initialize card-related event listeners
-    initCardListeners();
-
-    // Initialize the dice roller
-    initDiceRoller();
-
-    // Initialize character sheet listeners
-    initCharacterSheetListeners();
 
     // Set the initial size of the canvas to fit the window.
     resizeCanvas();

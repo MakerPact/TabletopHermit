@@ -22,113 +22,11 @@
         <button id="delete-tool">Delete</button>
         <button id="group-tool">Group</button>
         <button id="ungroup-tool">Ungroup</button>
-        <button id="edit-sheet-tool">Edit Sheet</button>
         <div class="tool-separator"></div>
         <button id="save-tool">Save</button>
         <button id="load-tool">Load</button>
-        <button id="export-session-tool">Export Session</button>
         <button id="upload-tool">Upload Files</button>
-        <button id="create-deck-tool">Create Deck</button>
-        <button id="create-sheet-tool">Create Sheet</button>
     </div>
-
-    <!-- Deck Creation Modal -->
-    <div id="deck-creation-modal" class="modal" style="display: none;">
-        <div class="modal-content">
-            <span id="close-deck-modal-btn" class="close-button">&times;</span>
-            <h3>Create a New Deck</h3>
-            <div class="form-group">
-                <label for="deck-name">Deck Name:</label>
-                <input type="text" id="deck-name" placeholder="e.g., My Awesome Deck">
-            </div>
-            <div class="form-group">
-                <label for="card-faces-input">Card Faces (select multiple images):</label>
-                <input type="file" id="card-faces-input" multiple accept="image/*">
-            </div>
-            <div class="form-group">
-                <label for="card-back-input">Card Back (select one image):</label>
-                <input type="file" id="card-back-input" accept="image/*">
-            </div>
-            <div class="modal-actions">
-                <button id="create-deck-btn">Create Deck</button>
-                <button id="cancel-deck-btn">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Deck Controls Panel -->
-    <div id="deck-controls" class="panel" style="display: none;">
-        <h3>Deck Controls</h3>
-        <button id="shuffle-deck-btn">Shuffle</button>
-        <button id="draw-card-btn">Draw</button>
-        <button id="discard-card-btn">Discard</button>
-        <button id="recall-all-btn">Recall All</button>
-        <button id="change-back-btn">Change Back</button>
-    </div>
-
-    <!-- Character Sheet Creation Modal -->
-    <div id="sheet-creation-modal" class="modal" style="display: none;">
-        <div class="modal-content">
-            <span id="close-sheet-modal-btn" class="close-button">&times;</span>
-            <h3>Create New Character Sheet</h3>
-            <div class="form-group">
-                <label for="sheet-name">Sheet Name:</label>
-                <input type="text" id="sheet-name" placeholder="e.g., Player Character">
-            </div>
-            <div class="form-group">
-                <label for="sheet-background-input">Background Image/PDF:</label>
-                <input type="file" id="sheet-background-input" accept="image/*,application/pdf">
-            </div>
-            <div class="form-group">
-                <label for="sheet-size">Sheet Size:</label>
-                <select id="sheet-size">
-                    <option value="medium">Medium (800x1000px)</option>
-                    <option value="large">Large (1200x1500px)</option>
-                    <option value="small">Small (600x750px)</option>
-                </select>
-            </div>
-            <div class="modal-actions">
-                <button id="create-sheet-btn">Create Sheet</button>
-                <button id="cancel-sheet-btn">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Annotation Properties Panel -->
-    <div id="annotation-props-panel" class="panel" style="display: none;">
-        <div class="panel-dragger">▶</div>
-        <h3>Field Properties</h3>
-        <div class="control-group">
-            <label>Font Size: <input type="number" id="annotation-font-size" class="small-input" value="16"></label>
-            <label>Font Family:
-                <select id="annotation-font-family">
-                    <option value="sans-serif">Sans-Serif</option>
-                    <option value="serif">Serif</option>
-                    <option value="monospace">Monospace</option>
-                </select>
-            </label>
-        </div>
-    </div>
-
-    <!-- Asset Matching Modal -->
-    <div id="asset-matching-modal" class="modal" style="display: none;">
-        <div class="modal-content">
-            <h3>Session Import</h3>
-            <p>This session requires the following files. Please select them below.</p>
-            <ul id="required-files-list">
-                <!-- Required filenames will be dynamically inserted here -->
-            </ul>
-            <div class="form-group">
-                <label for="required-files-input">Required Asset Files:</label>
-                <input type="file" id="required-files-input" multiple>
-            </div>
-            <div class="modal-actions">
-                <button id="proceed-import-btn">Import Session</button>
-                <button id="cancel-import-btn">Cancel</button>
-            </div>
-        </div>
-    </div>
-
     <input type="file" id="file-input" multiple style="display: none;" />
     <input type="file" id="load-input" style="display: none;" accept=".json" />
     <div id="layers-panel" class="panel">
@@ -152,94 +50,23 @@
             </select>
         </label>
         <label>Visible: <input type="checkbox" id="grid-visible" checked></label>
-        <label>Color: <input type="color" id="grid-color" value="#000000"></label>
-        <label>Size: <input type="range" id="grid-size" min="10" max="200" value="50"></label>
-        <label>Opacity: <input type="range" id="grid-opacity" min="0" max="1" step="0.1" value="0.5"></label>
-        <label>Snap to Grid: <input type="checkbox" id="grid-snap"></label>
+        <label>Color: <input type="color" id="grid-color" value="#000000" title="Grid Color"></label>
+        <label>Size: <input type="range" id="grid-size" min="10" max="200" value="50" title="Grid Size"></label>
+        <label>Opacity: <input type="range" id="grid-opacity" min="0" max="1" step="0.1" value="0.5" title="Grid Opacity"></label>
+        <label>Snap to Grid: <input type="checkbox" id="grid-snap" title="Snap to Grid"></label>
                 <div class="control-group">
                     <label>Background:</label>
-                    <input type="file" id="background-image-input" accept="image/*">
-                    <label><input type="checkbox" id="background-tiling-toggle"> Tiling</label>
+                    <input type="file" id="background-image-input" accept="image/*" title="Background Image">
+                    <label><input type="checkbox" id="background-tiling-toggle" title="Tiling Background"> Tiling</label>
                     <button id="clear-background-btn">Clear Background</button>
                 </div>
     </div>
-
-    <!-- Dice Roller Panel -->
-    <div id="dice-roller-panel" class="panel">
-        <div class="panel-dragger">▶</div>
-        <h3>Dice Roller</h3>
-
-        <!-- Dice Selection -->
-        <div id="dice-selection-area" class="control-group">
-            <!-- Dice will be dynamically inserted here by dice.js -->
-        </div>
-
-        <!-- Advanced Settings -->
-        <div class="control-group">
-            <h4>Advanced</h4>
-            <label class="dice-roller-label"><input type="checkbox" id="dice-explode-toggle"> Exploding Dice</label>
-            <label class="dice-roller-label">Keep/Drop:
-                <select id="dice-keep-drop-rule">
-                    <option value="none">None</option>
-                    <option value="kh1">Keep Highest 1</option>
-                    <option value="kh2">Keep Highest 2</option>
-                    <option value="kh3">Keep Highest 3</option>
-                    <option value="dl1">Drop Lowest 1</option>
-                    <option value="dl2">Drop Lowest 2</option>
-                </select>
-            </label>
-        </div>
-
-        <!-- Roll Mode -->
-        <div class="control-group">
-            <label class="dice-roller-label"><input type="radio" name="roll-mode" value="sum" checked> Sum Total</label>
-            <label class="dice-roller-label"><input type="radio" name="roll-mode" value="success"> Count Successes</label>
-            <div id="dice-success-target-container" style="display: none;">
-                <label class="dice-roller-label">Target >= <input type="number" id="dice-success-target" value="4" class="small-input"></label>
-            </div>
-        </div>
-
-        <!-- Modifier -->
-        <div class="control-group modifier-group">
-            <label class="dice-roller-label">Modifier:</label>
-            <button id="dice-modifier-down" class="quantity-btn">-</button>
-            <span id="dice-modifier-value">0</span>
-            <button id="dice-modifier-up" class="quantity-btn">+</button>
-        </div>
-
-        <!-- Actions -->
-        <div class="control-group">
-            <button id="dice-roll-btn" class="primary-btn">Roll</button>
-            <button id="dice-clear-btn">Clear</button>
-        </div>
-
-        <!-- Results -->
-        <div id="dice-results-area">
-            <div id="dice-roll-total">Total: <span id="dice-roll-total-value">0</span></div>
-            <div id="dice-roll-breakdown" style="display: none;"></div>
-        </div>
-
-        <!-- History & Memory -->
-        <div class="control-group">
-            <h4>History</h4>
-            <div id="dice-history-list"></div>
-            <h4>Memory (Shift+Click to Save)</h4>
-            <div id="dice-memory-slots">
-                <button class="memory-slot" data-slot="1">1</button>
-                <button class="memory-slot" data-slot="2">2</button>
-                <button class="memory-slot" data-slot="3">3</button>
-                <button class="memory-slot" data-slot="4">4</button>
-            </div>
-        </div>
-    </div>
-
     <div id="table-container">
         <div id="tabletop"></div>
         <canvas id="grid-canvas"></canvas>
         <canvas id="drawing-canvas"></canvas>
         <div id="asset-layer"></div>
     </div>
-    <div id="notification-area" class="notification"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
     <script type="module" src="js/app.js?v=1.1"></script>
 </body>
