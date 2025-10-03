@@ -47,9 +47,11 @@ function initStateInternal() {
         charSheetUpload: document.getElementById('char-sheet-upload'),
         charSheetSize: document.getElementById('char-sheet-size'),
         charSheetMode: document.getElementById('char-sheet-mode'),
+        pinToggle: document.getElementById('char-sheet-pin-toggle'),
         editControls: {
             addTextBtn: document.getElementById('add-text-btn'),
             addCheckboxBtn: document.getElementById('add-checkbox-btn'),
+            fontSizeInput: document.getElementById('char-sheet-font-size'),
         },
     });
 
@@ -117,6 +119,8 @@ export const state = {
         width: 0,
         height: 0,
         elements: [], // Interactive elements on the sheet
+        selectedElements: [], // Track selected elements
+        isPinned: false, // Is the sheet pinned to the sidebar?
     },
 };
 

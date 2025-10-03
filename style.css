@@ -190,12 +190,43 @@ body, html {
     z-index: 10; /* Ensure elements are on top of the sheet image */
 }
 
+.cs-element.selected {
+    border: 2px solid #007bff; /* Blue selection border */
+}
+
 .character-sheet.play-mode .cs-element {
     border: 1px solid transparent; /* Hide border in play mode */
 }
 
 .character-sheet.play-mode .resize-handle {
     display: none; /* Hide resize handle in play mode */
+}
+
+/* Pinned Character Sheet Styles */
+.character-sheet.pinned {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    transform: translateX(0);
+    transition: transform 0.3s ease-in-out;
+    border-radius: 0;
+    z-index: 1001; /* Above other panels */
+}
+
+.character-sheet.pinned.collapsed {
+    transform: translateX(calc(100% + 12px));
+}
+
+.character-sheet.pinned .panel-dragger {
+    display: block; /* Ensure dragger is visible */
+    left: -21px;
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-right: none;
+}
+
+.character-sheet.pinned.collapsed .panel-dragger {
+    transform: translateY(-50%) rotate(180deg);
 }
 
 
@@ -222,6 +253,13 @@ body, html {
     border-bottom-left-radius: 0;
 }
 
+#layers-panel {
+    top: 75px; /* Position below the toolbar */
+    left: 10px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
 #grid-controls {
     top: 10px;
     right: 10px;
@@ -229,26 +267,18 @@ body, html {
     border-bottom-right-radius: 0;
 }
 
-#character-sheet-panel {
-    top: 400px; /* Position below dice roller, adjust as needed */
-    right: 10px;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
 #dice-roller-panel {
-    top: 250px; /* Position below grid controls, adjust as needed */
+    top: 240px; /* Position below grid controls */
     right: 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
-
-#layers-panel {
-    top: 75px; /* Position below the toolbar */
-    left: 10px;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+#character-sheet-panel {
+    top: 450px; /* Position below dice roller */
+    right: 10px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
 }
 
 .panel-dragger {
@@ -275,7 +305,7 @@ body, html {
     border-left: none;
 }
 
-#grid-controls .panel-dragger {
+#grid-controls .panel-dragger, #dice-roller-panel .panel-dragger, #character-sheet-panel .panel-dragger {
     left: -21px; /* Position it outside the panel */
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
@@ -295,7 +325,7 @@ body, html {
     transform: translateX(calc(-100% - 12px));
 }
 
-#grid-controls.collapsed {
+#grid-controls.collapsed, #dice-roller-panel.collapsed, #character-sheet-panel.collapsed {
     transform: translateX(calc(100% + 12px));
 }
 
@@ -303,7 +333,7 @@ body, html {
     transform: translateY(-50%) rotate(180deg);
 }
 
-#grid-controls.collapsed .panel-dragger {
+#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger, #character-sheet-panel.collapsed .panel-dragger {
     transform: translateY(-50%) rotate(180deg);
 }
 
@@ -378,28 +408,6 @@ body, html {
 }
 
 /* --- Dice Roller Styles --- */
-#dice-roller-panel {
-    top: 250px; /* Position below grid controls, adjust as needed */
-    right: 10px;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
-#dice-roller-panel .panel-dragger {
-    left: -21px; /* Position it outside the panel */
-    border-top-left-radius: 5px;
-    border-bottom-left-radius: 5px;
-    border-right: none;
-}
-
-#dice-roller-panel.collapsed {
-    transform: translateX(calc(100% + 12px));
-}
-
-#dice-roller-panel.collapsed .panel-dragger {
-    transform: translateY(-50%) rotate(180deg);
-}
-
 #dice-container {
     display: flex;
     flex-wrap: wrap;
@@ -416,20 +424,15 @@ body, html {
     flex-direction: column;
     align-items: center;
     width: 80px;
+    position: relative;
     background-color: #f9f9f9;
 }
 
-.die-display {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 5px 0;
-    width: 100%;
-}
-
 .die-image-container {
-    width: 40px; /* Adjusted to give space for the count */
-    height: 40px;
+    position: relative;
+    width: 50px;
+    height: 50px;
+    margin: 5px 0;
 }
 
 .die-image {
@@ -446,21 +449,21 @@ body, html {
 }
 
 .die-modifier {
-    margin-bottom: 5px;
+    margin-top: 5px;
     font-size: 0.8em;
 }
 
-.die-controls {
-    margin-top: 5px;
-}
-
 .die-count {
-    font-size: 20px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #333; /* Dark gray for better contrast */
+    font-size: 24px;
     font-weight: bold;
-    color: #333;
-    padding-right: 5px;
-    min-width: 20px;
-    text-align: right;
+    text-shadow: 0 0 2px white, 0 0 3px white; /* White outline for readability */
+    pointer-events: none; /* Let clicks pass through to the image */
+    z-index: 1; /* Ensure count is on top of the die image */
 }
 
 .mod-value {
@@ -495,126 +498,4 @@ body, html {
     padding: 5px;
     border-top: 1px solid #eee;
     min-height: 30px;
-    font-size: 14px;
-}
-
-/* --- Dice Roller Styles --- */
-#dice-roller-panel {
-    top: 250px; /* Position below grid controls, adjust as needed */
-    right: 10px;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
-#dice-roller-panel .panel-dragger {
-    left: -21px; /* Position it outside the panel */
-    border-top-left-radius: 5px;
-    border-bottom-left-radius: 5px;
-    border-right: none;
-}
-
-#dice-roller-panel.collapsed {
-    transform: translateX(calc(100% + 12px));
-}
-
-#dice-roller-panel.collapsed .panel-dragger {
-    transform: translateY(-50%) rotate(180deg);
-}
-
-#dice-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    margin-bottom: 10px;
-}
-
-.die {
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    padding: 5px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 80px;
-    background-color: #f9f9f9;
-}
-
-.die-display {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 5px 0;
-    width: 100%;
-}
-
-.die-image-container {
-    width: 40px; /* Adjusted to give space for the count */
-    height: 40px;
-}
-
-.die-image {
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-}
-
-.die-controls, .die-modifier {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    width: 100%;
-}
-
-.die-modifier {
-    margin-bottom: 5px;
-    font-size: 0.8em;
-}
-
-.die-controls {
-    margin-top: 5px;
-}
-
-.die-count {
-    font-size: 20px;
-    font-weight: bold;
-    color: #333;
-    padding-right: 5px;
-    min-width: 20px;
-    text-align: right;
-}
-
-.mod-value {
-    font-weight: bold;
-    min-width: 20px;
-    text-align: center;
-}
-
-.count-up, .count-down, .mod-up, .mod-down {
-    border: 1px solid #ccc;
-    background: #fff;
-    cursor: pointer;
-    width: 20px;
-    height: 20px;
-    line-height: 18px;
-    text-align: center;
-    border-radius: 50%;
-}
-
-.dice-roller-controls {
-    display: flex;
-    gap: 5px;
-    margin-bottom: 5px;
-}
-
-#dice-input {
-    flex-grow: 1;
-}
-
-#dice-result {
-    margin-top: 10px;
-    padding: 5px;
-    border-top: 1px solid #eee;
-    min-height: 30px;
-    font-size: 14px;
 }
