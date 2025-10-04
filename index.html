@@ -31,6 +31,8 @@
     </div>
     <input type="file" id="file-input" multiple style="display: none;" />
     <input type="file" id="load-input" style="display: none;" accept=".json" />
+    <input type="file" id="deck-card-face-input" multiple style="display: none;" accept="image/*" />
+    <input type="file" id="deck-card-back-input" style="display: none;" accept="image/*" />
     <div id="layers-panel" class="panel">
         <div class="panel-dragger">◀</div>
         <h3>Layers</h3>
@@ -113,6 +115,19 @@
                 <label>Font Size:</label>
                 <input type="number" id="char-sheet-font-size" min="8" max="100" value="16">
             </div>
+        </div>
+    </div>
+    <div id="card-decks-panel" class="panel">
+        <div class="panel-dragger">▶</div>
+        <h3>Card Decks</h3>
+        <div id="deck-list-container">
+            <!-- Decks will be added here dynamically -->
+        </div>
+        <div id="deck-creator-container">
+            <!-- The form for creating a new deck will be rendered here -->
+        </div>
+        <div class="deck-controls">
+            <button id="show-deck-creator-btn">Add New Deck</button>
         </div>
     </div>
     <div id="table-container">

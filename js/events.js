@@ -80,6 +80,22 @@ function initDrawingControlEvents() {
 // --- Event Handler Functions ---
 
 function onDrawingCanvasMouseDown(e) {
+    const dom = getDom();
+
+    // Temporarily disable pointer events on the canvas to check what's underneath.
+    dom.drawingCanvas.style.pointerEvents = 'none';
+
+    // Get the element at the click coordinates.
+    const elementUnderneath = document.elementFromPoint(e.clientX, e.clientY);
+
+    // Re-enable pointer events on the canvas immediately.
+    dom.drawingCanvas.style.pointerEvents = 'auto';
+
+    // If the click was over a panel or an asset, ignore the event and let it propagate.
+    if (elementUnderneath && (elementUnderneath.closest('.panel') || elementUnderneath.closest('.asset-window'))) {
+        return;
+    }
+
     const [x, y] = [e.offsetX, e.offsetY];
     let worldX = (x - state.view.x) / state.scale;
     let worldY = (y - state.view.y) / state.scale;
