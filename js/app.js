@@ -9,6 +9,7 @@ import { setActiveTool } from './ui.js';
 import { initEventListeners } from './events.js';
 import { initLayers } from './layers.js';
 import { initCharacterSheet } from './charSheet.js';
+import { initDecks } from './cards.js';
 
 /**
  * Initializes the entire application.
@@ -37,6 +38,9 @@ function main() {
 
     // Initialize the character sheet system
     initCharacterSheet();
+
+    // Initialize the card deck system
+    initDecks();
 
     // Set the initial size of the canvas to fit the window.
     resizeCanvas();
