@@ -273,6 +273,28 @@ body, html {
     pointer-events: auto;
 }
 
+.cs-element .drag-handle {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 10px;
+    background-color: #007bff;
+    cursor: move;
+    border-radius: 3px 3px 0 0;
+    display: none; /* Hidden by default */
+}
+
+.cs-element.selected .drag-handle {
+    display: block; /* Show only when selected */
+}
+
+/* In play mode, handles are always hidden */
+.character-sheet.play-mode .cs-element .drag-handle {
+    display: none !important;
+}
+
 /* Pinned Character Sheet Styles */
 .character-sheet.pinned {
     position: fixed;
@@ -282,6 +304,11 @@ body, html {
     transition: transform 0.3s ease-in-out;
     border-radius: 0;
     z-index: 1001; /* Above other panels */
+    overflow: visible; /* Ensure controls don't get clipped */
+}
+
+.character-sheet.pinned .header {
+    overflow: visible; /* Ensure controls inside header don't get clipped */
 }
 
 .character-sheet.pinned.collapsed {

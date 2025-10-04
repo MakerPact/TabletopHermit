@@ -183,9 +183,9 @@ function createSheetContainer(sheetData) {
     fontSizeInput.max = 100;
     fontSizeInput.value = 16;
     fontSizeInput.style.width = '50px';
-    fontSizeInput.style.display = 'none'; // Hide until a text element is selected
     fontSizeInput.addEventListener('input', (e) => handleFontSizeChange(e, sheetData));
     fontSizeLabel.appendChild(fontSizeInput);
+    fontSizeLabel.style.display = 'none'; // Hide the entire control by default.
     editControlsGroup.appendChild(fontSizeLabel);
 
     // --- Standard Controls ---
@@ -404,6 +404,10 @@ function createSheetElement(elementData, sheetData) {
     resizeHandle.className = 'resize-handle';
     element.appendChild(resizeHandle);
 
+    const dragHandle = document.createElement('div');
+    dragHandle.className = 'drag-handle';
+    element.appendChild(dragHandle);
+
     makeElementDraggableAndResizable(element, elementData, sheetData);
     element.addEventListener('mousedown', (e) => {
         e.stopPropagation();
@@ -432,7 +436,7 @@ function makeElementDraggableAndResizable(element, elementData, sheetData) {
             actionType = 'resize';
             e.preventDefault();
             startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
-        } else {
+        } else if (e.target.classList.contains('drag-handle')) {
             actionType = 'drag';
             startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
         }
