@@ -273,14 +273,14 @@ body, html {
 }
 
 #dice-roller-panel {
-    top: 215px; /* Position below grid controls */
+    top: 180px; /* Position below grid controls */
     right: 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
 #character-sheet-panel {
-    top: 385px; /* Position below dice roller */
+    top: 350px; /* Position below dice roller */
     right: 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
@@ -507,7 +507,7 @@ body, html {
 
 /* --- Card Deck Panel Styles --- */
 #card-decks-panel {
-    top: 555px; /* Position below character sheet panel */
+    top: 520px; /* Position below character sheet panel */
     right: 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
