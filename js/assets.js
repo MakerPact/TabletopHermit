@@ -210,8 +210,8 @@ export function makeDraggableAndResizable(element, enableSnap = true, assetData 
         // Get current position and size in tabletop coordinates
         const currentLeft = parseFloat(element.style.left);
         const currentTop = parseFloat(element.style.top);
-        const currentWidth = element.offsetWidth / state.scale;
-        const currentHeight = element.offsetHeight / state.scale;
+        const currentWidth = element.offsetWidth;
+        const currentHeight = element.offsetHeight;
 
         if (e.target === header) {
             actionType = 'drag';

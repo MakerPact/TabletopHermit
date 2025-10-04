@@ -5,7 +5,7 @@ import webbrowser
 import time
 import os
 
-PORT = 8000
+PORT = 8001
 URL = f"http://localhost:{PORT}"
 
 def start_server():
