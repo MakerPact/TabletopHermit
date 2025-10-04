@@ -541,8 +541,12 @@ function makeElementDraggableAndResizable(element, elementData) {
             }
         };
 
-        const onMouseUp = () => {
+        const onMouseUp = (e) => {
             if (!actionType) return;
+
+            // Stop the event from propagating further to prevent other side effects.
+            e.stopPropagation();
+
             // Save the final, correctly scaled position and size.
             elementData.x = lastPos.left;
             elementData.y = lastPos.top;
@@ -550,12 +554,14 @@ function makeElementDraggableAndResizable(element, elementData) {
             elementData.height = lastPos.height;
 
             actionType = null;
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
+            window.removeEventListener('mousemove', onMouseMove, true);
+            window.removeEventListener('mouseup', onMouseUp, true);
         };
 
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
+        // Attach listeners to the window in the capture phase.
+        // This is the most reliable way to ensure they are not lost.
+        window.addEventListener('mousemove', onMouseMove, true);
+        window.addEventListener('mouseup', onMouseUp, true);
     }
 
     element.addEventListener('mousedown', onElementMouseDown);
