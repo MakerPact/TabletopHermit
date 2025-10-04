@@ -28,6 +28,18 @@
         <button id="upload-tool">Upload Files</button>
         <div class="tool-separator"></div>
         <button id="char-sheet-tool">Character Sheet</button>
+        <button id="settings-tool">Settings</button>
+    </div>
+
+    <div id="settings-panel" class="panel hidden">
+        <div class="panel-dragger">◀</div>
+        <h3>Settings</h3>
+        <div class="setting-group">
+            <h4>Theme</h4>
+            <label><input type="radio" name="theme" value="default" checked> Discord-like</label>
+            <label><input type="radio" name="theme" value="light"> Light</label>
+            <label><input type="radio" name="theme" value="rose"> Rose</label>
+        </div>
     </div>
     <input type="file" id="file-input" multiple style="display: none;" />
     <input type="file" id="load-input" style="display: none;" accept=".json" />
@@ -53,15 +65,16 @@
                 <option value="hex">Hexagonal</option>
             </select>
         </label>
-        <label>Visible: <input type="checkbox" id="grid-visible" checked></label>
         <label>Color: <input type="color" id="grid-color" value="#000000" title="Grid Color"></label>
         <label>Size: <input type="range" id="grid-size" min="10" max="200" value="50" title="Grid Size"></label>
         <label>Opacity: <input type="range" id="grid-opacity" min="0" max="1" step="0.1" value="0.5" title="Grid Opacity"></label>
+        <label>Visible: <input type="checkbox" id="grid-visible" checked></label>
         <label>Snap to Grid: <input type="checkbox" id="grid-snap" title="Snap to Grid"></label>
+        <label> Tiling<input type="checkbox" id="background-tiling-toggle" title="Tiling Background"></label>
                 <div class="control-group">
                     <label>Background:</label>
-                    <input type="file" id="background-image-input" accept="image/*" title="Background Image">
-                    <label><input type="checkbox" id="background-tiling-toggle" title="Tiling Background"> Tiling</label>
+                    <label for="background-image-input" class="custom-file-upload button">Choose Background Image</label>
+                    <input type="file" id="background-image-input" accept="image/*" title="Background Image" style="display: none;">
                     <button id="clear-background-btn">Clear Background</button>
                 </div>
     </div>
@@ -87,7 +100,8 @@
         </div>
         <div class="control-group">
             <label>Upload New Sheet:</label>
-            <input type="file" id="char-sheet-upload" accept=".pdf,.jpg,.jpeg,.png,.webp">
+            <label for="char-sheet-upload" class="custom-file-upload button">Upload Sheet</label>
+            <input type="file" id="char-sheet-upload" accept=".pdf,.jpg,.jpeg,.png,.webp" style="display: none;">
         </div>
         <div class="control-group">
             <label>Sheet Size:</label>

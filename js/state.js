@@ -78,7 +78,7 @@ export const state = {
 
     // Viewport state
     scale: 1,
-    view: { x: 0, y: 0 },
+    view: { x: 0, y: 0 }, // Will be calculated to center the table
 
     // User interaction state
     panning: false,
