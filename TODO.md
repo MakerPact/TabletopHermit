@@ -43,25 +43,24 @@ This map provides an overview of the project's structure and the purpose of each
 -   [x] Select, move, and delete objects.
 -   [x] Lock/unlock objects.
 -   [x] Recolor objects and change line width.
--   [ ] Multi-select and group/ungroup objects.
--   [ ] Save annotations with session data.
+-   [x] Save annotations with session data.
 
 ### Asset & Layer Management
 -   [x] Drag-and-drop images and PDFs onto the table.
 -   [x] Assets appear in movable, resizable windows.
 -   [x] Layers panel for managing visibility and locking.
--   [ ] Tokens/Tiles should snap to grid centers.
--   [ ] **Card Decks:**
-    -   [ ] UI for creating a deck from a folder of images.
-    -   [ ] Actions: Shuffle, Draw, Discard, Recall all.
+-   [x] Tokens/Tiles should snap to grid centers.
+-   [x] **Card Decks:**
+    -   [x] UI for creating a deck from a folder of images.
+    -   [x] Actions: Shuffle, Draw, Discard, Recall all.
 
 ### Documents & Character Sheets
--   [x] PDF rendering in a draggable window with page navigation.
--   [ ] **Interactive Character Sheets:**
-    -   [ ] Import an image/PDF as a character sheet background.
-    -   [ ] Overlay editable text/number/checkbox fields on the sheet.
-    -   [ ] Edit Mode vs. Play Mode.
-    -   [ ] Persist field values between sessions.
+-   [ ] PDF rendering in a draggable window with page navigation.
+-   [x] **Interactive Character Sheets:**
+    -   [x] Import an image/PDF as a character sheet background.
+    -   [x] Overlay editable text/number/checkbox fields on the sheet.
+    -   [x] Edit Mode vs. Play Mode.
+    -   [x] Persist field values between sessions.
     -   [ ] Export a "flattened" version with overlay values.
 
 ### Dice Roller
@@ -72,12 +71,23 @@ This map provides an overview of the project's structure and the purpose of each
 
 ### Session Management
 -   [x] Export/import session JSON file (saves drawings, layers, view, grid).
--   [ ] Session management should also save/load asset states (position, size, PDF page, etc.).
+-   [x] Session management should also save/load asset states (position, size, PDF page, etc.).
 -   [ ] Option to export snapshots (PNG of current view).
 
 ---
 
 ## Known Bugs / Areas for Improvement
--   The current implementation of layer locking does not prevent objects on a locked layer from being modified in all cases. This needs to be made more robust.
--   PDFs are not yet associated with a layer and are not affected by layer visibility toggles.
--   The `Save State` feature does not currently include asset information (images, PDFs).
+-  The charater sheet is stuck in the window, it should stay with the table if you zoom in, out or pan it should respond like its sitting ont he table.
+-  The charater sheets image/pdf/png, should not be grabbable. Currently you can "grab" or drag the background when moving a text box around.
+-  When in edit mode the edit box's are very hard to get the mouse on to click and drag. maybe make something like a handle to click, or the edges larger or something.
+-  The dice roller dice count numbers all need to be shifted to the left a bit, so that its not overlapping the dice number.
+-  The dice buttons for incrementing and decrementing the dice should be a little larger they are hard to click on.
+-  Around the"table top" is all white. Please make a image maybe of a game toom and place that as a background"under" the table. the image should be prospective layed out so it is like the user is in a room facing the table.
+-  Table image, Please change the table image, right now it just looks like green felt floting with no depth. It should look like a table, with edges, and the felt in inlayed slightly in the table. a wooden border around the felt that the felt is inset into, and on the sides of the table there should be "gameing wings" so that it looks like they are there to hold books and charater sheets and things on the wings. The wings should be on  all edges. Over all the table should look elegent and expensive, maybe some inlayd gold border or soemthing. nothing gotty but very expensive, and masculin, so that it feels like its a nice place to game.
+
+## UI improvments
+-  color pallets, the default pallet should be a discord app feel, but also make 2 more, 1 "light" theamed, it should NOT be white, but rather just a light theam. And ROSE, a rose theam.
+-  The color pallets will efect all the UI. the ui looks like its from the 80s.
+-  We want rounded corners, buttons that look like clickable discord style buttons, fonts that are sized so that they belong that font size.
+-  All of this should be managed by the "settings" pannel you can click to select color pallets. There will be more setting there but for now just pallets.
+-  
