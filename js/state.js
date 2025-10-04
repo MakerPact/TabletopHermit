@@ -53,6 +53,7 @@ function initStateInternal() {
         editControls: {
             addTextBtn: document.getElementById('add-text-btn'),
             addCheckboxBtn: document.getElementById('add-checkbox-btn'),
+            addNumberBtn: document.getElementById('add-number-btn'),
             fontSizeInput: document.getElementById('char-sheet-font-size'),
         },
         cardDecksPanel: document.getElementById('card-decks-panel'),

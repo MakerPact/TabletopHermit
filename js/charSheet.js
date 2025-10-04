@@ -31,8 +31,9 @@ export function initCharacterSheet() {
     dom.charSheetSize.addEventListener('change', handleSheetResize);
     dom.editControls.addTextBtn.addEventListener('click', () => addElement('text'));
     dom.editControls.addCheckboxBtn.addEventListener('click', () => addElement('checkbox'));
+    dom.editControls.addNumberBtn.addEventListener('click', () => addElement('number'));
     dom.charSheetMode.addEventListener('change', handleModeChange);
-    dom.pinToggle.addEventListener('change', handlePinToggle);
+    // dom.pinToggle.addEventListener('change', handlePinToggle);
 
     // Listen for font size changes
     dom.editControls.fontSizeInput.addEventListener('input', handleFontSizeChange);
@@ -164,7 +165,7 @@ export function renderAllCharacterSheetsFromState() {
             sheetContainer.querySelector('.content').appendChild(element);
         }
 
-        updateSheetPinning(sheetContainer, sheetData, false);
+        // updateSheetPinning(sheetContainer, sheetData, false);
     }
 
     // After rendering all, update the UI for the active one
@@ -221,7 +222,7 @@ async function handleSheetUpload(e) {
         y: 100,
         elements: [],
         selectedElements: [],
-        isPinned: dom.pinToggle.checked,
+        // isPinned: dom.pinToggle.checked,
     };
 
     state.characterSheets.push(newSheetData);
@@ -235,7 +236,9 @@ async function handleSheetUpload(e) {
     img.style.objectFit = 'contain';
     sheetContainer.querySelector('.content').appendChild(img);
 
-    updateSheetPinning(sheetContainer, newSheetData, false);
+    getDom().characterSheetLayer.appendChild(sheetContainer);
+
+    // updateSheetPinning(sheetContainer, newSheetData, false);
     updateControlsForActiveSheet();
 
     e.target.value = '';
@@ -294,55 +297,55 @@ function createSheetContainer(sheetData) {
     return sheetContainer;
 }
 
-/**
- * Event handler for the "Pin to Sidebar" toggle.
- */
-function handlePinToggle() {
-    const activeSheet = getActiveCharacterSheet();
-    if (!activeSheet) return;
-    const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheet.id}"]`);
-    if (!sheetContainer) return;
-
-
-    activeSheet.isPinned = getDom().pinToggle.checked;
-    updateSheetPinning(sheetContainer, activeSheet, true);
-}
-
-/**
- * Moves the sheet between a pinned (fixed) and unpinned (absolute) state.
- */
-function updateSheetPinning(sheetContainer, sheetData, fromToggle) {
-    const dom = getDom();
-    const isPinned = sheetData.isPinned;
-
-    if (isPinned) {
-        if (fromToggle) {
-            sheetData.x = sheetContainer.offsetLeft;
-            sheetData.y = sheetContainer.offsetTop;
-        }
-
-        sheetContainer.classList.add('pinned');
-
-        if (!sheetContainer.querySelector('.panel-dragger')) {
-            const dragger = document.createElement('div');
-            dragger.className = 'panel-dragger';
-            dragger.innerHTML = '▶';
-            dragger.addEventListener('click', (e) => {
-                e.stopPropagation();
-                sheetContainer.classList.toggle('collapsed');
-            });
-            sheetContainer.appendChild(dragger);
-        }
-        document.body.appendChild(sheetContainer);
-
-    } else { // Unpinned
-        sheetContainer.classList.remove('pinned', 'collapsed');
-        sheetContainer.querySelector('.panel-dragger')?.remove();
-        dom.characterSheetLayer.appendChild(sheetContainer);
-        sheetContainer.style.left = `${sheetData.x}px`;
-        sheetContainer.style.top = `${sheetData.y}px`;
-    }
-}
+// /**
+//  * Event handler for the "Pin to Sidebar" toggle.
+//  */
+// function handlePinToggle() {
+//     const activeSheet = getActiveCharacterSheet();
+//     if (!activeSheet) return;
+//     const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheet.id}"]`);
+//     if (!sheetContainer) return;
+//
+//
+//     activeSheet.isPinned = getDom().pinToggle.checked;
+//     updateSheetPinning(sheetContainer, activeSheet, true);
+// }
+//
+// /**
+//  * Moves the sheet between a pinned (fixed) and unpinned (absolute) state.
+//  */
+// function updateSheetPinning(sheetContainer, sheetData, fromToggle) {
+//     const dom = getDom();
+//     const isPinned = sheetData.isPinned;
+//
+//     if (isPinned) {
+//         if (fromToggle) {
+//             sheetData.x = sheetContainer.offsetLeft;
+//             sheetData.y = sheetContainer.offsetTop;
+//         }
+//
+//         sheetContainer.classList.add('pinned');
+//
+//         if (!sheetContainer.querySelector('.panel-dragger')) {
+//             const dragger = document.createElement('div');
+//             dragger.className = 'panel-dragger';
+//             dragger.innerHTML = '▶';
+//             dragger.addEventListener('click', (e) => {
+//                 e.stopPropagation();
+//                 sheetContainer.classList.toggle('collapsed');
+//             });
+//             sheetContainer.appendChild(dragger);
+//         }
+//         document.body.appendChild(sheetContainer);
+//
+//     } else { // Unpinned
+//         sheetContainer.classList.remove('pinned', 'collapsed');
+//         sheetContainer.querySelector('.panel-dragger')?.remove();
+//         dom.characterSheetLayer.appendChild(sheetContainer);
+//         sheetContainer.style.left = `${sheetData.x}px`;
+//         sheetContainer.style.top = `${sheetData.y}px`;
+//     }
+// }
 
 /**
  * Updates the main UI controls (pin, mode, selector) to reflect the active sheet's state.
@@ -354,7 +357,7 @@ function updateControlsForActiveSheet() {
     updateSheetSelector();
 
     const controlsDisabled = !activeSheet;
-    dom.pinToggle.disabled = controlsDisabled;
+    // dom.pinToggle.disabled = controlsDisabled;
     dom.charSheetMode.disabled = controlsDisabled;
     dom.charSheetSize.disabled = controlsDisabled;
     dom.editControls.addTextBtn.disabled = controlsDisabled;
@@ -362,10 +365,10 @@ function updateControlsForActiveSheet() {
 
 
     if (activeSheet) {
-        dom.pinToggle.checked = activeSheet.isPinned;
+        // dom.pinToggle.checked = activeSheet.isPinned;
         dom.charSheetSize.value = activeSheet.size || 'medium';
     } else {
-        dom.pinToggle.checked = false;
+        // dom.pinToggle.checked = false;
         dom.charSheetSize.value = 'medium';
     }
     updateFontSizeControlVisibility();
@@ -405,9 +408,9 @@ function addElement(type) {
 
     const elementData = {
         id: `cs-el-${Date.now()}`, type, x: 20, y: 20,
-        width: type === 'text' ? 150 : 20,
+        width: type === 'text' ? 150 : (type === 'number' ? 60 : 20),
         height: 20,
-        value: type === 'text' ? 'New Text' : false,
+        value: type === 'text' ? 'New Text' : (type === 'number' ? 0 : false),
         fontSize: 16,
     };
 
@@ -442,6 +445,26 @@ function createSheetElement(elementData) {
         checkbox.checked = elementData.value;
         checkbox.addEventListener('change', (e) => elementData.value = e.target.checked);
         element.appendChild(checkbox);
+    } else if (elementData.type === 'number') {
+        const numberInput = document.createElement('input');
+        numberInput.type = 'number';
+        numberInput.value = elementData.value;
+        numberInput.style.width = '100%';
+        numberInput.style.height = '100%';
+        numberInput.style.fontSize = `${elementData.fontSize}px`;
+        numberInput.style.textAlign = 'center';
+        numberInput.addEventListener('input', (e) => elementData.value = Number(e.target.value));
+        numberInput.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.deltaY < 0) {
+                numberInput.value++;
+            } else {
+                numberInput.value--;
+            }
+            elementData.value = Number(numberInput.value);
+        });
+        element.appendChild(numberInput);
     }
 
     const resizeHandle = document.createElement('div');
@@ -529,7 +552,7 @@ function updateFontSizeControlVisibility() {
     const activeSheet = getActiveCharacterSheet();
     const selected = activeSheet ? activeSheet.selectedElements : [];
 
-    if (selected.length === 1 && selected[0].type === 'text') {
+    if (selected.length === 1 && (selected[0].type === 'text' || selected[0].type === 'number')) {
         controlGroup.style.display = 'block';
         getDom().editControls.fontSizeInput.value = selected[0].fontSize;
     } else {
@@ -545,10 +568,10 @@ function handleFontSizeChange(e) {
     if (isNaN(newSize) || activeSheet.selectedElements.length !== 1) return;
 
     const elData = activeSheet.selectedElements[0];
-    if (elData.type === 'text') {
+    if (elData.type === 'text' || elData.type === 'number') {
         elData.fontSize = newSize;
-        const textInput = document.getElementById(elData.id)?.querySelector('input');
-        if (textInput) textInput.style.fontSize = `${newSize}px`;
+        const input = document.getElementById(elData.id)?.querySelector('input');
+        if (input) input.style.fontSize = `${newSize}px`;
     }
 }
 
