@@ -12,72 +12,39 @@ To create a local-only, browser-based infinite tabletop simulator for solo TTRPG
 ## Project File Map
 This map provides an overview of the project's structure and the purpose of each file.
 
--   `index.html`: The main entry point of the application. It defines the HTML structure for all UI panels (Toolbar, Layers, Grid, Dice Roller) and the main table container where canvases and assets are rendered.
--   `style.css`: Contains all the CSS rules for the application. It styles the layout, panels, assets, and all other visual components.
+-   `index.html`: The main entry point of the application. It defines the HTML structure for all UI panels and the main table container.
+-   `style.css`: Contains all the CSS rules for the application.
+-   `Copilot_20251004_004530.png`: The main background image for the application, including the table and room scene.
 -   `js/`: Directory containing all the application's JavaScript logic, organized into modules.
-    -   `app.js`: The main JavaScript entry point. It initializes all other modules, sets up the application state, and orchestrates the startup sequence.
-    -   `state.js`: Manages the application's central state, including references to DOM elements (`dom`), canvas contexts (`ctx`), and all mutable data (tool states, viewport, drawing actions, layers, etc.).
-    -   `events.js`: The central hub for all user input event listeners. It connects user actions (mouse clicks, keyboard input, etc.) to the appropriate functions in other modules.
-    -   `ui.js`: Handles general UI interactions, such as tool selection and the collapsing/expanding of panels.
-    -   `canvas.js`: Manages all drawing operations on the main canvases, including rendering shapes, text, and selection highlights. It also handles viewport transformations (pan and zoom).
-    -   `layers.js`: Contains all logic for the layers panel, including creating, deleting, renaming, and managing layer properties (visibility, lock state).
-    -   `assets.js`: Handles the creation, movement, and interaction of assets like images and PDFs that are loaded onto the tabletop.
-    -   `tools.js`: Contains functions related to the specific drawing and selection tools, such as creating text, deleting objects, and handling mouse events for drawing and selecting.
-    -   `grid.js`: Manages the grid system, including rendering the grid on its canvas and calculating snap-to-grid positions.
-    -   `dice.js`: Contains the logic for the dice roller widget, including parsing dice notation and dynamically generating the UI.
--   `images/`: Directory for image assets.
-    -   `dice/`: Contains the SVG images used for the dice roller UI.
+    -   `app.js`: The main JavaScript entry point.
+    -   `state.js`: Manages the application's central state.
+    -   `events.js`: The central hub for all user input event listeners.
+    -   `ui.js`: Handles general UI interactions.
+    -   `canvas.js`: Manages all drawing operations and viewport transformations.
+    -   `layers.js`: Contains all logic for the layers panel.
+    -   `assets.js`: Handles the creation and interaction of assets.
+    -   `tools.js`: Contains functions related to the specific tools.
+    -   `grid.js`: Manages the grid system and snapping logic.
+    -   `dice.js`: Contains the logic for the dice roller widget.
+    -   `charSheet.js`: Handles all functionality related to the character sheet.
+-   `images/`: Directory for image assets, primarily for the dice roller.
 
 ---
 
-## Feature Roadmap
-
-### Core & UI
--   [x] Infinite 2D canvas with pan and zoom.
--   [x] Collapsible UI panels that save their state.
--   [x] Customizable table background.
--   [ ] **Saved Scenes:** Hotkeys 1-9 to save/load camera position + zoom.
+## Remaining Major Features
 
 ### Drawing & Annotation
--   [x] Basic tools: pen, rectangle, circle, text.
--   [x] Select, move, and delete objects.
--   [x] Lock/unlock objects.
--   [x] Recolor objects and change line width.
--   [ ] Multi-select and group/ungroup objects.
--   [ ] Save annotations with session data.
+-   [ ] **Multi-select and Grouping:**
+    -   [ ] Allow users to select multiple drawing objects at once (e.g., using Shift-click or a marquee selection).
+    -   [ ] Implement the ability to group and ungroup selected objects so they can be moved and manipulated as a single unit.
 
 ### Asset & Layer Management
--   [x] Drag-and-drop images and PDFs onto the table.
--   [x] Assets appear in movable, resizable windows.
--   [x] Layers panel for managing visibility and locking.
--   [ ] Tokens/Tiles should snap to grid centers.
 -   [ ] **Card Decks:**
-    -   [ ] UI for creating a deck from a folder of images.
-    -   [ ] Actions: Shuffle, Draw, Discard, Recall all.
+    -   [ ] Create a UI for building a card deck from a folder of images.
+    -   [ ] Implement actions for the deck, such as shuffle, draw, discard, and recall all cards to the deck.
 
 ### Documents & Character Sheets
--   [x] PDF rendering in a draggable window with page navigation.
--   [ ] **Interactive Character Sheets:**
-    -   [ ] Import an image/PDF as a character sheet background.
-    -   [ ] Overlay editable text/number/checkbox fields on the sheet.
-    -   [ ] Edit Mode vs. Play Mode.
-    -   [ ] Persist field values between sessions.
-    -   [ ] Export a "flattened" version with overlay values.
-
-### Dice Roller
--   [x] Graphical UI with dice images (d4, d6, d8, d10, d12, d20).
--   [x] Buttons to increment/decrement dice count and add modifiers.
--   [x] Support for comma-separated dice rolls (e.g., "2d6, d20").
--   [x] Results display with grand total and individual roll breakdown.
-
-### Session Management
--   [x] Export/import session JSON file (saves drawings, layers, view, grid).
--   [ ] Session management should also save/load asset states (position, size, PDF page, etc.).
--   [ ] Option to export snapshots (PNG of current view).
+-   [ ] **Export Character Sheet:**
+    -   [ ] Add a feature to export a "flattened" PNG or PDF of a character sheet, including the current values of its interactive fields.
 
 ---
-
-## Known Bugs / Areas for Improvement
--   The current implementation of layer locking does not prevent objects on a locked layer from being modified in all cases. This needs to be made more robust.
--   PDFs are not yet associated with a layer and are not affected by layer visibility toggles.
--   The `Save State` feature does not currently include asset information (images, PDFs).

@@ -155,6 +155,7 @@ export function renderAllCharacterSheetsFromState() {
         const sheetContainer = createSheetContainer(sheetData);
         const img = document.createElement('img');
         img.src = sheetData.src;
+        img.className = 'cs-background-image'; // Prevent interaction
         img.style.width = '100%';
         img.style.height = '100%';
         img.style.objectFit = 'contain';
@@ -231,6 +232,7 @@ async function handleSheetUpload(e) {
     const sheetContainer = createSheetContainer(newSheetData);
     const img = document.createElement('img');
     img.src = newSheetData.src;
+    img.className = 'cs-background-image'; // Prevent interaction
     img.style.width = '100%';
     img.style.height = '100%';
     img.style.objectFit = 'contain';
