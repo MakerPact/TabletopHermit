@@ -6,7 +6,6 @@ import { state, getDom } from './state.js';
 import { getSnapPosition } from './grid.js';
 import { deselectAll } from './tools.js';
 
-
 /**
  * Recreates an asset window from saved state data.
  * This is called when loading a session.
@@ -122,7 +121,6 @@ export async function createImageWindow(file, x, y) {
  * @param {number} y - The initial world y-coordinate.
  */
 export async function createPdfWindow(file, x, y) {
-    const dom = getDom();
     const arrayBuffer = await readFileAsArrayBuffer(file);
     const assetId = Date.now();
     const width = 300;
@@ -140,7 +138,7 @@ export async function createPdfWindow(file, x, y) {
     };
     state.assets.push(assetData);
 
-    recreateAssetWindow(assetData); // Use recreate to build the DOM
+    await recreateAssetWindow(assetData); // Use recreate to build the DOM
 }
 
 /**
@@ -173,7 +171,7 @@ function createAssetDom(assetData) {
     assetWindow.appendChild(content);
     assetWindow.appendChild(resizer);
 
-    makeDraggableAndResizable(assetWindow);
+    makeAssetDraggableAndResizable(assetWindow);
 
     return assetWindow;
 }
@@ -218,16 +216,16 @@ function createPdfControls(onPrev, onNext, onZoomIn, onZoomOut) {
 }
 
 /**
- * Adds drag and resize functionality to an asset window and updates state.
+ * Adds drag and resize functionality to an asset window and updates its state.
  * @param {HTMLElement} element - The asset window element.
  */
-export function makeDraggableAndResizable(element, enableSnap = true) {
+function makeAssetDraggableAndResizable(element) {
     const header = element.querySelector('.header');
     const resizer = element.querySelector('.resize-handle');
     const assetId = Number(element.dataset.assetId);
 
     let startPos = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 };
-    let actionType = null; // 'drag' or 'resize'
+    let actionType = null;
 
     function onMouseDown(e) {
         if (element.classList.contains('pinned')) return;
@@ -246,21 +244,11 @@ export function makeDraggableAndResizable(element, enableSnap = true) {
             state.selectedAsset = element;
             element.classList.add('selected');
             element.style.zIndex = state.maxZIndex++;
-            startPos = {
-                x: e.clientX,
-                y: e.clientY,
-                left: element.offsetLeft,
-                top: element.offsetTop,
-            };
+            startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
         } else if (e.target === resizer) {
             e.preventDefault();
             actionType = 'resize';
-            startPos = {
-                x: e.clientX,
-                y: e.clientY,
-                width: element.offsetWidth,
-                height: element.offsetHeight,
-            };
+            startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
         }
 
         if (actionType) {
@@ -271,15 +259,12 @@ export function makeDraggableAndResizable(element, enableSnap = true) {
 
     function onMouseMove(e) {
         if (!actionType) return;
-
+        const dx = (e.clientX - startPos.x) / state.scale;
+        const dy = (e.clientY - startPos.y) / state.scale;
         if (actionType === 'drag') {
-            const dx = (e.clientX - startPos.x) / state.scale;
-            const dy = (e.clientY - startPos.y) / state.scale;
             element.style.left = `${startPos.left + dx}px`;
             element.style.top = `${startPos.top + dy}px`;
         } else if (actionType === 'resize') {
-            const dx = (e.clientX - startPos.x) / state.scale;
-            const dy = (e.clientY - startPos.y) / state.scale;
             element.style.width = `${startPos.width + dx}px`;
             element.style.height = `${startPos.height + dy}px`;
         }
@@ -287,27 +272,90 @@ export function makeDraggableAndResizable(element, enableSnap = true) {
 
     function onMouseUp() {
         const assetData = state.assets.find(a => a.id === assetId);
-        if (!assetData) return;
+        if (!assetData) {
+            console.error("Could not find asset data for id:", assetId);
+            actionType = null;
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            return;
+        }
 
         if (actionType === 'drag') {
-            let finalX = parseFloat(element.style.left);
-            let finalY = parseFloat(element.style.top);
-
-            if (state.grid.snap && enableSnap) {
-                const isToken = element.classList.contains('token-asset');
-                const snapped = getSnapPosition(finalX, finalY, isToken);
-                finalX = snapped.x;
-                finalY = snapped.y;
-                element.style.left = `${finalX}px`;
-                element.style.top = `${finalY}px`;
-            }
-            assetData.x = finalX;
-            assetData.y = finalY;
+            const currentX = parseFloat(element.style.left);
+            const currentY = parseFloat(element.style.top);
+            const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY, true);
+            element.style.left = `${snappedX}px`;
+            element.style.top = `${snappedY}px`;
+            assetData.x = snappedX;
+            assetData.y = snappedY;
         } else if (actionType === 'resize') {
             assetData.width = parseFloat(element.style.width);
             assetData.height = parseFloat(element.style.height);
         }
 
+        actionType = null;
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+    }
+
+    header.addEventListener('mousedown', onMouseDown);
+    resizer.addEventListener('mousedown', onMouseDown);
+}
+
+/**
+ * Adds generic drag and resize functionality to an element (e.g., character sheet).
+ * This version does not interact with asset-specific state.
+ * @param {HTMLElement} element - The element to make draggable.
+ * @param {boolean} enableSnap - Whether to snap to grid on drag end.
+ */
+export function makeDraggableAndResizable(element, enableSnap = true) {
+    const header = element.querySelector('.header');
+    const resizer = element.querySelector('.resize-handle');
+
+    let startPos = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 };
+    let actionType = null;
+
+    function onMouseDown(e) {
+        if (element.classList.contains('pinned')) return;
+        e.stopPropagation();
+
+        if (e.target === header) {
+            actionType = 'drag';
+            element.style.zIndex = state.maxZIndex++;
+            startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
+        } else if (e.target === resizer) {
+            e.preventDefault();
+            actionType = 'resize';
+            startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
+        }
+
+        if (actionType) {
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        }
+    }
+
+    function onMouseMove(e) {
+        if (!actionType) return;
+        const dx = e.clientX - startPos.x;
+        const dy = e.clientY - startPos.y;
+        if (actionType === 'drag') {
+            element.style.left = `${startPos.left + dx}px`;
+            element.style.top = `${startPos.top + dy}px`;
+        } else if (actionType === 'resize') {
+            element.style.width = `${startPos.width + dx}px`;
+            element.style.height = `${startPos.height + dy}px`;
+        }
+    }
+
+    function onMouseUp() {
+        if (actionType === 'drag' && state.grid.snap && enableSnap) {
+            const currentX = parseFloat(element.style.left);
+            const currentY = parseFloat(element.style.top);
+            const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY);
+            element.style.left = `${snappedX}px`;
+            element.style.top = `${snappedY}px`;
+        }
         actionType = null;
         document.removeEventListener('mousemove', onMouseMove);
         document.removeEventListener('mouseup', onMouseUp);

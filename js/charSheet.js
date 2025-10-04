@@ -165,6 +165,9 @@ export function renderAllCharacterSheetsFromState() {
             sheetContainer.querySelector('.content').appendChild(element);
         }
 
+        // This was the missing line. The created container was never added to the DOM.
+        getDom().characterSheetLayer.appendChild(sheetContainer);
+
         // updateSheetPinning(sheetContainer, sheetData, false);
     }
 

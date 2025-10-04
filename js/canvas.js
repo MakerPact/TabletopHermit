@@ -15,6 +15,7 @@ export function setTransform() {
     const transform = `translate(${state.view.x}px, ${state.view.y}px) scale(${state.scale})`;
     dom.tabletop.style.transform = transform;
     dom.assetLayer.style.transform = transform;
+    dom.characterSheetLayer.style.transform = transform;
 
     // Apply the transformation to both drawing and grid contexts
     ctx.drawing.setTransform(state.scale, 0, 0, state.scale, state.view.x, state.view.y);
