@@ -72,12 +72,12 @@ This map provides an overview of the project's structure and the purpose of each
 
 ### Session Management
 -   [x] Export/import session JSON file (saves drawings, layers, view, grid).
--   [ ] Session management should also save/load asset states (position, size, PDF page, etc.).
+-   [x] Session management should also save/load asset states (position, size, PDF page, etc.).
 -   [ ] Option to export snapshots (PNG of current view).
 
 ---
 
 ## Known Bugs / Areas for Improvement
--   The current implementation of layer locking does not prevent objects on a locked layer from being modified in all cases. This needs to be made more robust.
--   PDFs are not yet associated with a layer and are not affected by layer visibility toggles.
--   The `Save State` feature does not currently include asset information (images, PDFs).
+-   [x] The current implementation of layer locking does not prevent objects on a locked layer from being modified in all cases. This needs to be made more robust.
+-   [x] PDFs are not yet associated with a layer and are not affected by layer visibility toggles.
+-   [x] The `Save State` feature does not currently include asset information (images, PDFs).

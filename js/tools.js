@@ -3,10 +3,11 @@
 // This module contains functions related to the specific tools,
 // such as selection, deletion, and text creation.
 
-import { state, getCtx } from './state.js';
+import { state, getCtx, getDom } from './state.js';
 import { redrawCanvas, setTransform } from './canvas.js';
 import { getSnapPosition, drawGrid } from './grid.js';
 import { renderLayers } from './layers.js';
+import { recreateAssetWindow } from './assets.js';
 
 /**
  * Finds the topmost drawing action at a given world coordinate.
@@ -299,68 +300,52 @@ export function handleSelectMouseDown(worldX, worldY, shiftKey) {
         state.selectedAsset = null;
     }
 
+    // --- Text Resize Handle Interaction ---
+    // First, check if the user is trying to resize an already selected text object.
+    const isResizing = state.selectedActions.length === 1 && isPointOnResizeHandle(worldX, worldY);
+    if (isResizing) {
+        const actionToResize = state.selectedActions[0];
+        const layer = state.layers.find(l => l.id === actionToResize.layerId);
+
+        // Check if the object or its layer has become locked since it was selected.
+        if (actionToResize.locked || (layer && layer.locked)) {
+            console.log("Cannot resize: The object or its layer is locked.");
+            deselectAll(); // Provide clear feedback by deselecting.
+            redrawCanvas();
+            return;
+        }
+
+        // If not locked, proceed with resize.
+        state.isResizingText = true;
+        state.isDraggingSelection = false;
+        const tempCtx = document.createElement('canvas').getContext('2d');
+        tempCtx.font = `${actionToResize.fontSize}px ${actionToResize.fontFamily}`;
+        state.resizeStart = {
+            x: worldX,
+            fontSize: actionToResize.fontSize,
+            width: tempCtx.measureText(actionToResize.text).width,
+        };
+        return; // End here, as resizing is a specific action.
+    }
+
+    // --- General Selection / Drag Initiation ---
     const actionUnderMouse = getActionAtPosition(worldX, worldY);
 
     if (actionUnderMouse) {
         const layer = state.layers.find(l => l.id === actionUnderMouse.layerId);
-        if (layer && layer.locked) {
-            console.log("Cannot select for modification: Layer is locked.");
-            if (!shiftKey) {
-                deselectAll();
-            }
-            // Still allow selection for viewing, but not for modification
-            if (!state.selectedActions.includes(actionUnderMouse)) {
-                state.selectedActions = [actionUnderMouse];
-            }
+        // Unified lock check: prevent selection or interaction if locked.
+        if (actionUnderMouse.locked || (layer && layer.locked)) {
+            console.log("Cannot select: The object or its layer is locked.");
+            deselectAll();
             redrawCanvas();
             return;
         }
-    }
 
-    if (actionUnderMouse && actionUnderMouse.locked) {
-        if (!shiftKey) {
-            deselectAll();
-        }
-        if (!state.selectedActions.includes(actionUnderMouse)) {
-            state.selectedActions.push(actionUnderMouse);
-        }
-        redrawCanvas();
-        return;
-    }
-
-    if (state.selectedActions.length === 1 && isPointOnResizeHandle(worldX, worldY)) {
-        const layer = state.layers.find(l => l.id === state.selectedActions[0].layerId);
-        if (state.selectedActions[0].locked || (layer && layer.locked)) {
-            console.log("Cannot resize a locked object or object on a locked layer.");
-            return;
-        }
-        state.isResizingText = true;
-        state.isDraggingSelection = false;
-        const tempCtx = document.createElement('canvas').getContext('2d');
-        tempCtx.font = `${state.selectedActions[0].fontSize}px ${state.selectedActions[0].fontFamily}`;
-        state.resizeStart = {
-            x: worldX,
-            fontSize: state.selectedActions[0].fontSize,
-            width: tempCtx.measureText(state.selectedActions[0].text).width
-        };
-        return;
-    }
-
-    if (actionUnderMouse) {
-        const layer = state.layers.find(l => l.id === actionUnderMouse.layerId);
-        if (layer && layer.locked) {
-            console.log("This object or its layer is locked.");
-            if (!shiftKey) {
-                deselectAll();
-            }
-            return;
-        }
-
+        // If the item is not locked, proceed with selection logic.
         if (actionUnderMouse.groupId) {
-            // If the clicked action belongs to a group, select all actions in that group
+            // Group selection logic
             const groupActions = state.drawingActions.filter(a => a.groupId === actionUnderMouse.groupId);
             if (shiftKey) {
-                // If shift is held, toggle selection of the entire group
                 const allSelected = groupActions.every(a => state.selectedActions.includes(a));
                 if (allSelected) {
                     state.selectedActions = state.selectedActions.filter(a => !groupActions.includes(a));
@@ -368,30 +353,35 @@ export function handleSelectMouseDown(worldX, worldY, shiftKey) {
                     state.selectedActions.push(...groupActions.filter(a => !state.selectedActions.includes(a)));
                 }
             } else {
-                // If no shift, select only this group
                 state.selectedActions = groupActions;
             }
         } else if (shiftKey) {
+            // Individual item shift-click logic
             if (state.selectedActions.includes(actionUnderMouse)) {
                 state.selectedActions = state.selectedActions.filter(a => a !== actionUnderMouse);
             } else {
                 state.selectedActions.push(actionUnderMouse);
             }
         } else {
+            // Normal click logic: select only the clicked item, unless it's already selected.
             if (!state.selectedActions.includes(actionUnderMouse)) {
                 state.selectedActions = [actionUnderMouse];
             }
         }
     } else {
+        // Clicked on empty space.
         if (!shiftKey) {
             deselectAll();
         }
     }
 
+    // --- Setup for Dragging ---
+    // If any items are selected (and not locked), prepare to drag them.
     if (state.selectedActions.length > 0) {
         state.isDraggingSelection = true;
         state.dragLastPos = { x: worldX, y: worldY };
     }
+
     redrawCanvas();
 }
 
@@ -444,13 +434,14 @@ export function saveState() {
     const dataToSave = {
         drawingActions: state.drawingActions,
         layers: state.layers,
+        assets: state.assets,
         view: state.view,
         scale: state.scale,
         grid: state.grid,
         characterSheets: state.characterSheets,
         activeCharacterSheetId: state.activeCharacterSheetId,
         decks: state.decks,
-        // activeLayerId: state.activeLayerId, // This will be set on load based on layers
+        // activeLayerId is set on load based on layers
     };
     const data = JSON.stringify(dataToSave);
     const blob = new Blob([data], { type: 'application/json' });
@@ -464,9 +455,13 @@ export function saveState() {
 
 export function loadState(file) {
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => { // Make the handler async
         try {
             const loadedData = JSON.parse(e.target.result);
+            const dom = getDom();
+
+            // Clear existing state before loading
+            dom.assetLayer.innerHTML = ''; // Clear asset DOM elements
 
             // Load drawing actions
             state.drawingActions = loadedData.drawingActions || [];
@@ -482,11 +477,16 @@ export function loadState(file) {
                 name: 'Overlay',
                 visible: true,
                 locked: false,
-                isOverlay: true // Mark this as the dedicated overlay layer
+                isOverlay: true
             }];
-            // Set activeLayerId to the first non-overlay layer, or the first layer if no overlay exists
             const firstNonOverlayLayer = state.layers.find(layer => !layer.isOverlay);
             state.activeLayerId = firstNonOverlayLayer ? firstNonOverlayLayer.id : state.layers[0].id;
+
+            // Load assets
+            state.assets = loadedData.assets || [];
+            for (const assetData of state.assets) {
+                await recreateAssetWindow(assetData);
+            }
 
             // Load view and scale
             state.view = loadedData.view || { x: 0, y: 0 };
@@ -509,14 +509,12 @@ export function loadState(file) {
             // Load decks
             state.decks = loadedData.decks || [];
 
-
             // Re-render all affected components
             redrawCanvas();
-            setTransform(); // Apply loaded view and scale
-            drawGrid(); // Apply loaded grid settings
-            renderLayers(); // Update layers panel
+            setTransform();
+            drawGrid();
+            renderLayers();
 
-            // Dispatch event to notify modules that state has been loaded
             window.dispatchEvent(new CustomEvent('stateLoaded'));
 
         } catch (error) {
