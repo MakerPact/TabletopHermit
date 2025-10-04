@@ -486,12 +486,21 @@ function makeElementDraggableAndResizable(element, elementData) {
     const resizer = element.querySelector('.resize-handle');
     let startPos = {};
     let actionType = null;
+    let isListening = false; // Track if listeners are attached
 
     function onMouseDown(e) {
         e.stopPropagation();
         if (getDom().charSheetMode.value === 'play') return;
 
         selectElement(element, elementData);
+
+        // Clean up any existing listeners before adding new ones
+        if (isListening) {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            isListening = false;
+            actionType = null;
+        }
 
         // Get current sheet's scale and position relative to the viewport
         const sheetContainer = element.closest('.character-sheet');
@@ -523,6 +532,7 @@ function makeElementDraggableAndResizable(element, elementData) {
 
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
+        isListening = true;
     }
 
     function onMouseMove(e) {
@@ -550,7 +560,10 @@ function makeElementDraggableAndResizable(element, elementData) {
         elementData.y = element.offsetTop;
         elementData.width = element.offsetWidth;
         elementData.height = element.offsetHeight;
+
+        // Always clean up listeners
         actionType = null;
+        isListening = false;
         document.removeEventListener('mousemove', onMouseMove);
         document.removeEventListener('mouseup', onMouseUp);
     }

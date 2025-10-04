@@ -178,6 +178,7 @@ export function makeDraggableAndResizable(element, enableSnap = true, assetData 
 
     let startPos = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 };
     let actionType = null; // 'drag' or 'resize'
+    let isListening = false; // Track if listeners are attached
 
     function onMouseDown(e) {
         // If the element is pinned (like a character sheet), don't allow dragging/resizing.
@@ -192,6 +193,14 @@ export function makeDraggableAndResizable(element, enableSnap = true, assetData 
         if (layer && layer.locked) {
             console.log("Cannot drag or resize asset on a locked layer.");
             return; // Prevent drag/resize if layer is locked
+        }
+
+        // Clean up any existing listeners before adding new ones
+        if (isListening) {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            isListening = false;
+            actionType = null;
         }
 
         // Convert mouse client coordinates to tabletop coordinates
@@ -230,6 +239,7 @@ export function makeDraggableAndResizable(element, enableSnap = true, assetData 
         if (actionType) {
             document.addEventListener('mousemove', onMouseMove);
             document.addEventListener('mouseup', onMouseUp);
+            isListening = true;
         }
     }
 
@@ -290,7 +300,9 @@ export function makeDraggableAndResizable(element, enableSnap = true, assetData 
             assetData.height = parseFloat(element.style.height);
         }
 
+        // Always clean up listeners
         actionType = null;
+        isListening = false;
         document.removeEventListener('mousemove', onMouseMove);
         document.removeEventListener('mouseup', onMouseUp);
     }
