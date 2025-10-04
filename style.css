@@ -272,22 +272,15 @@ body, html {
     border-bottom-right-radius: 0;
 }
 
-#card-decks-panel {
-    top: 620px; /* Position below character sheet panel */
-    right: 10px;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
 #dice-roller-panel {
-    top: 240px; /* Position below grid controls */
+    top: 215px; /* Position below grid controls */
     right: 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
 #character-sheet-panel {
-    top: 450px; /* Position below dice roller */
+    top: 385px; /* Position below dice roller */
     right: 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
@@ -317,7 +310,7 @@ body, html {
     border-left: none;
 }
 
-#grid-controls .panel-dragger, #dice-roller-panel .panel-dragger, #character-sheet-panel .panel-dragger, #card-decks-panel .panel-dragger {
+#grid-controls .panel-dragger, #dice-roller-panel .panel-dragger, #character-sheet-panel .panel-dragger {
     left: -21px; /* Position it outside the panel */
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
@@ -337,7 +330,7 @@ body, html {
     transform: translateX(calc(-100% - 12px));
 }
 
-#grid-controls.collapsed, #dice-roller-panel.collapsed, #character-sheet-panel.collapsed, #card-decks-panel.collapsed {
+#grid-controls.collapsed, #dice-roller-panel.collapsed, #character-sheet-panel.collapsed {
     transform: translateX(calc(100% + 12px));
 }
 
@@ -345,7 +338,7 @@ body, html {
     transform: translateY(-50%) rotate(180deg);
 }
 
-#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger, #character-sheet-panel.collapsed .panel-dragger, #card-decks-panel.collapsed .panel-dragger {
+#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger, #character-sheet-panel.collapsed .panel-dragger {
     transform: translateY(-50%) rotate(180deg);
 }
 
@@ -510,134 +503,4 @@ body, html {
     padding: 5px;
     border-top: 1px solid #eee;
     min-height: 30px;
-}
-
-/* --- Card Deck Panel Styles --- */
-#deck-list-container {
-    margin-top: 10px;
-    max-height: 250px;
-    overflow-y: auto;
-}
-
-#deck-creator-container {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #ccc;
-}
-
-.deck-creator-form {
-    background-color: #f0f0f0;
-    padding: 10px;
-    border-radius: 4px;
-}
-
-.deck-creator-form h4 {
-    margin-top: 0;
-    margin-bottom: 10px;
-}
-
-.form-row {
-    display: flex;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
-.form-row button {
-    margin-right: 10px;
-}
-
-.form-row span {
-    font-size: 12px;
-    color: #666;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 120px;
-}
-
-.deck-container {
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    padding: 8px;
-    margin-bottom: 10px;
-    background-color: #f9f9f9;
-}
-
-.deck-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 5px;
-}
-
-.deck-name {
-    font-weight: bold;
-    border: 1px solid transparent;
-    padding: 2px;
-    width: 100px;
-}
-
-.deck-name:focus {
-    border: 1px solid #aaa;
-    background-color: #fff;
-}
-
-.deck-buttons button {
-    margin-left: 4px;
-    font-size: 12px;
-    padding: 2px 4px;
-}
-
-.deck-info {
-    font-size: 12px;
-    color: #555;
-}
-
-.deck-controls {
-    margin-top: 10px;
-    border-top: 1px solid #ccc;
-    padding-top: 5px;
-}
-
-/* --- Deck Pile on Tabletop --- */
-.deck-pile {
-    border: 2px solid #5a3a22; /* Brown border */
-    box-shadow: 5px 5px 10px rgba(0,0,0,0.4);
-    border-radius: 8px;
-}
-
-.deck-pile .header {
-    background-color: #5a3a22; /* Brown header */
-    color: white;
-    text-shadow: 1px 1px 1px #000;
-}
-
-.deck-card-count {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 3em;
-    color: white;
-    font-weight: bold;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-    pointer-events: none;
-}
-
-/* --- Drawn Card on Tabletop --- */
-.drawn-card {
-    border-radius: 8px;
-    box-shadow: 3px 3px 8px rgba(0,0,0,0.3);
-}
-
-.drawn-card .header {
-    background-color: rgba(0,0,0,0.2);
-    color: transparent;
-    height: 15px; /* Make the drag handle smaller */
-    border-bottom: none;
-}
-
-.drawn-card.is-dragging {
-    pointer-events: none; /* Prevent the dragged card from interfering with mouse events */
-    opacity: 0.8;
 }

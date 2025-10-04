@@ -55,10 +55,6 @@ function initStateInternal() {
             addCheckboxBtn: document.getElementById('add-checkbox-btn'),
             fontSizeInput: document.getElementById('char-sheet-font-size'),
         },
-        cardDecksPanel: document.getElementById('card-decks-panel'),
-        deckListContainer: document.getElementById('deck-list-container'),
-        deckCreatorContainer: document.getElementById('deck-creator-container'),
-        showDeckCreatorBtn: document.getElementById('show-deck-creator-btn'),
     });
 
     // Canvas contexts, derived from DOM elements
@@ -122,9 +118,6 @@ export const state = {
     // Character Sheet state
     characterSheets: [], // Array to hold all character sheet data objects
     activeCharacterSheetId: null, // ID of the currently active sheet
-
-    // Card Deck state
-    decks: [], // Array to hold all deck data objects
 };
 
 export function getDom() {

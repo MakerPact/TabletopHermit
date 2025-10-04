@@ -449,7 +449,6 @@ export function saveState() {
         grid: state.grid,
         characterSheets: state.characterSheets,
         activeCharacterSheetId: state.activeCharacterSheetId,
-        decks: state.decks,
         // activeLayerId: state.activeLayerId, // This will be set on load based on layers
     };
     const data = JSON.stringify(dataToSave);
@@ -505,9 +504,6 @@ export function loadState(file) {
             // Load character sheet
             state.characterSheets = loadedData.characterSheets || [];
             state.activeCharacterSheetId = loadedData.activeCharacterSheetId || null;
-
-            // Load decks
-            state.decks = loadedData.decks || [];
 
 
             // Re-render all affected components
