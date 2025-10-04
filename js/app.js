@@ -5,7 +5,7 @@
 
 import { state, init } from './state.js';
 import { resizeCanvas } from './canvas.js';
-import { setActiveTool } from './ui.js';
+import { setActiveTool, initializePanels } from './ui.js';
 import { initEventListeners } from './events.js';
 import { initLayers } from './layers.js';
 import { initCharacterSheet } from './charSheet.js';
@@ -43,6 +43,9 @@ function main() {
     // Initialize all event listeners for user interactions.
     initEventListeners();
 
+    // Initialize UI panels
+    initializePanels();
+
     // Initialize the layers panel UI
     initLayers();
 
@@ -51,6 +54,9 @@ function main() {
 
     // Initialize the card deck system
     initDecks();
+
+    // Initialize UI panels
+    initializePanels();
 
     // Set the initial size of the canvas to fit the window.
     resizeCanvas();

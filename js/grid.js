@@ -12,6 +12,7 @@ export function drawGrid() {
     const dom = getDom();
     const ctx = getCtx();
     const context = ctx.grid;
+    console.log('drawGrid called, state.grid.visible:', state.grid.visible);
     if (!state.grid.visible) {
         context.clearRect(0, 0, dom.gridCanvas.width, dom.gridCanvas.height);
         return;

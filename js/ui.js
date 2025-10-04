@@ -75,6 +75,7 @@ export function initializePanels() {
 
         dragger.addEventListener('click', () => {
             panel.classList.toggle('collapsed');
+            console.log(`${panelId} collapsed state:`, panel.classList.contains('collapsed'));
             // Save state
             localStorage.setItem(`${panelId}-collapsed`, panel.classList.contains('collapsed'));
         });

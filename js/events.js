@@ -279,6 +279,7 @@ function initGridControlEvents() {
     });
     dom.gridControls.visible.addEventListener('change', (e) => {
         state.grid.visible = e.target.checked;
+        console.log('Grid visible state changed to:', state.grid.visible);
         drawGrid();
     });
     dom.gridControls.color.addEventListener('input', (e) => {

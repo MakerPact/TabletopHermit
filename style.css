@@ -419,6 +419,8 @@ button:hover {
 
 #grid-controls .panel-dragger, #dice-roller-panel .panel-dragger, #character-sheet-panel .panel-dragger, #card-decks-panel .panel-dragger {
     left: -21px; /* Position it outside the panel */
+    border-top-left-radius: var(--border-radius-md);
+    border-bottom-left-radius: var(--border-radius-md);
     border-right: none;
 }
 
@@ -433,16 +435,16 @@ button:hover {
     transform: translateX(calc(-100% - 12px));
 }
 
-#grid-controls.collapsed, #dice-roller-panel.collapsed, #character-sheet-panel.collapsed {
-    transform: translateX(calc(100% + 12px));
+#grid-controls.collapsed, #dice-roller-panel.collapsed, #character-sheet-panel.collapsed, #card-decks-panel.collapsed {
+    transform: translateX(calc(100% + 15px));
 }
 
 #toolbar.collapsed .panel-dragger, #layers-panel.collapsed .panel-dragger {
-    transform: translateY(-50%) rotate(180deg);
+    transform: translateY(-50%) rotate(180deg) !important;
 }
 
-#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger, #character-sheet-panel.collapsed .panel-dragger {
-    transform: translateY(-50%) rotate(180deg);
+#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger, #character-sheet-panel.collapsed .panel-dragger, #card-decks-panel.collapsed .panel-dragger {
+    transform: translateY(-50%) rotate(180deg) !important;
 }
 
 /* --- Layer Panel Styles --- */
@@ -548,7 +550,7 @@ button:hover {
 
 .die-image-container {
     position: relative;
-    width: 50px;
+    width: 100px;
     height: 50px;
     margin: 5px 0;
 }
@@ -556,6 +558,7 @@ button:hover {
 .die-image {
     width: 100%;
     height: 100%;
+    right: 100%;
     cursor: pointer;
 }
 
@@ -574,7 +577,7 @@ button:hover {
 .die-count {
     position: absolute;
     top: 50%;
-    left: 50%;
+    left: 20%;
     transform: translate(-50%, -50%);
     color: var(--text-color-primary); /* Dark gray for better contrast */
     font-size: var(--font-size-xl);
@@ -664,6 +667,28 @@ button:hover {
 
 #settings-panel input[type="radio"] {
     margin-right: 5px;
+}
+
+.custom-file-upload {
+    display: inline-block;
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: var(--font-size-md);
+    transition: background-color 0.2s ease;
+    text-align: center;
+    text-decoration: none;
+    -webkit-user-select: none; /* Safari */
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* IE10+/Edge */
+    user-select: none; /* Standard */
+}
+
+.custom-file-upload:hover {
+    background-color: var(--accent-color-hover);
 }
 
 #deck-list-container {

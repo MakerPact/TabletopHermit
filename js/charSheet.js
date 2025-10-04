@@ -158,6 +158,8 @@ export function renderAllCharacterSheetsFromState() {
         img.style.width = '100%';
         img.style.height = '100%';
         img.style.objectFit = 'contain';
+        img.draggable = false; // Prevent dragging the image
+        img.ondragstart = () => false; // Prevent dragging the image
         sheetContainer.querySelector('.content').appendChild(img);
 
         for (const elementData of sheetData.elements) {
@@ -234,6 +236,8 @@ async function handleSheetUpload(e) {
     img.style.width = '100%';
     img.style.height = '100%';
     img.style.objectFit = 'contain';
+    img.draggable = false; // Prevent dragging the image
+    img.ondragstart = () => false; // Prevent dragging the image
     sheetContainer.querySelector('.content').appendChild(img);
 
     getDom().characterSheetLayer.appendChild(sheetContainer);

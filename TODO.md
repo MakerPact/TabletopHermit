@@ -22,7 +22,7 @@ This map provides an overview of the project's structure and the purpose of each
     -   `canvas.js`: Manages all drawing operations on the main canvases, including rendering shapes, text, and selection highlights. It also handles viewport transformations (pan and zoom).
     -   `layers.js`: Contains all logic for the layers panel, including creating, deleting, renaming, and managing layer properties (visibility, lock state).
     -   `assets.js`: Handles the creation, movement, and interaction of assets like images and PDFs that are loaded onto the tabletop.
-    -   `tools.js`: Contains functions related to the specific drawing and selection tools, such as creating text, deleting objects, and handling mouse events for drawing and selecting.
+    -   `tools.js`: Contains functions related to the specific drawing and selection tools, suchs as creating text, deleting objects, and handling mouse events for drawing and selecting.
     -   `grid.js`: Manages the grid system, including rendering the grid on its canvas and calculating snap-to-grid positions.
     -   `dice.js`: Contains the logic for the dice roller widget, including parsing dice notation and dynamically generating the UI.
     -   `settings.js`: Manages application settings, including theme selection and persistence.
@@ -78,13 +78,13 @@ This map provides an overview of the project's structure and the purpose of each
 ---
 
 ## Known Bugs / Areas for Improvement
-[ ]  The charater sheet is stuck in the window, it should stay with the table if you zoom in, out or pan it should respond like its sitting ont he table.
-[ ]  The charater sheets image/pdf/png, should not be grabbable. Currently you can "grab" or drag the background when moving a text box around.
+[x]  The charater sheet is stuck in the window, it should stay with the table if you zoom in, out or pan it should respond like its sitting ont he table.
+[x]  The charater sheets image/pdf/png, should not be grabbable. Currently you can "grab" or drag the background when moving a text box around.
 [ ]  When in edit mode the edit box's are very hard to get the mouse on to click and drag. maybe make something like a handle to click, or the edges larger or something.
 [ ]  The dice roller dice count numbers all need to be shifted to the left a bit, so that its not overlapping the dice number.
 [ ]  The dice buttons for incrementing and decrementing the dice should be a little larger they are hard to click on.
 [x]  Around the"table top" is all white. Please make a image maybe of a game toom and place that as a background"under" the table. the image should be prospective layed out so it is like the user is in a room facing the table.
-[ ]  Table image, Please change the table image, to table_default
+[x]  Table image, Please change the table image, to table_default
 [x]  The deck cards panne "tab" is not working it does nothing atm.
 
 
