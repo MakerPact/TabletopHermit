@@ -2,8 +2,8 @@
 
 // This module handles all functionality related to the character sheet.
 import { state, getDom } from './state.js';
+import { makeDraggableAndResizable } from './assets.js';
 
-// Predefined sizes for character sheets.
 const SHEET_SIZES = {
     small: { width: 600, height: 800 },
     medium: { width: 800, height: 1000 },
@@ -11,46 +11,179 @@ const SHEET_SIZES = {
 };
 
 /**
+ * Gets the currently active character sheet from the state.
+ * @returns {object|null} The active character sheet object or null if not found.
+ */
+function getActiveCharacterSheet() {
+    if (!state.activeCharacterSheetId) return null;
+    return state.characterSheets.find(s => s.id === state.activeCharacterSheetId);
+}
+
+
+/**
  * Initializes the character sheet system.
  */
 export function initCharacterSheet() {
     const dom = getDom();
-    // Listen for file uploads from the hidden input.
-    dom.charSheetUploadInput.addEventListener('change', handleSheetUpload);
-    // Listen for the stateLoaded event to re-render all sheets from a saved session.
+    dom.charSheetUpload.addEventListener('change', handleSheetUpload);
+    dom.charSheetSelector.addEventListener('change', handleSheetSelectionChange);
+    dom.deleteCharSheetBtn.addEventListener('click', handleDeleteSheet);
+    dom.charSheetSize.addEventListener('change', handleSheetResize);
+    dom.editControls.addTextBtn.addEventListener('click', () => addElement('text'));
+    dom.editControls.addCheckboxBtn.addEventListener('click', () => addElement('checkbox'));
+    dom.editControls.addNumberBtn.addEventListener('click', () => addElement('number'));
+    dom.charSheetMode.addEventListener('change', handleModeChange);
+    // dom.pinToggle.addEventListener('change', handlePinToggle);
+
+    // Listen for font size changes
+    dom.editControls.fontSizeInput.addEventListener('input', handleFontSizeChange);
+
+    // Hide font size control initially and set initial control states
+    updateControlsForActiveSheet();
+
+    // Listen for the stateLoaded event to re-render the sheet
     window.addEventListener('stateLoaded', renderAllCharacterSheetsFromState);
+
     console.log('Character Sheet system initialized.');
 }
 
 /**
- * Renders all character sheets from the global state.
- * This is typically called when loading a session.
+ * Populates the character sheet selector dropdown.
  */
-export function renderAllCharacterSheetsFromState() {
+function updateSheetSelector() {
     const dom = getDom();
-    // Clear any existing sheets from the DOM.
-    dom.characterSheetLayer.innerHTML = '';
-    document.querySelectorAll('.character-sheet.pinned').forEach(el => el.remove());
+    dom.charSheetSelector.innerHTML = ''; // Clear existing options
 
-    // Re-create each sheet from the state data.
-    for (const sheetData of state.characterSheets) {
-        // Ensure each sheet has a selectedElements array for backwards compatibility.
-        sheetData.selectedElements = sheetData.selectedElements || [];
-        createAndDisplaySheet(sheetData);
+    if (state.characterSheets.length === 0) {
+        const option = document.createElement('option');
+        option.textContent = 'No sheets loaded';
+        dom.charSheetSelector.appendChild(option);
+        dom.charSheetSelector.disabled = true;
+        dom.deleteCharSheetBtn.disabled = true;
+        return;
+    }
+
+    dom.charSheetSelector.disabled = false;
+    dom.deleteCharSheetBtn.disabled = false;
+
+    state.characterSheets.forEach(sheet => {
+        const option = document.createElement('option');
+        option.value = sheet.id;
+        option.textContent = sheet.name;
+        dom.charSheetSelector.appendChild(option);
+    });
+
+    dom.charSheetSelector.value = state.activeCharacterSheetId;
+}
+
+/**
+ * Handles switching the active character sheet via the selector.
+ */
+function handleSheetSelectionChange(e) {
+    const newId = e.target.value;
+    // Check if the newId exists in the sheets array to prevent errors
+    if (newId && state.characterSheets.some(s => s.id === newId)) {
+        state.activeCharacterSheetId = newId;
+        updateControlsForActiveSheet();
     }
 }
 
 /**
- * Handles the character sheet file upload process.
- * @param {Event} e - The file input change event.
+ * Handles deleting the currently active character sheet.
+ */
+function handleDeleteSheet() {
+    const activeSheetId = state.activeCharacterSheetId;
+    if (!activeSheetId) return;
+
+    const sheetIndex = state.characterSheets.findIndex(s => s.id === activeSheetId);
+    if (sheetIndex > -1) {
+        state.characterSheets.splice(sheetIndex, 1);
+    }
+
+    const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheetId}"]`);
+    if (sheetContainer) {
+        sheetContainer.remove();
+    }
+
+    if (state.characterSheets.length > 0) {
+        const newIndex = Math.max(0, sheetIndex - 1);
+        state.activeCharacterSheetId = state.characterSheets[newIndex].id;
+    } else {
+        state.activeCharacterSheetId = null;
+    }
+
+    updateControlsForActiveSheet();
+}
+
+/**
+ * Handles resizing the active character sheet.
+ */
+function handleSheetResize(e) {
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) return;
+
+    const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheet.id}"]`);
+    if (!sheetContainer) return;
+
+    const newSizeValue = e.target.value;
+    const { width, height } = SHEET_SIZES[newSizeValue];
+
+    // Update state
+    activeSheet.size = newSizeValue;
+    activeSheet.width = width;
+    activeSheet.height = height;
+
+    // Update DOM
+    sheetContainer.style.width = `${width}px`;
+    sheetContainer.style.height = `${height}px`;
+}
+
+
+/**
+ * Renders all character sheets and their elements from the global state.
+ * Called when loading a session.
+ */
+export function renderAllCharacterSheetsFromState() {
+    const dom = getDom();
+    dom.characterSheetLayer.innerHTML = '';
+    document.querySelectorAll('.character-sheet.pinned').forEach(el => el.remove());
+
+    for (const sheetData of state.characterSheets) {
+        // Ensure each sheet has a selectedElements array
+        sheetData.selectedElements = sheetData.selectedElements || [];
+
+        const sheetContainer = createSheetContainer(sheetData);
+        const img = document.createElement('img');
+        img.src = sheetData.src;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'contain';
+        sheetContainer.querySelector('.content').appendChild(img);
+
+        for (const elementData of sheetData.elements) {
+            const element = createSheetElement(elementData);
+            sheetContainer.querySelector('.content').appendChild(element);
+        }
+
+        // updateSheetPinning(sheetContainer, sheetData, false);
+    }
+
+    // After rendering all, update the UI for the active one
+    updateControlsForActiveSheet();
+}
+
+
+/**
+ * Handles the character sheet file upload.
  */
 async function handleSheetUpload(e) {
     const file = e.target.files[0];
     if (!file) return;
 
+    const dom = getDom();
     let dataUrl;
+
     try {
-        // Process the file, converting images or the first page of a PDF to a data URL.
         if (file.type.startsWith('image/')) {
             dataUrl = await readFileAsDataURL(file);
         } else if (file.type === 'application/pdf') {
@@ -61,11 +194,11 @@ async function handleSheetUpload(e) {
             const canvas = document.createElement('canvas');
             canvas.height = viewport.height;
             canvas.width = viewport.width;
-            const renderContext = { canvasContext: canvas.getContext('2d'), viewport };
+            const renderContext = { canvasContext: canvas.getContext('2d'), viewport: viewport };
             await page.render(renderContext).promise;
             dataUrl = canvas.toDataURL();
         } else {
-            alert('Unsupported file type. Please use PDF or image files.');
+            alert('Unsupported file type.');
             return;
         }
     } catch (error) {
@@ -74,65 +207,46 @@ async function handleSheetUpload(e) {
         return;
     }
 
-    // Define the initial state for the new character sheet.
+
+    const sizeValue = dom.charSheetSize.value;
+    const { width, height } = SHEET_SIZES[sizeValue];
+
     const newSheetData = {
         id: `cs-${Date.now()}`,
         name: file.name,
         src: dataUrl,
-        size: 'medium',
-        width: SHEET_SIZES.medium.width,
-        height: SHEET_SIZES.medium.height,
-        x: 100, // Initial position
+        width,
+        height,
+        size: sizeValue,
+        x: 100,
         y: 100,
-        isPinned: false,
-        isCollapsed: false,
-        mode: 'play',
         elements: [],
         selectedElements: [],
-        isOpen: true, // Sheets are visible by default
+        // isPinned: dom.pinToggle.checked,
     };
 
-    // Add the new sheet to the state and create its DOM representation.
     state.characterSheets.push(newSheetData);
-    createAndDisplaySheet(newSheetData);
+    state.activeCharacterSheetId = newSheetData.id;
 
-    // Reset the file input to allow uploading the same file again.
+    const sheetContainer = createSheetContainer(newSheetData);
+    const img = document.createElement('img');
+    img.src = newSheetData.src;
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'contain';
+    sheetContainer.querySelector('.content').appendChild(img);
+
+    getDom().characterSheetLayer.appendChild(sheetContainer);
+
+    // updateSheetPinning(sheetContainer, newSheetData, false);
+    updateControlsForActiveSheet();
+
     e.target.value = '';
 }
 
 /**
- * Creates the full DOM structure for a character sheet and adds it to the table.
- * @param {object} sheetData - The data object for the sheet.
- */
-function createAndDisplaySheet(sheetData) {
-    const sheetContainer = createSheetContainer(sheetData);
-    const content = sheetContainer.querySelector('.content');
-
-    // Add the background image/PDF render.
-    const img = document.createElement('img');
-    img.src = sheetData.src;
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.objectFit = 'contain';
-    content.appendChild(img);
-
-    // Add any interactive elements (text, checkboxes) on top.
-    for (const elementData of sheetData.elements) {
-        const element = createSheetElement(elementData, sheetData);
-        content.appendChild(element);
-    }
-
-    // Set the initial pinned/unpinned state.
-    updateSheetPinning(sheetContainer, sheetData);
-
-    // Set the initial visibility state.
-    sheetContainer.style.display = sheetData.isOpen ? 'flex' : 'none';
-}
-
-/**
- * Creates the main window container for a character sheet, including its header and controls.
- * @param {object} sheetData - The data for the sheet.
- * @returns {HTMLElement} The fully constructed sheet container element.
+ * Creates the base container for a character sheet.
+ * @param {object} sheetData The data for the sheet to create.
  */
 function createSheetContainer(sheetData) {
     const sheetContainer = document.createElement('div');
@@ -144,208 +258,168 @@ function createSheetContainer(sheetData) {
     sheetContainer.style.top = `${sheetData.y}px`;
     sheetContainer.style.zIndex = state.maxZIndex++;
 
-    // --- Header and Controls ---
     const header = document.createElement('div');
     header.className = 'header';
-
-    const title = document.createElement('span');
-    title.className = 'title';
-    title.textContent = sheetData.name;
-    header.appendChild(title);
-
-    const controls = document.createElement('div');
-    controls.className = 'controls';
-    header.appendChild(controls);
-
-    const editControlsGroup = document.createElement('div');
-    editControlsGroup.className = 'edit-controls-group';
-    editControlsGroup.style.display = sheetData.mode === 'edit' ? 'flex' : 'none';
-    controls.appendChild(editControlsGroup);
-
-    const addTextBtn = document.createElement('button');
-    addTextBtn.textContent = 'Add Text';
-    addTextBtn.addEventListener('click', () => addElement(sheetData, sheetContainer, 'text'));
-    editControlsGroup.appendChild(addTextBtn);
-
-    const addCheckboxBtn = document.createElement('button');
-    addCheckboxBtn.textContent = 'Add Checkbox';
-    addCheckboxBtn.addEventListener('click', () => addElement(sheetData, sheetContainer, 'checkbox'));
-    editControlsGroup.appendChild(addCheckboxBtn);
-
-    const fontSizeLabel = document.createElement('label');
-    fontSizeLabel.textContent = 'Font:';
-    const fontSizeInput = document.createElement('input');
-    fontSizeInput.type = 'number';
-    fontSizeInput.min = 8;
-    fontSizeInput.max = 100;
-    fontSizeInput.value = 16;
-    fontSizeInput.style.width = '50px';
-    fontSizeInput.addEventListener('input', (e) => handleFontSizeChange(e, sheetData));
-    fontSizeLabel.appendChild(fontSizeInput);
-    fontSizeLabel.style.display = 'none';
-    editControlsGroup.appendChild(fontSizeLabel);
-
-    const modeSelect = document.createElement('select');
-    modeSelect.innerHTML = `<option value="play">Play Mode</option><option value="edit">Edit Mode</option>`;
-    modeSelect.value = sheetData.mode;
-    modeSelect.addEventListener('change', () => {
-        sheetData.mode = modeSelect.value;
-        const isEdit = sheetData.mode === 'edit';
-        editControlsGroup.style.display = isEdit ? 'flex' : 'none';
-        sheetContainer.classList.toggle('play-mode', !isEdit);
-        if (!isEdit) deselectAllElements(sheetData);
+    header.textContent = sheetData.name;
+    header.addEventListener('mousedown', () => {
+        state.activeCharacterSheetId = sheetData.id;
+        updateControlsForActiveSheet();
     });
-    controls.appendChild(modeSelect);
 
-    const pinLabel = document.createElement('label');
-    pinLabel.textContent = 'Pin';
-    const pinToggle = document.createElement('input');
-    pinToggle.type = 'checkbox';
-    pinToggle.checked = sheetData.isPinned;
-    pinToggle.addEventListener('change', () => {
-        sheetData.isPinned = pinToggle.checked;
-        updateSheetPinning(sheetContainer, sheetData);
-    });
-    pinLabel.appendChild(pinToggle);
-    controls.appendChild(pinLabel);
 
-    const sizeSelect = document.createElement('select');
-    for (const size in SHEET_SIZES) {
-        const option = document.createElement('option');
-        option.value = size;
-        option.textContent = size.charAt(0).toUpperCase() + size.slice(1);
-        sizeSelect.appendChild(option);
-    }
-    sizeSelect.value = sheetData.size;
-    sizeSelect.addEventListener('change', () => handleSheetResize(sheetData, sheetContainer, sizeSelect.value));
-    controls.appendChild(sizeSelect);
-
-    const deleteBtn = document.createElement('button');
-    deleteBtn.textContent = 'Delete';
-    deleteBtn.addEventListener('click', () => handleDeleteSheet(sheetData.id));
-    controls.appendChild(deleteBtn);
-
-    const closeBtn = document.createElement('button');
-    closeBtn.textContent = 'Close';
-    closeBtn.addEventListener('click', () => {
-        sheetData.isOpen = false;
-        sheetContainer.style.display = 'none';
-    });
-    controls.appendChild(closeBtn);
-
-    // --- Content, Resizer, and Dragger ---
     const content = document.createElement('div');
     content.className = 'content';
     content.style.overflow = 'auto';
+    content.addEventListener('mousedown', (e) => {
+        if (e.target === content) deselectAllElements();
+    });
 
     const resizer = document.createElement('div');
     resizer.className = 'resize-handle';
 
-    const dragger = document.createElement('div');
-    dragger.className = 'panel-dragger';
-    dragger.style.display = 'none';
-    dragger.textContent = '▶';
-    dragger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        sheetData.isCollapsed = !sheetData.isCollapsed;
-        sheetContainer.classList.toggle('collapsed', sheetData.isCollapsed);
-    });
-
     sheetContainer.appendChild(header);
     sheetContainer.appendChild(content);
     sheetContainer.appendChild(resizer);
-    sheetContainer.appendChild(dragger);
 
-    makeSheetDraggableAndResizable(sheetContainer, sheetData);
+    makeDraggableAndResizable(sheetContainer, false, sheetData);
+
+    const observer = new MutationObserver(() => {
+        const activeSheet = getActiveCharacterSheet();
+        if (activeSheet && !activeSheet.isPinned) {
+            activeSheet.x = sheetContainer.offsetLeft;
+            activeSheet.y = sheetContainer.offsetTop;
+            activeSheet.width = sheetContainer.offsetWidth;
+            activeSheet.height = sheetContainer.offsetHeight;
+        }
+    });
+    observer.observe(sheetContainer, { attributes: true, attributeFilter: ['style'] });
 
     return sheetContainer;
 }
 
-/**
- * Handles deleting a character sheet.
- * @param {string} sheetId - The ID of the sheet to delete.
- */
-function handleDeleteSheet(sheetId) {
-    const sheetIndex = state.characterSheets.findIndex(s => s.id === sheetId);
-    if (sheetIndex > -1) {
-        state.characterSheets.splice(sheetIndex, 1);
-        const sheetContainer = document.querySelector(`.character-sheet[data-id="${sheetId}"]`);
-        if (sheetContainer) {
-            sheetContainer.remove();
-        }
-    }
-}
+// /**
+//  * Event handler for the "Pin to Sidebar" toggle.
+//  */
+// function handlePinToggle() {
+//     const activeSheet = getActiveCharacterSheet();
+//     if (!activeSheet) return;
+//     const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheet.id}"]`);
+//     if (!sheetContainer) return;
+//
+//
+//     activeSheet.isPinned = getDom().pinToggle.checked;
+//     updateSheetPinning(sheetContainer, activeSheet, true);
+// }
+//
+// /**
+//  * Moves the sheet between a pinned (fixed) and unpinned (absolute) state.
+//  */
+// function updateSheetPinning(sheetContainer, sheetData, fromToggle) {
+//     const dom = getDom();
+//     const isPinned = sheetData.isPinned;
+//
+//     if (isPinned) {
+//         if (fromToggle) {
+//             sheetData.x = sheetContainer.offsetLeft;
+//             sheetData.y = sheetContainer.offsetTop;
+//         }
+//
+//         sheetContainer.classList.add('pinned');
+//
+//         if (!sheetContainer.querySelector('.panel-dragger')) {
+//             const dragger = document.createElement('div');
+//             dragger.className = 'panel-dragger';
+//             dragger.innerHTML = '▶';
+//             dragger.addEventListener('click', (e) => {
+//                 e.stopPropagation();
+//                 sheetContainer.classList.toggle('collapsed');
+//             });
+//             sheetContainer.appendChild(dragger);
+//         }
+//         document.body.appendChild(sheetContainer);
+//
+//     } else { // Unpinned
+//         sheetContainer.classList.remove('pinned', 'collapsed');
+//         sheetContainer.querySelector('.panel-dragger')?.remove();
+//         dom.characterSheetLayer.appendChild(sheetContainer);
+//         sheetContainer.style.left = `${sheetData.x}px`;
+//         sheetContainer.style.top = `${sheetData.y}px`;
+//     }
+// }
 
 /**
- * Handles resizing the active character sheet.
- * @param {object} sheetData - The sheet's data object.
- * @param {HTMLElement} sheetContainer - The sheet's container element.
- * @param {string} newSizeValue - The new size value ('small', 'medium', 'large').
+ * Updates the main UI controls (pin, mode, selector) to reflect the active sheet's state.
  */
-function handleSheetResize(sheetData, sheetContainer, newSizeValue) {
-    if (!sheetData || !sheetContainer) return;
-
-    const { width, height } = SHEET_SIZES[newSizeValue];
-    sheetData.size = newSizeValue;
-    sheetData.width = width;
-    sheetData.height = height;
-
-    sheetContainer.style.width = `${width}px`;
-    sheetContainer.style.height = `${height}px`;
-}
-
-/**
- * Moves the sheet between a pinned (fixed, in document.body) and unpinned (absolute, in a transformed layer) state.
- * @param {HTMLElement} sheetContainer - The sheet's container element.
- * @param {object} sheetData - The sheet's data object.
- */
-function updateSheetPinning(sheetContainer, sheetData) {
+function updateControlsForActiveSheet() {
     const dom = getDom();
-    const dragger = sheetContainer.querySelector('.panel-dragger');
+    const activeSheet = getActiveCharacterSheet();
 
-    if (sheetData.isPinned) {
-        sheetData.x = sheetContainer.offsetLeft;
-        sheetData.y = sheetContainer.offsetTop;
+    updateSheetSelector();
 
-        sheetContainer.classList.add('pinned');
-        sheetContainer.classList.toggle('collapsed', sheetData.isCollapsed);
-        if (dragger) dragger.style.display = 'flex';
+    const controlsDisabled = !activeSheet;
+    // dom.pinToggle.disabled = controlsDisabled;
+    dom.charSheetMode.disabled = controlsDisabled;
+    dom.charSheetSize.disabled = controlsDisabled;
+    dom.editControls.addTextBtn.disabled = controlsDisabled;
+    dom.editControls.addCheckboxBtn.disabled = controlsDisabled;
 
-        document.body.appendChild(sheetContainer);
+
+    if (activeSheet) {
+        // dom.pinToggle.checked = activeSheet.isPinned;
+        dom.charSheetSize.value = activeSheet.size || 'medium';
     } else {
-        sheetData.isCollapsed = false;
-        sheetContainer.classList.remove('pinned', 'collapsed');
-        if (dragger) dragger.style.display = 'none';
-
-        dom.characterSheetLayer.appendChild(sheetContainer);
-        sheetContainer.style.left = `${sheetData.x}px`;
-        sheetContainer.style.top = `${sheetData.y}px`;
+        // dom.pinToggle.checked = false;
+        dom.charSheetSize.value = 'medium';
     }
+    updateFontSizeControlVisibility();
 }
 
-// --- Element Creation (Text, Checkbox) ---
 
-function addElement(sheetData, sheetContainer, type) {
-    const content = sheetContainer.querySelector('.content');
-    if (!content) return;
+// --- Element Creation and Interaction ---
+
+function handleModeChange(e) {
+    const dom = getDom();
+    const mode = e.target.value;
+    const isEditMode = mode === 'edit';
+
+    dom.editControls.addTextBtn.style.display = isEditMode ? 'inline-block' : 'none';
+    dom.editControls.addCheckboxBtn.style.display = isEditMode ? 'inline-block' : 'none';
+
+    // Apply play-mode class to all sheets
+    document.querySelectorAll('.character-sheet').forEach(container => {
+        container.classList.toggle('play-mode', !isEditMode);
+    });
+
+    deselectAllElements();
+}
+
+function addElement(type) {
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) {
+        alert('Please select a character sheet first.');
+        return;
+    }
+    const sheetContainer = document.querySelector(`.character-sheet[data-id="${activeSheet.id}"] .content`);
+    if (!sheetContainer) {
+        alert('Could not find the active character sheet container.');
+        return;
+    }
+
 
     const elementData = {
-        id: `cs-el-${Date.now()}`,
-        type,
-        x: 20,
-        y: 20,
-        width: type === 'text' ? 150 : 20,
+        id: `cs-el-${Date.now()}`, type, x: 20, y: 20,
+        width: type === 'text' ? 150 : (type === 'number' ? 60 : 20),
         height: 20,
-        value: type === 'text' ? 'New Text' : false,
+        value: type === 'text' ? 'New Text' : (type === 'number' ? 0 : false),
         fontSize: 16,
     };
 
-    sheetData.elements.push(elementData);
-    const element = createSheetElement(elementData, sheetData);
-    content.appendChild(element);
+    activeSheet.elements.push(elementData);
+    const element = createSheetElement(elementData);
+    sheetContainer.appendChild(element);
 }
 
-function createSheetElement(elementData, sheetData) {
+function createSheetElement(elementData) {
     const element = document.createElement('div');
     element.id = elementData.id;
     element.className = 'cs-element';
@@ -354,11 +428,14 @@ function createSheetElement(elementData, sheetData) {
     element.style.top = `${elementData.y}px`;
     element.style.width = `${elementData.width}px`;
     element.style.height = `${elementData.height}px`;
+    element.style.border = '1px dashed #999';
 
     if (elementData.type === 'text') {
         const textInput = document.createElement('input');
         textInput.type = 'text';
         textInput.value = elementData.value;
+        textInput.style.width = '100%';
+        textInput.style.height = '100%';
         textInput.style.fontSize = `${elementData.fontSize}px`;
         textInput.addEventListener('input', (e) => elementData.value = e.target.value);
         element.appendChild(textInput);
@@ -368,46 +445,56 @@ function createSheetElement(elementData, sheetData) {
         checkbox.checked = elementData.value;
         checkbox.addEventListener('change', (e) => elementData.value = e.target.checked);
         element.appendChild(checkbox);
+    } else if (elementData.type === 'number') {
+        const numberInput = document.createElement('input');
+        numberInput.type = 'number';
+        numberInput.value = elementData.value;
+        numberInput.style.width = '100%';
+        numberInput.style.height = '100%';
+        numberInput.style.fontSize = `${elementData.fontSize}px`;
+        numberInput.style.textAlign = 'center';
+        numberInput.addEventListener('input', (e) => elementData.value = Number(e.target.value));
+        numberInput.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.deltaY < 0) {
+                numberInput.value++;
+            } else {
+                numberInput.value--;
+            }
+            elementData.value = Number(numberInput.value);
+        });
+        element.appendChild(numberInput);
     }
 
     const resizeHandle = document.createElement('div');
     resizeHandle.className = 'resize-handle';
     element.appendChild(resizeHandle);
 
-    const dragHandle = document.createElement('div');
-    dragHandle.className = 'drag-handle';
-    element.appendChild(dragHandle);
-
-    makeElementDraggableAndResizable(element, elementData, sheetData);
-    element.addEventListener('mousedown', (e) => {
-        e.stopPropagation();
-        selectElement(element, elementData, sheetData);
-    });
-
+    makeElementDraggableAndResizable(element, elementData);
     return element;
 }
 
-function makeElementDraggableAndResizable(element, elementData, sheetData) {
+function makeElementDraggableAndResizable(element, elementData) {
     const resizer = element.querySelector('.resize-handle');
-    const dragHandle = element.querySelector('.drag-handle');
     let startPos = {};
     let actionType = null;
 
-    function onDragMouseDown(e) {
-        if (sheetData.mode === 'play') return;
+    function onMouseDown(e) {
         e.stopPropagation();
-        actionType = 'drag';
-        startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    }
+        if (getDom().charSheetMode.value === 'play') return;
 
-    function onResizeMouseDown(e) {
-        if (sheetData.mode === 'play') return;
-        e.stopPropagation();
-        e.preventDefault();
-        actionType = 'resize';
-        startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
+        selectElement(element, elementData);
+
+        if (e.target === resizer) {
+            actionType = 'resize';
+            e.preventDefault();
+            startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
+        } else {
+            actionType = 'drag';
+            startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
+        }
+
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
     }
@@ -416,7 +503,6 @@ function makeElementDraggableAndResizable(element, elementData, sheetData) {
         if (!actionType) return;
         const dx = e.clientX - startPos.x;
         const dy = e.clientY - startPos.y;
-
         if (actionType === 'drag') {
             element.style.left = `${startPos.left + dx}px`;
             element.style.top = `${startPos.top + dy}px`;
@@ -437,55 +523,60 @@ function makeElementDraggableAndResizable(element, elementData, sheetData) {
         document.removeEventListener('mouseup', onMouseUp);
     }
 
-    dragHandle.addEventListener('mousedown', onDragMouseDown);
-    resizer.addEventListener('mousedown', onResizeMouseDown);
+    element.addEventListener('mousedown', onMouseDown);
 }
 
-function selectElement(element, elementData, sheetData) {
-    if (sheetData.selectedElements.includes(elementData)) return;
+function selectElement(element, elementData) {
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet || activeSheet.selectedElements.includes(elementData)) return;
 
-    deselectAllElements(sheetData);
-    sheetData.selectedElements.push(elementData);
+    deselectAllElements();
+    activeSheet.selectedElements.push(elementData);
     element.classList.add('selected');
+    updateFontSizeControlVisibility();
+}
 
-    const fsInput = element.closest('.character-sheet').querySelector('.edit-controls-group input[type="number"]');
-    if (fsInput) {
-        if (elementData.type === 'text') {
-            fsInput.parentElement.style.display = 'flex';
-            fsInput.value = elementData.fontSize;
-        }
+function deselectAllElements() {
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) return;
+
+    for (const elData of activeSheet.selectedElements) {
+        document.getElementById(elData.id)?.classList.remove('selected');
+    }
+    activeSheet.selectedElements = [];
+    updateFontSizeControlVisibility();
+}
+
+function updateFontSizeControlVisibility() {
+    const controlGroup = document.getElementById('font-size-control-group');
+    const activeSheet = getActiveCharacterSheet();
+    const selected = activeSheet ? activeSheet.selectedElements : [];
+
+    if (selected.length === 1 && (selected[0].type === 'text' || selected[0].type === 'number')) {
+        controlGroup.style.display = 'block';
+        getDom().editControls.fontSizeInput.value = selected[0].fontSize;
+    } else {
+        controlGroup.style.display = 'none';
     }
 }
 
-function deselectAllElements(sheetData) {
-    const sheetContainer = document.querySelector(`.character-sheet[data-id="${sheetData.id}"]`);
-    if (!sheetContainer) return;
+function handleFontSizeChange(e) {
+    const activeSheet = getActiveCharacterSheet();
+    if (!activeSheet) return;
 
-    for (const elData of sheetData.selectedElements) {
-        const el = sheetContainer.querySelector(`#${elData.id}`);
-        if (el) el.classList.remove('selected');
-    }
-    sheetData.selectedElements = [];
-
-    const fsInput = sheetContainer.querySelector('.edit-controls-group input[type="number"]');
-    if (fsInput) {
-        fsInput.parentElement.style.display = 'none';
-    }
-}
-
-function handleFontSizeChange(e, sheetData) {
     const newSize = parseInt(e.target.value, 10);
-    if (isNaN(newSize) || sheetData.selectedElements.length !== 1) return;
+    if (isNaN(newSize) || activeSheet.selectedElements.length !== 1) return;
 
-    const elData = sheetData.selectedElements[0];
-    if (elData.type === 'text') {
+    const elData = activeSheet.selectedElements[0];
+    if (elData.type === 'text' || elData.type === 'number') {
         elData.fontSize = newSize;
-        const textInput = document.getElementById(elData.id)?.querySelector('input');
-        if (textInput) textInput.style.fontSize = `${newSize}px`;
+        const input = document.getElementById(elData.id)?.querySelector('input');
+        if (input) input.style.fontSize = `${newSize}px`;
     }
 }
 
 // --- File Reading Utilities ---
+
 function readFileAsArrayBuffer(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -502,79 +593,4 @@ function readFileAsDataURL(file) {
         reader.onerror = reject;
         reader.readAsDataURL(file);
     });
-}
-
-/**
- * Adds drag and resize functionality to a character sheet window.
- * @param {HTMLElement} element - The character sheet window element.
- * @param {object} sheetData - The corresponding sheet data from the state.
- */
-function makeSheetDraggableAndResizable(element, sheetData) {
-    const header = element.querySelector('.header');
-    const resizer = element.querySelector('.resize-handle');
-
-    let startPos = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 };
-    let actionType = null;
-
-    function onHeaderMouseDown(e) {
-        if (sheetData.isPinned || e.target.closest('.controls')) {
-            return;
-        }
-        e.stopPropagation();
-        actionType = 'drag';
-        element.style.zIndex = state.maxZIndex++;
-        startPos = {
-            x: e.clientX,
-            y: e.clientY,
-            left: element.offsetLeft,
-            top: element.offsetTop,
-        };
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    }
-
-    function onResizerMouseDown(e) {
-        if (sheetData.isPinned || sheetData.mode === 'play') {
-            return;
-        }
-        e.preventDefault();
-        e.stopPropagation();
-        actionType = 'resize';
-        startPos = {
-            x: e.clientX,
-            y: e.clientY,
-            width: element.offsetWidth,
-            height: element.offsetHeight,
-        };
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    }
-
-    function onMouseMove(e) {
-        if (!actionType) return;
-        const dx = (e.clientX - startPos.x) / state.scale;
-        const dy = (e.clientY - startPos.y) / state.scale;
-
-        if (actionType === 'drag') {
-            element.style.left = `${startPos.left + dx}px`;
-            element.style.top = `${startPos.top + dy}px`;
-        } else if (actionType === 'resize') {
-            element.style.width = `${startPos.width + dx}px`;
-            element.style.height = `${startPos.height + dy}px`;
-        }
-    }
-
-    function onMouseUp() {
-        if (!actionType) return;
-        sheetData.x = element.offsetLeft;
-        sheetData.y = element.offsetTop;
-        sheetData.width = element.offsetWidth;
-        sheetData.height = element.offsetHeight;
-        actionType = null;
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
-    }
-
-    header.addEventListener('mousedown', onHeaderMouseDown);
-    resizer.addEventListener('mousedown', onResizerMouseDown);
 }

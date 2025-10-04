@@ -236,7 +236,14 @@ function onToolbarClick(e) {
                 dom.fileInput.click();
                 break;
             case 'char-sheet':
-                dom.charSheetUploadInput.click();
+                dom.characterSheetPanel.classList.toggle('hidden');
+                // If we are showing the panel, also activate the tool button
+                if (!dom.characterSheetPanel.classList.contains('hidden')) {
+                    setActiveTool(tool);
+                } else {
+                    // If hiding, maybe revert to select tool or just deactivate
+                    setActiveTool('select');
+                }
                 break;
             default:
                 setActiveTool(tool);

@@ -127,7 +127,7 @@ body, html {
 }
 
 .asset-window .header {
-    padding: 5px 8px;
+    padding: 5px;
     cursor: move;
     background-color: #f1f1f1;
     color: #000;
@@ -135,41 +135,6 @@ body, html {
     font-size: 14px;
     border-bottom: 1px solid #000;
     flex-shrink: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-}
-
-.asset-window .header .title {
-    flex-grow: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.asset-window .header .controls {
-    display: flex;
-    align-items: center;
-    gap: 8px; /* Spacing between controls */
-    flex-shrink: 0; /* Prevent controls from shrinking */
-}
-
-.asset-window .header .controls label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    cursor: pointer;
-    user-select: none;
-}
-
-.asset-window .header .controls button,
-.asset-window .header .controls select {
-    padding: 2px 5px;
-    font-size: 12px;
-    border-radius: 3px;
-    border: 1px solid #ccc;
 }
 
 .asset-window .content {
@@ -219,143 +184,56 @@ body, html {
 }
 
 /* Character Sheet Element Styles */
-.asset-window .header .controls .edit-controls-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 8px;
-    border-left: 1px solid #ccc;
-    border-right: 1px solid #ccc;
-}
-
 .cs-element {
-    box-sizing: border-box;
-    z-index: 10;
-    border: 1px dashed #999; /* Default border for edit mode */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.cs-element input {
-    width: 100%;
-    height: 100%;
-    border: none;
-    background-color: transparent;
-    box-sizing: border-box;
-    padding: 2px;
-}
-
-.cs-element input[type="checkbox"] {
-    width: auto;
-    height: auto;
+    /* Base styles for character sheet elements */
+    box-sizing: border-box; /* Important for sizing */
+    z-index: 10; /* Ensure elements are on top of the sheet image */
 }
 
 .cs-element.selected {
     border: 2px solid #007bff; /* Blue selection border */
 }
 
-/* In play mode, hide all editing indicators */
 .character-sheet.play-mode .cs-element {
-    border: none;
+    border: 1px solid transparent; /* Hide border in play mode */
 }
 
-.character-sheet.play-mode .cs-element .resize-handle {
-    display: none;
-}
-
-.character-sheet.play-mode .cs-element input {
-    pointer-events: none; /* Disable editing inputs in play mode */
-}
-
-/* Checkboxes and text inputs should remain interactive in play mode */
-.character-sheet.play-mode .cs-element input[type="checkbox"],
-.character-sheet.play-mode .cs-element input[type="text"] {
-    pointer-events: auto;
-}
-
-.cs-element .drag-handle {
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 20px;
-    height: 10px;
-    background-color: #007bff;
-    cursor: move;
-    border-radius: 3px 3px 0 0;
-    display: none; /* Hidden by default */
-}
-
-.cs-element.selected .drag-handle {
-    display: block; /* Show only when selected */
-}
-
-/* In play mode, handles are always hidden */
-.character-sheet.play-mode .cs-element .drag-handle {
-    display: none !important;
-}
-
-/* Discord-style Theming for Character Sheet */
-.character-sheet > .content {
-    background-color: #40444B; /* Discord-like dark gray/blue */
-    padding: 15px;
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-}
-
-.character-sheet .content img {
-    border-radius: 8px;
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+.character-sheet.play-mode .resize-handle {
+    display: none; /* Hide resize handle in play mode */
 }
 
 /* Pinned Character Sheet Styles */
 .character-sheet.pinned {
     position: fixed;
     top: 10px;
-    left: 10px; /* Changed from right to left */
+    right: 10px;
     transform: translateX(0);
     transition: transform 0.3s ease-in-out;
     border-radius: 0;
     z-index: 1001; /* Above other panels */
-    overflow: visible; /* Ensure controls don't get clipped */
-}
-
-.character-sheet.pinned .header {
-    overflow: visible; /* Ensure controls inside header don't get clipped */
 }
 
 .character-sheet.pinned.collapsed {
-    transform: translateX(-100%); /* Slide it off-screen to the left */
+    transform: translateX(calc(100% - 40px)); /* Leave a small tab visible */
 }
 
 .character-sheet.pinned.collapsed .content,
 .character-sheet.pinned.collapsed .resize-handle {
-    display: none; /* Hide content and resizer when folded */
+    display: none; /* Hide content when folded */
 }
 
 .character-sheet.pinned .panel-dragger {
-    display: flex;
-    position: absolute;
-    right: -21px; /* Position on the right for left-pinned sheets */
-    top: 50%;
-    transform: translateY(-50%);
-    width: 20px;
-    height: 40px;
-    background-color: #ddd;
-    border: 1px solid #000;
-    border-left: none; /* Adjust border for right side */
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    border-top-right-radius: 5px; /* Adjust border-radius */
-    border-bottom-right-radius: 5px;
-    transition: transform 0.3s ease-in-out;
+    display: block; /* Ensure dragger is visible */
+    left: -21px;
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-right: none;
 }
 
 .character-sheet.pinned.collapsed .panel-dragger {
     transform: translateY(-50%) rotate(180deg);
 }
+
 
 /* --- Panel Styles --- */
 .panel.hidden {
@@ -401,6 +279,13 @@ body, html {
     border-bottom-right-radius: 0;
 }
 
+#character-sheet-panel {
+    top: 450px; /* Position below dice roller */
+    right: 10px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
 .panel-dragger {
     position: absolute;
     transition: transform 0.3s ease-in-out;
@@ -425,7 +310,7 @@ body, html {
     border-left: none;
 }
 
-#grid-controls .panel-dragger, #dice-roller-panel .panel-dragger {
+#grid-controls .panel-dragger, #dice-roller-panel .panel-dragger, #character-sheet-panel .panel-dragger {
     left: -21px; /* Position it outside the panel */
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
@@ -445,7 +330,7 @@ body, html {
     transform: translateX(calc(-100% - 12px));
 }
 
-#grid-controls.collapsed, #dice-roller-panel.collapsed {
+#grid-controls.collapsed, #dice-roller-panel.collapsed, #character-sheet-panel.collapsed {
     transform: translateX(calc(100% + 12px));
 }
 
@@ -453,7 +338,7 @@ body, html {
     transform: translateY(-50%) rotate(180deg);
 }
 
-#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger {
+#grid-controls.collapsed .panel-dragger, #dice-roller-panel.collapsed .panel-dragger, #character-sheet-panel.collapsed .panel-dragger {
     transform: translateY(-50%) rotate(180deg);
 }
 
