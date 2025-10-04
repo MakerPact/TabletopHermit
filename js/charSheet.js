@@ -484,78 +484,82 @@ function createSheetElement(elementData) {
 
 function makeElementDraggableAndResizable(element, elementData) {
     const resizer = element.querySelector('.resize-handle');
-    let startPos = {};
-    let actionType = null;
 
-    function onMouseDown(e) {
+    const onElementMouseDown = (e) => {
+        // This is for dragging.
+        // Don't drag if clicking on the handle or an input field.
+        if (e.target.classList.contains('resize-handle') || e.target.tagName === 'INPUT') {
+            return;
+        }
+        onMouseDown(e, 'drag');
+    };
+
+    const onResizerMouseDown = (e) => {
+        // This is for resizing.
+        onMouseDown(e, 'resize');
+    };
+
+    function onMouseDown(e, type) {
         e.stopPropagation();
         if (getDom().charSheetMode.value === 'play') return;
 
         selectElement(element, elementData);
+        e.preventDefault();
 
-        // Get current sheet's scale and position relative to the viewport
-        const sheetContainer = element.closest('.character-sheet');
-        const sheetRect = sheetContainer.getBoundingClientRect();
-        const sheetScale = state.scale; // Assuming sheet scales with tabletop
+        let actionType = type;
+        const startPos = {
+            x: e.clientX,
+            y: e.clientY,
+            left: element.offsetLeft,
+            top: element.offsetTop,
+            width: element.offsetWidth,
+            height: element.offsetHeight,
+        };
 
-        if (e.target === resizer) {
-            actionType = 'resize';
-            e.preventDefault();
-            startPos = {
-                x: e.clientX,
-                y: e.clientY,
-                width: element.offsetWidth,
-                height: element.offsetHeight,
-                sheetX: sheetRect.left,
-                sheetY: sheetRect.top,
-            };
-        } else {
-            actionType = 'drag';
-            startPos = {
-                x: e.clientX,
-                y: e.clientY,
-                left: element.offsetLeft,
-                top: element.offsetTop,
-                sheetX: sheetRect.left,
-                sheetY: sheetRect.top,
-            };
-        }
+        let lastPos = {
+            left: startPos.left,
+            top: startPos.top,
+            width: startPos.width,
+            height: startPos.height
+        };
+
+        const onMouseMove = (e) => {
+            if (!actionType) return;
+            const dx = (e.clientX - startPos.x) / state.scale;
+            const dy = (e.clientY - startPos.y) / state.scale;
+
+            if (actionType === 'drag') {
+                lastPos.left = startPos.left + dx;
+                lastPos.top = startPos.top + dy;
+                element.style.left = `${lastPos.left}px`;
+                element.style.top = `${lastPos.top}px`;
+            } else if (actionType === 'resize') {
+                lastPos.width = Math.max(20, startPos.width + dx);
+                lastPos.height = Math.max(20, startPos.height + dy);
+                element.style.width = `${lastPos.width}px`;
+                element.style.height = `${lastPos.height}px`;
+            }
+        };
+
+        const onMouseUp = () => {
+            if (!actionType) return;
+            // Save the final, correctly scaled position and size.
+            elementData.x = lastPos.left;
+            elementData.y = lastPos.top;
+            elementData.width = lastPos.width;
+            elementData.height = lastPos.height;
+
+            actionType = null;
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        };
 
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
     }
 
-    function onMouseMove(e) {
-        if (!actionType) return;
-
-        const sheetContainer = element.closest('.character-sheet');
-        const sheetRect = sheetContainer.getBoundingClientRect();
-        const sheetScale = state.scale;
-
-        const dx = (e.clientX - startPos.x) / sheetScale;
-        const dy = (e.clientY - startPos.y) / sheetScale;
-
-        if (actionType === 'drag') {
-            element.style.left = `${startPos.left + dx}px`;
-            element.style.top = `${startPos.top + dy}px`;
-        } else if (actionType === 'resize') {
-            element.style.width = `${startPos.width + dx}px`;
-            element.style.height = `${startPos.height + dy}px`;
-        }
-    }
-
-    function onMouseUp() {
-        if (!actionType) return;
-        elementData.x = element.offsetLeft;
-        elementData.y = element.offsetTop;
-        elementData.width = element.offsetWidth;
-        elementData.height = element.offsetHeight;
-        actionType = null;
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
-    }
-
-    element.addEventListener('mousedown', onMouseDown);
+    element.addEventListener('mousedown', onElementMouseDown);
+    resizer.addEventListener('mousedown', onResizerMouseDown);
 }
 
 function selectElement(element, elementData) {

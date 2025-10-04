@@ -122,7 +122,7 @@ export function recreateAssetWindow(assetData) {
  * @param {number} x - The initial world x-coordinate.
  * @param {number} y - The initial world y-coordinate.
  */
-async function createImageAsset(file, x, y) {
+export async function createImageAsset(file, x, y) {
     const src = await readFileAsDataURL(file);
     const assetData = {
         id: Date.now(),
@@ -146,7 +146,7 @@ async function createImageAsset(file, x, y) {
  * @param {number} x - The initial world x-coordinate.
  * @param {number} y - The initial world y-coordinate.
  */
-async function createPdfAsset(file, x, y) {
+export async function createPdfAsset(file, x, y) {
     const src = await readFileAsDataURL(file); // Store as data URL
     const assetData = {
         id: Date.now(),
