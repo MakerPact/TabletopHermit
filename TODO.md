@@ -50,7 +50,7 @@ This map provides an overview of the project's structure and the purpose of each
 -   [x] Drag-and-drop images and PDFs onto the table.
 -   [x] Assets appear in movable, resizable windows.
 -   [x] Layers panel for managing visibility and locking.
--   [ ] Tokens/Tiles should snap to grid centers.
+-   [x] Tokens/Tiles should snap to grid centers.
 -   [ ] **Card Decks:**
     -   [ ] UI for creating a deck from a folder of images.
     -   [ ] Actions: Shuffle, Draw, Discard, Recall all.
@@ -73,7 +73,7 @@ This map provides an overview of the project's structure and the purpose of each
 ### Session Management
 -   [x] Export/import session JSON file (saves drawings, layers, view, grid).
 -   [x] Session management should also save/load asset states (position, size, PDF page, etc.).
--   [ ] Option to export snapshots (PNG of current view).
+-   [x] Option to export snapshots (PNG of current view).
 
 ---
 

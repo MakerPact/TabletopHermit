@@ -134,11 +134,22 @@ function getSquareSnapPosition(x, y, snapToCenter = false) {
     let snappedX, snappedY;
 
     if (snapToCenter) {
-        // To snap the center of an object (assumed to be size x size) to the center of a grid cell
-        snappedX = Math.round((x + size / 2) / size) * size - size / 2;
-        snappedY = Math.round((y + size / 2) / size) * size - size / 2;
+        // Assumes the token is the same size as the grid cell
+        const tokenWidth = size;
+        const tokenHeight = size;
+
+        const centerX = x + tokenWidth / 2;
+        const centerY = y + tokenHeight / 2;
+
+        // Find the center of the nearest grid cell
+        const snappedCenterX = (Math.round(centerX / size - 0.5) + 0.5) * size;
+        const snappedCenterY = (Math.round(centerY / size - 0.5) + 0.5) * size;
+
+        // Calculate the top-left position to place the token
+        snappedX = snappedCenterX - tokenWidth / 2;
+        snappedY = snappedCenterY - tokenHeight / 2;
     } else {
-        // Snap to the top-left of the grid cell
+        // Snap to the top-left of the grid cell for drawing and other elements
         snappedX = Math.round(x / size) * size;
         snappedY = Math.round(y / size) * size;
     }

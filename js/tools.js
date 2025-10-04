@@ -524,3 +524,31 @@ export function loadState(file) {
     };
     reader.readAsText(file);
 }
+
+export function exportSnapshot() {
+    const dom = getDom();
+    const tableContainer = dom.tableContainer;
+
+    // Use html2canvas to capture the state of the table container
+    html2canvas(tableContainer, {
+        allowTaint: true,
+        useCORS: true,
+        backgroundColor: null, // Use transparent background
+        // Ensure that the transform is not applied by html2canvas, as it's already in the DOM
+        x: 0,
+        y: 0,
+        scrollX: -window.scrollX,
+        scrollY: -window.scrollY,
+        windowWidth: document.documentElement.offsetWidth,
+        windowHeight: document.documentElement.offsetHeight
+    }).then(canvas => {
+        const dataUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `vtt-snapshot-${new Date().toISOString()}.png`;
+        a.click();
+    }).catch(err => {
+        console.error("Error creating snapshot:", err);
+        alert("Could not create snapshot. See console for details.");
+    });
+}

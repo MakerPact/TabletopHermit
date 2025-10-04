@@ -283,7 +283,8 @@ function makeAssetDraggableAndResizable(element) {
         if (actionType === 'drag') {
             const currentX = parseFloat(element.style.left);
             const currentY = parseFloat(element.style.top);
-            const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY, true);
+            const isToken = element.classList.contains('token-asset');
+            const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY, isToken);
             element.style.left = `${snappedX}px`;
             element.style.top = `${snappedY}px`;
             assetData.x = snappedX;
