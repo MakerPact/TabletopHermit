@@ -37,9 +37,32 @@ export function setActiveTool(tool) {
 }
 
 /**
+ * Initializes the settings panel functionality.
+ */
+function initSettingsPanel() {
+    const dom = getDom();
+    const settingsToolBtn = dom.toolbar.querySelector('#settings-tool');
+    const settingsPanel = document.getElementById('settings-panel');
+
+    if (settingsToolBtn && settingsPanel) {
+        settingsToolBtn.addEventListener('click', () => {
+            settingsPanel.classList.toggle('hidden');
+            // Optionally, save the state of the settings panel
+            // localStorage.setItem('settings-panel-hidden', settingsPanel.classList.contains('hidden'));
+        });
+
+        // Load initial state
+        // if (localStorage.getItem('settings-panel-hidden') === 'true') {
+        //     settingsPanel.classList.add('hidden');
+        // }
+    }
+}
+
+/**
  * Initializes the collapsible panels, loading their state from localStorage.
  */
 export function initializePanels() {
+    initSettingsPanel(); // Initialize settings panel
     document.querySelectorAll('.panel-dragger').forEach(dragger => {
         const panel = dragger.closest('.panel');
         if (!panel) return;

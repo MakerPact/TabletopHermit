@@ -10,6 +10,7 @@ import { initEventListeners } from './events.js';
 import { initLayers } from './layers.js';
 import { initCharacterSheet } from './charSheet.js';
 import { initDecks } from './cards.js';
+import { initializeTheme } from './settings.js';
 
 /**
  * Initializes the entire application.
@@ -17,6 +18,15 @@ import { initDecks } from './cards.js';
 function main() {
     // Initialize DOM references, contexts, and event listeners.
     init();
+
+    // Initialize theming system
+    initializeTheme();
+
+    // Calculate initial view to center the 1000x1000 tabletop
+    const tabletopWidth = 1000; // As defined in style.css
+    const tabletopHeight = 1000; // As defined in style.css
+    state.view.x = (window.innerWidth / 2) - (tabletopWidth / 2);
+    state.view.y = (window.innerHeight / 2) - (tabletopHeight / 2);
 
     // Set the source for the PDF.js worker. This is required for it to work correctly.
     if (window.pdfjsLib) {

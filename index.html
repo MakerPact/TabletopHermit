@@ -28,6 +28,18 @@
         <button id="upload-tool">Upload Files</button>
         <div class="tool-separator"></div>
         <button id="char-sheet-tool">Character Sheet</button>
+        <button id="settings-tool">Settings</button>
+    </div>
+
+    <div id="settings-panel" class="panel hidden">
+        <div class="panel-dragger">◀</div>
+        <h3>Settings</h3>
+        <div class="setting-group">
+            <h4>Theme</h4>
+            <label><input type="radio" name="theme" value="default" checked> Discord-like</label>
+            <label><input type="radio" name="theme" value="light"> Light</label>
+            <label><input type="radio" name="theme" value="rose"> Rose</label>
+        </div>
     </div>
     <input type="file" id="file-input" multiple style="display: none;" />
     <input type="file" id="load-input" style="display: none;" accept=".json" />

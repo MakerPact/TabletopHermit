@@ -218,8 +218,8 @@ async function handleSheetUpload(e) {
         width,
         height,
         size: sizeValue,
-        x: 100,
-        y: 100,
+        x: (-state.view.x + (window.innerWidth / 2) - (width / 2)) / state.scale, // Center in current view
+        y: (-state.view.y + (window.innerHeight / 2) - (height / 2)) / state.scale, // Center in current view
         elements: [],
         selectedElements: [],
         // isPinned: dom.pinToggle.checked,
@@ -261,7 +261,9 @@ function createSheetContainer(sheetData) {
     const header = document.createElement('div');
     header.className = 'header';
     header.textContent = sheetData.name;
-    header.addEventListener('mousedown', () => {
+    header.addEventListener('mousedown', (e) => {
+        // Prevent dragging the sheet itself when clicking the header to select it
+        e.stopPropagation();
         state.activeCharacterSheetId = sheetData.id;
         updateControlsForActiveSheet();
     });
@@ -281,18 +283,19 @@ function createSheetContainer(sheetData) {
     sheetContainer.appendChild(content);
     sheetContainer.appendChild(resizer);
 
-    makeDraggableAndResizable(sheetContainer, false, sheetData);
+    makeDraggableAndResizable(sheetContainer, false, sheetData); // Pass sheetData for updates
 
-    const observer = new MutationObserver(() => {
-        const activeSheet = getActiveCharacterSheet();
-        if (activeSheet && !activeSheet.isPinned) {
-            activeSheet.x = sheetContainer.offsetLeft;
-            activeSheet.y = sheetContainer.offsetTop;
-            activeSheet.width = sheetContainer.offsetWidth;
-            activeSheet.height = sheetContainer.offsetHeight;
-        }
-    });
-    observer.observe(sheetContainer, { attributes: true, attributeFilter: ['style'] });
+    // The observer is no longer needed here as makeDraggableAndResizable will handle updates
+    // const observer = new MutationObserver(() => {
+    //     const activeSheet = getActiveCharacterSheet();
+    //     if (activeSheet && !activeSheet.isPinned) {
+    //         activeSheet.x = sheetContainer.offsetLeft;
+    //         activeSheet.y = sheetContainer.offsetTop;
+    //         activeSheet.width = sheetContainer.offsetWidth;
+    //         activeSheet.height = sheetContainer.offsetHeight;
+    //     }
+    // });
+    // observer.observe(sheetContainer, { attributes: true, attributeFilter: ['style'] });
 
     return sheetContainer;
 }
@@ -486,13 +489,32 @@ function makeElementDraggableAndResizable(element, elementData) {
 
         selectElement(element, elementData);
 
+        // Get current sheet's scale and position relative to the viewport
+        const sheetContainer = element.closest('.character-sheet');
+        const sheetRect = sheetContainer.getBoundingClientRect();
+        const sheetScale = state.scale; // Assuming sheet scales with tabletop
+
         if (e.target === resizer) {
             actionType = 'resize';
             e.preventDefault();
-            startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
+            startPos = {
+                x: e.clientX,
+                y: e.clientY,
+                width: element.offsetWidth,
+                height: element.offsetHeight,
+                sheetX: sheetRect.left,
+                sheetY: sheetRect.top,
+            };
         } else {
             actionType = 'drag';
-            startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
+            startPos = {
+                x: e.clientX,
+                y: e.clientY,
+                left: element.offsetLeft,
+                top: element.offsetTop,
+                sheetX: sheetRect.left,
+                sheetY: sheetRect.top,
+            };
         }
 
         document.addEventListener('mousemove', onMouseMove);
@@ -501,8 +523,14 @@ function makeElementDraggableAndResizable(element, elementData) {
 
     function onMouseMove(e) {
         if (!actionType) return;
-        const dx = e.clientX - startPos.x;
-        const dy = e.clientY - startPos.y;
+
+        const sheetContainer = element.closest('.character-sheet');
+        const sheetRect = sheetContainer.getBoundingClientRect();
+        const sheetScale = state.scale;
+
+        const dx = (e.clientX - startPos.x) / sheetScale;
+        const dy = (e.clientY - startPos.y) / sheetScale;
+
         if (actionType === 'drag') {
             element.style.left = `${startPos.left + dx}px`;
             element.style.top = `${startPos.top + dy}px`;

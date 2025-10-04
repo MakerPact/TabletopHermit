@@ -172,7 +172,7 @@ function createPdfControls(onPrev, onNext, onZoomIn, onZoomOut) {
  * event handling pattern that attaches/detaches listeners on the fly.
  * @param {HTMLElement} element - The asset window element.
  */
-export function makeDraggableAndResizable(element, enableSnap = true) {
+export function makeDraggableAndResizable(element, enableSnap = true, assetData = null) {
     const header = element.querySelector('.header');
     const resizer = element.querySelector('.resize-handle');
 
@@ -194,6 +194,16 @@ export function makeDraggableAndResizable(element, enableSnap = true) {
             return; // Prevent drag/resize if layer is locked
         }
 
+        // Convert mouse client coordinates to tabletop coordinates
+        const clientX = e.clientX;
+        const clientY = e.clientY;
+
+        // Get current position and size in tabletop coordinates
+        const currentLeft = parseFloat(element.style.left);
+        const currentTop = parseFloat(element.style.top);
+        const currentWidth = element.offsetWidth / state.scale;
+        const currentHeight = element.offsetHeight / state.scale;
+
         if (e.target === header) {
             actionType = 'drag';
             deselectAll();
@@ -201,19 +211,19 @@ export function makeDraggableAndResizable(element, enableSnap = true) {
             element.classList.add('selected');
             element.style.zIndex = state.maxZIndex++;
             startPos = {
-                x: e.clientX,
-                y: e.clientY,
-                left: element.offsetLeft,
-                top: element.offsetTop,
+                x: clientX,
+                y: clientY,
+                left: currentLeft,
+                top: currentTop,
             };
         } else if (e.target === resizer) {
             e.preventDefault();
             actionType = 'resize';
             startPos = {
-                x: e.clientX,
-                y: e.clientY,
-                width: element.offsetWidth,
-                height: element.offsetHeight,
+                x: clientX,
+                y: clientY,
+                width: currentWidth,
+                height: currentHeight,
             };
         }
 
@@ -226,16 +236,36 @@ export function makeDraggableAndResizable(element, enableSnap = true) {
     function onMouseMove(e) {
         if (!actionType) return;
 
+        // Calculate change in screen coordinates
+        const dxScreen = e.clientX - startPos.x;
+        const dyScreen = e.clientY - startPos.y;
+
+        // Convert change to tabletop coordinates
+        const dxTabletop = dxScreen / state.scale;
+        const dyTabletop = dyScreen / state.scale;
+
         if (actionType === 'drag') {
-            const dx = (e.clientX - startPos.x) / state.scale;
-            const dy = (e.clientY - startPos.y) / state.scale;
-            element.style.left = `${startPos.left + dx}px`;
-            element.style.top = `${startPos.top + dy}px`;
+            let newLeft = startPos.left + dxTabletop;
+            let newTop = startPos.top + dyTabletop;
+
+            element.style.left = `${newLeft}px`;
+            element.style.top = `${newTop}px`;
+
+            if (assetData) {
+                assetData.x = newLeft;
+                assetData.y = newTop;
+            }
         } else if (actionType === 'resize') {
-            const dx = (e.clientX - startPos.x) / state.scale;
-            const dy = (e.clientY - startPos.y) / state.scale;
-            element.style.width = `${startPos.width + dx}px`;
-            element.style.height = `${startPos.height + dy}px`;
+            let newWidth = startPos.width + dxTabletop;
+            let newHeight = startPos.height + dyTabletop;
+
+            element.style.width = `${newWidth}px`;
+            element.style.height = `${newHeight}px`;
+
+            if (assetData) {
+                assetData.width = newWidth;
+                assetData.height = newHeight;
+            }
         }
     }
 
@@ -247,6 +277,17 @@ export function makeDraggableAndResizable(element, enableSnap = true) {
             const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY, isToken);
             element.style.left = `${snappedX}px`;
             element.style.top = `${snappedY}px`;
+
+            if (assetData) {
+                assetData.x = snappedX;
+                assetData.y = snappedY;
+            }
+        }
+
+        // Update assetData dimensions after resize
+        if (actionType === 'resize' && assetData) {
+            assetData.width = parseFloat(element.style.width);
+            assetData.height = parseFloat(element.style.height);
         }
 
         actionType = null;
