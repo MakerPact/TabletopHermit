@@ -18,11 +18,12 @@ This map provides an overview of the project's structure and the purpose of each
     -   `app.js`: The main JavaScript entry point. It initializes all other modules, sets up the application state, and orchestrates the startup sequence.
     -   `state.js`: Manages the application's central state, including references to DOM elements (`dom`), canvas contexts (`ctx`), and all mutable data (tool states, viewport, drawing actions, layers, etc.).
     -   `events.js`: The central hub for all user input event listeners. It connects user actions (mouse clicks, keyboard input, etc.) to the appropriate functions in other modules.
+    -   `session.js`: Handles saving the entire application state to a JSON file and loading it back.
     -   `ui.js`: Handles general UI interactions, such as tool selection and the collapsing/expanding of panels.
     -   `canvas.js`: Manages all drawing operations on the main canvases, including rendering shapes, text, and selection highlights. It also handles viewport transformations (pan and zoom).
     -   `layers.js`: Contains all logic for the layers panel, including creating, deleting, renaming, and managing layer properties (visibility, lock state).
     -   `assets.js`: Handles the creation, movement, and interaction of assets like images and PDFs that are loaded onto the tabletop.
-    -   `tools.js`: Contains functions related to the specific drawing and selection tools, suchs as creating text, deleting objects, and handling mouse events for drawing and selecting.
+    -   `tools.js`: Contains functions related to the specific drawing and selection tools, such as creating text, deleting objects, and handling mouse events for drawing and selecting.
     -   `grid.js`: Manages the grid system, including rendering the grid on its canvas and calculating snap-to-grid positions.
     -   `dice.js`: Contains the logic for the dice roller widget, including parsing dice notation and dynamically generating the UI.
     -   `settings.js`: Manages application settings, including theme selection and persistence.
@@ -37,7 +38,7 @@ This map provides an overview of the project's structure and the purpose of each
 -   [x] Infinite 2D canvas with pan and zoom.
 -   [x] Collapsible UI panels that save their state.
 -   [x] Customizable table background.
--   [ ] **Saved Scenes:** Hotkeys 1-9 to save/load camera position + zoom.
+-   [x] **Saved Scenes:** Hotkeys 1-9 to save/load camera position + zoom.
 
 ### Drawing & Annotation
 -   [x] Basic tools: pen, rectangle, circle, text.
@@ -56,7 +57,7 @@ This map provides an overview of the project's structure and the purpose of each
     -   [x] Actions: Shuffle, Draw, Discard, Recall all.
 
 ### Documents & Character Sheets
--   [ ] PDF rendering in a draggable window with page navigation.
+-   [x] PDF rendering in a draggable window with page navigation.
 -   [x] **Interactive Character Sheets:**
     -   [x] Import an image/PDF as a character sheet background.
     -   [x] Overlay editable text/number/checkbox fields on the sheet.
@@ -72,24 +73,22 @@ This map provides an overview of the project's structure and the purpose of each
 
 ### Session Management
 -   [x] Export/import session JSON file (saves drawings, layers, view, grid).
--   [x] Session management should also save/load asset states (position, size, PDF page, etc.).
+-   [x] Session management also saves/loads asset states (position, size, PDF page, etc.).
 -   [ ] Option to export snapshots (PNG of current view).
 
 ---
 
 ## Known Bugs / Areas for Improvement
-[x]  The charater sheet is stuck in the window, it should stay with the table if you zoom in, out or pan it should respond like its sitting ont he table.
-[x]  The charater sheets image/pdf/png, should not be grabbable. Currently you can "grab" or drag the background when moving a text box around.
-[ ]  When in edit mode the edit box's are very hard to get the mouse on to click and drag. maybe make something like a handle to click, or the edges larger or something.
-[ ]  The dice roller dice count numbers all need to be shifted to the left a bit, so that its not overlapping the dice number.
-[ ]  The dice buttons for incrementing and decrementing the dice should be a little larger they are hard to click on.
-[x]  Around the"table top" is all white. Please make a image maybe of a game toom and place that as a background"under" the table. the image should be prospective layed out so it is like the user is in a room facing the table.
-[x]  Table image, Please change the table image, to table_default
-[x]  The deck cards panne "tab" is not working it does nothing atm.
+-   [x] The character sheet is stuck in the window; it should stay with the table and respond to pan/zoom.
+-   [x] The character sheet's background image should not be draggable.
+-   [x] The "table top" area is surrounded by white; it should have a more immersive background.
+-   [x] The default table image should be changed to `table_default.png`.
+-   [x] The card decks panel/tab is not functional.
+-   [ ] In Edit Mode, the resize handles on character sheet elements are too small and difficult to grab.
+-   [ ] The dice count numbers in the dice roller overlap the dice graphics and need to be shifted.
+-   [ ] The increment/decrement buttons in the dice roller are too small and hard to click.
 
-
-## UI improvments
-[x]  color pallets, the default pallet should be a discord app feel, but also make 2 more, 1 "light" theamed, it should NOT be white, but rather just a light theam. And ROSE, a rose theam.
-[x]  The color pallets will efect all the UI. the ui looks like its from the 80s.
-[x]  We want rounded corners, buttons that look like clickable discord style buttons, fonts that are sized so that they belong that font size.
-[x]  All of this should be managed by the "settings" pannel you can click to select color pallets. There will be more setting there but for now just pallets.
+## UI Improvements
+-   [x] Implement a theme system with "discord-like" (default), "light", and "rose" color palettes.
+-   [x] Update the general UI to feel more modern (e.g., rounded corners, better buttons, consistent font sizes).
+-   [x] All theme and UI settings should be managed from the "Settings" panel.

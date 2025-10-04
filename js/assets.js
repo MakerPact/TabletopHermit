@@ -7,107 +7,39 @@ import { getSnapPosition } from './grid.js';
 import { deselectAll } from './tools.js';
 
 /**
- * Creates a new draggable and resizable window for an image asset.
- * @param {File} file - The image file to display.
- * @param {number} x - The initial world x-coordinate.
- * @param {number} y - The initial world y-coordinate.
+ * Recreates all asset windows from the `state.assets` array.
+ * This is used when loading a session.
  */
-export async function createImageWindow(file, x, y) {
+export function recreateAllAssetWindows() {
     const dom = getDom();
-    const url = await readFileAsDataURL(file);
-    const assetWindow = createAssetWindow(file.name, x, y);
-    assetWindow.classList.add('token-asset'); // Add class for tokens
-    assetWindow.style.width = `${state.grid.size}px`; // Default width for tokens
-    assetWindow.style.height = `${state.grid.size}px`; // Default height for tokens
-
-    const img = document.createElement('img');
-    img.src = url;
-    img.style.width = '100%'; // Make image fill the asset window
-    img.style.height = '100%';
-    img.style.objectFit = 'contain'; // Ensure image fits without cropping
-
-    const content = assetWindow.querySelector('.content');
-    content.appendChild(img);
-
-    dom.assetLayer.appendChild(assetWindow);
+    // Clear existing assets from the DOM
+    dom.assetLayer.innerHTML = '';
+    // Recreate each asset
+    state.assets.forEach(assetData => {
+        recreateAssetWindow(assetData);
+    });
 }
 
 /**
- * Creates a new draggable and resizable window for a PDF asset.
- * @param {File} file - The PDF file to display.
- * @param {number} x - The initial world x-coordinate.
- * @param {number} y - The initial world y-coordinate.
+ * Creates a DOM element for a single asset based on its data object.
+ * @param {object} assetData - The asset's data from `state.assets`.
  */
-export async function createPdfWindow(file, x, y) {
+export function recreateAssetWindow(assetData) {
     const dom = getDom();
-    const arrayBuffer = await readFileAsArrayBuffer(file);
-    const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
-    const assetWindow = createAssetWindow(file.name, x, y);
-    assetWindow.style.width = '300px'; // Default width for PDFs
-    assetWindow.style.height = '400px'; // Default height for PDFs
+    const { id, type, src, title, x, y, width, height, layerId, isToken, currentPage, pdfScale } = assetData;
 
-
-    const content = assetWindow.querySelector('.content');
-    content.style.overflow = 'auto'; // Let content scroll if needed
-
-    const canvas = document.createElement('canvas');
-    content.appendChild(canvas);
-
-    let currentPage = 1;
-    let pdfScale = 1.5;
-
-    const renderPage = (pageNumber) => {
-        pdf.getPage(pageNumber).then(page => {
-            const viewport = page.getViewport({ scale: pdfScale });
-            canvas.height = viewport.height;
-            canvas.width = viewport.width;
-            const renderContext = {
-                canvasContext: canvas.getContext('2d'),
-                viewport: viewport
-            };
-            page.render(renderContext);
-            pageIndicator.textContent = `Page: ${pageNumber} / ${pdf.numPages}`;
-        });
-    };
-
-    const controls = createPdfControls(
-        () => { if (currentPage > 1) renderPage(--currentPage); },
-        () => { if (currentPage < pdf.numPages) renderPage(++currentPage); },
-        () => { pdfScale += 0.2; renderPage(currentPage); },
-        () => { if (pdfScale > 0.4) { pdfScale -= 0.2; renderPage(currentPage); } }
-    );
-    const pageIndicator = controls.querySelector('span');
-
-    assetWindow.insertBefore(controls, content);
-    dom.assetLayer.appendChild(assetWindow);
-    renderPage(currentPage);
-}
-
-/**
- * Creates the basic structure for an asset window (header, content, resizer).
- * @param {string} title - The title to display in the header.
- * @param {number} x - The initial world x-coordinate.
- * @param {number} y - The initial world y-coordinate.
- * @returns {HTMLElement} The created asset window element.
- */
-function createAssetWindow(title, x, y) {
-    const assetId = Date.now();
     const assetWindow = document.createElement('div');
     assetWindow.className = 'asset-window';
+    if (isToken) {
+        assetWindow.classList.add('token-asset');
+    }
     assetWindow.style.left = `${x}px`;
     assetWindow.style.top = `${y}px`;
+    assetWindow.style.width = `${width}px`;
+    assetWindow.style.height = `${height}px`;
     assetWindow.style.zIndex = state.maxZIndex++;
-    assetWindow.dataset.assetId = assetId;
-    assetWindow.dataset.layerId = state.activeLayerId;
-
-    const assetData = {
-        id: assetId,
-        element: assetWindow,
-        title: title,
-        x: x,
-        y: y
-    };
-    state.assets.push(assetData);
+    assetWindow.dataset.assetId = id;
+    assetWindow.dataset.layerId = layerId;
 
     const header = document.createElement('div');
     header.className = 'header';
@@ -123,9 +55,115 @@ function createAssetWindow(title, x, y) {
     assetWindow.appendChild(content);
     assetWindow.appendChild(resizer);
 
-    makeDraggableAndResizable(assetWindow);
+    if (type === 'image') {
+        const img = document.createElement('img');
+        img.src = src;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'contain';
+        content.appendChild(img);
+    } else if (type === 'pdf') {
+        content.style.overflow = 'auto';
+        const canvas = document.createElement('canvas');
+        content.appendChild(canvas);
 
-    return assetWindow;
+        // Decode the base64 data URL to an ArrayBuffer
+        const byteString = atob(src.split(',')[1]);
+        const mimeString = src.split(',')[0].split(':')[1].split(';')[0];
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) {
+            ia[i] = byteString.charCodeAt(i);
+        }
+        const blob = new Blob([ab], { type: mimeString });
+        const objectUrl = URL.createObjectURL(blob);
+
+
+        pdfjsLib.getDocument(objectUrl).promise.then(pdf => {
+            let currentPdfPage = currentPage || 1;
+            let currentPdfScale = pdfScale || 1.5;
+
+            const renderPage = (pageNumber) => {
+                assetData.currentPage = pageNumber; // Persist page number
+                pdf.getPage(pageNumber).then(page => {
+                    const viewport = page.getViewport({ scale: currentPdfScale });
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    const renderContext = {
+                        canvasContext: canvas.getContext('2d'),
+                        viewport: viewport
+                    };
+                    page.render(renderContext);
+                    pageIndicator.textContent = `Page: ${pageNumber} / ${pdf.numPages}`;
+                });
+            };
+
+            const controls = createPdfControls(
+                () => { if (currentPdfPage > 1) renderPage(--currentPdfPage); },
+                () => { if (currentPdfPage < pdf.numPages) renderPage(++currentPdfPage); },
+                () => { currentPdfScale += 0.2; assetData.pdfScale = currentPdfScale; renderPage(currentPdfPage); },
+                () => { if (currentPdfScale > 0.4) { currentPdfScale -= 0.2; assetData.pdfScale = currentPdfScale; renderPage(currentPdfPage); } }
+            );
+            const pageIndicator = controls.querySelector('span');
+
+            assetWindow.insertBefore(controls, content);
+            renderPage(currentPdfPage);
+        });
+    }
+
+    dom.assetLayer.appendChild(assetWindow);
+    makeDraggableAndResizable(assetWindow, assetData);
+}
+
+
+/**
+ * Creates a data object for an image asset and adds it to the state.
+ * @param {File} file - The image file.
+ * @param {number} x - The initial world x-coordinate.
+ * @param {number} y - The initial world y-coordinate.
+ */
+async function createImageAsset(file, x, y) {
+    const src = await readFileAsDataURL(file);
+    const assetData = {
+        id: Date.now(),
+        type: 'image',
+        src: src,
+        title: file.name,
+        x: x,
+        y: y,
+        width: state.grid.size,
+        height: state.grid.size,
+        layerId: state.activeLayerId,
+        isToken: true,
+    };
+    state.assets.push(assetData);
+    recreateAssetWindow(assetData);
+}
+
+/**
+ * Creates a data object for a PDF asset and adds it to the state.
+ * @param {File} file - The PDF file.
+ * @param {number} x - The initial world x-coordinate.
+ * @param {number} y - The initial world y-coordinate.
+ */
+async function createPdfAsset(file, x, y) {
+    const src = await readFileAsDataURL(file); // Store as data URL
+    const assetData = {
+        id: Date.now(),
+        type: 'pdf',
+        src: src,
+        title: file.name,
+        x: x,
+        y: y,
+        width: 300,
+        height: 400,
+        layerId: state.activeLayerId,
+        isToken: false,
+        currentPage: 1,
+        pdfScale: 1.5
+    };
+    state.assets.push(assetData);
+    recreateAssetWindow(assetData);
 }
 
 /**
@@ -168,41 +206,35 @@ function createPdfControls(onPrev, onNext, onZoomIn, onZoomOut) {
 }
 
 /**
- * Adds drag and resize functionality to an asset window using a more robust
- * event handling pattern that attaches/detaches listeners on the fly.
+ * Adds drag and resize functionality to an asset window.
+ * It directly modifies the asset's data object in the state.
  * @param {HTMLElement} element - The asset window element.
+ * @param {object} assetData - The corresponding data object from `state.assets`.
  */
-export function makeDraggableAndResizable(element, enableSnap = true, assetData = null) {
+export function makeDraggableAndResizable(element, assetData) {
     const header = element.querySelector('.header');
     const resizer = element.querySelector('.resize-handle');
+    const isToken = element.classList.contains('token-asset');
 
     let startPos = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 };
     let actionType = null; // 'drag' or 'resize'
 
     function onMouseDown(e) {
-        // If the element is pinned (like a character sheet), don't allow dragging/resizing.
-        if (element.classList.contains('pinned')) {
-            return;
-        }
+        if (element.classList.contains('pinned')) return;
         e.stopPropagation();
 
-        const layerId = element.dataset.layerId;
-        const layer = state.layers.find(l => l.id === Number(layerId));
-
+        const layer = state.layers.find(l => l.id === assetData.layerId);
         if (layer && layer.locked) {
             console.log("Cannot drag or resize asset on a locked layer.");
-            return; // Prevent drag/resize if layer is locked
+            return;
         }
 
-        // Convert mouse client coordinates to tabletop coordinates
         const clientX = e.clientX;
         const clientY = e.clientY;
-
-        // Get current position and size in tabletop coordinates
         const currentLeft = parseFloat(element.style.left);
         const currentTop = parseFloat(element.style.top);
-        const currentWidth = element.offsetWidth / state.scale;
-        const currentHeight = element.offsetHeight / state.scale;
+        const currentWidth = parseFloat(element.style.width);
+        const currentHeight = parseFloat(element.style.height);
 
         if (e.target === header) {
             actionType = 'drag';
@@ -210,21 +242,11 @@ export function makeDraggableAndResizable(element, enableSnap = true, assetData 
             state.selectedAsset = element;
             element.classList.add('selected');
             element.style.zIndex = state.maxZIndex++;
-            startPos = {
-                x: clientX,
-                y: clientY,
-                left: currentLeft,
-                top: currentTop,
-            };
+            startPos = { x: clientX, y: clientY, left: currentLeft, top: currentTop };
         } else if (e.target === resizer) {
             e.preventDefault();
             actionType = 'resize';
-            startPos = {
-                x: clientX,
-                y: clientY,
-                width: currentWidth,
-                height: currentHeight,
-            };
+            startPos = { x: clientX, y: clientY, width: currentWidth, height: currentHeight };
         }
 
         if (actionType) {
@@ -236,56 +258,41 @@ export function makeDraggableAndResizable(element, enableSnap = true, assetData 
     function onMouseMove(e) {
         if (!actionType) return;
 
-        // Calculate change in screen coordinates
         const dxScreen = e.clientX - startPos.x;
         const dyScreen = e.clientY - startPos.y;
-
-        // Convert change to tabletop coordinates
         const dxTabletop = dxScreen / state.scale;
         const dyTabletop = dyScreen / state.scale;
 
         if (actionType === 'drag') {
-            let newLeft = startPos.left + dxTabletop;
-            let newTop = startPos.top + dyTabletop;
-
+            const newLeft = startPos.left + dxTabletop;
+            const newTop = startPos.top + dyTabletop;
             element.style.left = `${newLeft}px`;
             element.style.top = `${newTop}px`;
-
-            if (assetData) {
-                assetData.x = newLeft;
-                assetData.y = newTop;
-            }
         } else if (actionType === 'resize') {
-            let newWidth = startPos.width + dxTabletop;
-            let newHeight = startPos.height + dyTabletop;
-
+            const newWidth = Math.max(50, startPos.width + dxTabletop); // Min width 50px
+            const newHeight = Math.max(50, startPos.height + dyTabletop); // Min height 50px
             element.style.width = `${newWidth}px`;
             element.style.height = `${newHeight}px`;
-
-            if (assetData) {
-                assetData.width = newWidth;
-                assetData.height = newHeight;
-            }
         }
     }
 
     function onMouseUp() {
-        if (actionType === 'drag' && state.grid.snap && enableSnap) {
+        if (!actionType) return;
+
+        if (actionType === 'drag') {
             const currentX = parseFloat(element.style.left);
             const currentY = parseFloat(element.style.top);
-            const isToken = element.classList.contains('token-asset');
-            const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY, isToken);
-            element.style.left = `${snappedX}px`;
-            element.style.top = `${snappedY}px`;
-
-            if (assetData) {
+            if (state.grid.snap) {
+                const { x: snappedX, y: snappedY } = getSnapPosition(currentX, currentY, isToken);
+                element.style.left = `${snappedX}px`;
+                element.style.top = `${snappedY}px`;
                 assetData.x = snappedX;
                 assetData.y = snappedY;
+            } else {
+                assetData.x = currentX;
+                assetData.y = currentY;
             }
-        }
-
-        // Update assetData dimensions after resize
-        if (actionType === 'resize' && assetData) {
+        } else if (actionType === 'resize') {
             assetData.width = parseFloat(element.style.width);
             assetData.height = parseFloat(element.style.height);
         }
@@ -299,7 +306,6 @@ export function makeDraggableAndResizable(element, enableSnap = true, assetData 
     resizer.addEventListener('mousedown', onMouseDown);
 }
 
-
 /**
  * Reads a file and returns its content as a data URL.
  * @param {File} file - The file to read.
@@ -311,20 +317,6 @@ function readFileAsDataURL(file) {
         reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
         reader.readAsDataURL(file);
-    });
-}
-
-/**
- * Reads a file and returns its content as an ArrayBuffer.
- * @param {File} file - The file to read.
- * @returns {Promise<ArrayBuffer>} A promise that resolves with the ArrayBuffer.
- */
-function readFileAsArrayBuffer(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsArrayBuffer(file);
     });
 }
 
@@ -342,9 +334,9 @@ async function handleFileUpload(e) {
         const worldY = 100 + (i * 50);
 
         if (file.type.startsWith('image/')) {
-            await createImageWindow(file, worldX, worldY);
+            await createImageAsset(file, worldX, worldY);
         } else if (file.type === 'application/pdf') {
-            await createPdfWindow(file, worldX, worldY);
+            await createPdfAsset(file, worldX, worldY);
         }
     }
     e.target.value = ''; // Clear the input
@@ -367,9 +359,9 @@ async function handleFileDrop(e) {
         const worldY = (e.clientY - tabletopRect.top - state.view.y) / state.scale;
 
         if (file.type.startsWith('image/')) {
-            await createImageWindow(file, worldX, worldY);
+            await createImageAsset(file, worldX, worldY);
         } else if (file.type === 'application/pdf') {
-            await createPdfWindow(file, worldX, worldY);
+            await createPdfAsset(file, worldX, worldY);
         }
     }
 }

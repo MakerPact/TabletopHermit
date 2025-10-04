@@ -8,6 +8,7 @@ import { resizeCanvas } from './canvas.js';
 import { setActiveTool, initializePanels } from './ui.js';
 import { initEventListeners } from './events.js';
 import { initLayers } from './layers.js';
+import { recreateAllAssetWindows } from './assets.js'; // Import the function
 import { initCharacterSheet } from './charSheet.js';
 import { initDecks } from './cards.js';
 import { initializeTheme } from './settings.js';
@@ -64,8 +65,9 @@ function main() {
     // Set the default tool to 'select' on startup.
     setActiveTool('select');
 
-    // Expose state for debugging and testing purposes
+    // Expose state and functions for debugging and testing purposes
     window.state = state;
+    window.recreateAllAssetWindows = recreateAllAssetWindows;
 
     console.log("Welcome to the Virtual Tabletop! Refactored edition.");
 }
