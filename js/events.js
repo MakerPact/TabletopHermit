@@ -9,7 +9,7 @@ import { resizeCanvas, setTransform, redrawCanvas } from './canvas.js';
 import { drawGrid } from './grid.js';
 import { setActiveTool, initializePanels } from './ui.js';
 import { initAssetListeners } from './assets.js';
-import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, saveState, loadState, exportSnapshot } from './tools.js';
+import { handleDrawingMouseDown, handleDrawingMouseMove, handleDrawingMouseUp, handleSelectMouseDown, handleSelectMouseMove, handleSelectMouseUp, deleteSelected, deselectAll, toggleLockSelected, saveState, loadState } from './tools.js';
 
 /**
  * Initializes all event listeners for the application.
@@ -250,9 +250,6 @@ function onToolbarClick(e) {
                 break;
             case 'upload':
                 dom.fileInput.click();
-                break;
-            case 'snapshot':
-                exportSnapshot();
                 break;
             case 'char-sheet':
                 dom.characterSheetPanel.classList.toggle('hidden');

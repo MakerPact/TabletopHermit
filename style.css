@@ -4,6 +4,10 @@ body, html {
     overflow: hidden;
     width: 100%;
     height: 100%;
+    background-image: url('Copilot_20251004_004530.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 #toolbar {
@@ -75,8 +79,8 @@ body, html {
 #tabletop {
     width: 100%;
     height: 100%;
-    background-color: #006400; /* Green felt color */
-    background-image: url('https://www.transparenttextures.com/patterns/felt.png');
+    background-color: transparent;
+    background-image: none;
     position: absolute;
     transform-origin: 0 0;
     z-index: 1;
@@ -183,11 +187,25 @@ body, html {
     opacity: 1;
 }
 
+.cs-background-image {
+    pointer-events: none; /* Make the background image non-interactive */
+}
+
 /* Character Sheet Element Styles */
 .cs-element {
     /* Base styles for character sheet elements */
     box-sizing: border-box; /* Important for sizing */
     z-index: 10; /* Ensure elements are on top of the sheet image */
+}
+
+.cs-element .resize-handle {
+    width: 20px;
+    height: 20px;
+    opacity: 0.5;
+}
+
+.cs-element .resize-handle:hover {
+    opacity: 1;
 }
 
 .cs-element.selected {
@@ -461,7 +479,7 @@ body, html {
 .die-count {
     position: absolute;
     top: 50%;
-    left: 50%;
+    left: 45%; /* Shift left */
     transform: translate(-50%, -50%);
     color: #333; /* Dark gray for better contrast */
     font-size: 24px;
@@ -481,11 +499,12 @@ body, html {
     border: 1px solid #ccc;
     background: #fff;
     cursor: pointer;
-    width: 20px;
-    height: 20px;
-    line-height: 18px;
+    width: 24px;
+    height: 24px;
+    line-height: 22px;
     text-align: center;
     border-radius: 50%;
+    font-size: 16px; /* Make the +/- symbols slightly larger */
 }
 
 .dice-roller-controls {
