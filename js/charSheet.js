@@ -2,7 +2,6 @@
 
 // This module handles all functionality related to the character sheet.
 import { state, getDom } from './state.js';
-import { makeDraggableAndResizable } from './assets.js';
 
 // Predefined sizes for character sheets.
 const SHEET_SIZES = {
@@ -145,7 +144,7 @@ function createSheetContainer(sheetData) {
     sheetContainer.style.top = `${sheetData.y}px`;
     sheetContainer.style.zIndex = state.maxZIndex++;
 
-    // --- Header Creation ---
+    // --- Header and Controls ---
     const header = document.createElement('div');
     header.className = 'header';
 
@@ -154,12 +153,10 @@ function createSheetContainer(sheetData) {
     title.textContent = sheetData.name;
     header.appendChild(title);
 
-    // --- Controls Creation ---
     const controls = document.createElement('div');
     controls.className = 'controls';
     header.appendChild(controls);
 
-    // --- Edit Controls (initially hidden) ---
     const editControlsGroup = document.createElement('div');
     editControlsGroup.className = 'edit-controls-group';
     editControlsGroup.style.display = sheetData.mode === 'edit' ? 'flex' : 'none';
@@ -185,40 +182,21 @@ function createSheetContainer(sheetData) {
     fontSizeInput.style.width = '50px';
     fontSizeInput.addEventListener('input', (e) => handleFontSizeChange(e, sheetData));
     fontSizeLabel.appendChild(fontSizeInput);
-    fontSizeLabel.style.display = 'none'; // Hide the entire control by default.
+    fontSizeLabel.style.display = 'none';
     editControlsGroup.appendChild(fontSizeLabel);
 
-    // --- Standard Controls ---
     const modeSelect = document.createElement('select');
-    modeSelect.innerHTML = `
-        <option value="play">Play Mode</option>
-        <option value="edit">Edit Mode</option>
-    `;
+    modeSelect.innerHTML = `<option value="play">Play Mode</option><option value="edit">Edit Mode</option>`;
     modeSelect.value = sheetData.mode;
     modeSelect.addEventListener('change', () => {
         sheetData.mode = modeSelect.value;
         const isEdit = sheetData.mode === 'edit';
         editControlsGroup.style.display = isEdit ? 'flex' : 'none';
         sheetContainer.classList.toggle('play-mode', !isEdit);
-        if (!isEdit) {
-            deselectAllElements(sheetData);
-        }
+        if (!isEdit) deselectAllElements(sheetData);
     });
     controls.appendChild(modeSelect);
 
-    // Collapse Button (for pinned state)
-    const collapseBtn = document.createElement('button');
-    collapseBtn.textContent = sheetData.isCollapsed ? 'Expand' : 'Collapse';
-    collapseBtn.className = 'collapse-btn';
-    collapseBtn.style.display = 'none'; // Initially hidden
-    collapseBtn.addEventListener('click', () => {
-        sheetData.isCollapsed = !sheetData.isCollapsed;
-        collapseBtn.textContent = sheetData.isCollapsed ? 'Expand' : 'Collapse';
-        sheetContainer.classList.toggle('collapsed', sheetData.isCollapsed);
-    });
-    controls.appendChild(collapseBtn);
-
-    // Pin Checkbox
     const pinLabel = document.createElement('label');
     pinLabel.textContent = 'Pin';
     const pinToggle = document.createElement('input');
@@ -231,7 +209,6 @@ function createSheetContainer(sheetData) {
     pinLabel.appendChild(pinToggle);
     controls.appendChild(pinLabel);
 
-    // Size Selector
     const sizeSelect = document.createElement('select');
     for (const size in SHEET_SIZES) {
         const option = document.createElement('option');
@@ -243,13 +220,11 @@ function createSheetContainer(sheetData) {
     sizeSelect.addEventListener('change', () => handleSheetResize(sheetData, sheetContainer, sizeSelect.value));
     controls.appendChild(sizeSelect);
 
-    // Delete Button
     const deleteBtn = document.createElement('button');
     deleteBtn.textContent = 'Delete';
     deleteBtn.addEventListener('click', () => handleDeleteSheet(sheetData.id));
     controls.appendChild(deleteBtn);
 
-    // Close Button
     const closeBtn = document.createElement('button');
     closeBtn.textContent = 'Close';
     closeBtn.addEventListener('click', () => {
@@ -258,7 +233,7 @@ function createSheetContainer(sheetData) {
     });
     controls.appendChild(closeBtn);
 
-    // --- Content and Resizer ---
+    // --- Content, Resizer, and Dragger ---
     const content = document.createElement('div');
     content.className = 'content';
     content.style.overflow = 'auto';
@@ -266,11 +241,21 @@ function createSheetContainer(sheetData) {
     const resizer = document.createElement('div');
     resizer.className = 'resize-handle';
 
+    const dragger = document.createElement('div');
+    dragger.className = 'panel-dragger';
+    dragger.style.display = 'none';
+    dragger.textContent = '▶';
+    dragger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sheetData.isCollapsed = !sheetData.isCollapsed;
+        sheetContainer.classList.toggle('collapsed', sheetData.isCollapsed);
+    });
+
     sheetContainer.appendChild(header);
     sheetContainer.appendChild(content);
     sheetContainer.appendChild(resizer);
+    sheetContainer.appendChild(dragger);
 
-    // Make the window draggable and resizable.
     makeSheetDraggableAndResizable(sheetContainer, sheetData);
 
     return sheetContainer;
@@ -316,24 +301,21 @@ function handleSheetResize(sheetData, sheetContainer, newSizeValue) {
  */
 function updateSheetPinning(sheetContainer, sheetData) {
     const dom = getDom();
-    const collapseBtn = sheetContainer.querySelector('.collapse-btn');
+    const dragger = sheetContainer.querySelector('.panel-dragger');
 
     if (sheetData.isPinned) {
-        // When pinning, save its last tabletop position.
         sheetData.x = sheetContainer.offsetLeft;
         sheetData.y = sheetContainer.offsetTop;
 
         sheetContainer.classList.add('pinned');
         sheetContainer.classList.toggle('collapsed', sheetData.isCollapsed);
-        if (collapseBtn) collapseBtn.style.display = 'inline-block'; // Show collapse button
+        if (dragger) dragger.style.display = 'flex';
 
-        // Move to body for fixed positioning, outside the transformed layer.
         document.body.appendChild(sheetContainer);
     } else {
-        // When unpinning, move it back to the transformed layer and restore position.
-        sheetData.isCollapsed = false; // Reset collapsed state
+        sheetData.isCollapsed = false;
         sheetContainer.classList.remove('pinned', 'collapsed');
-        if (collapseBtn) collapseBtn.style.display = 'none'; // Hide collapse button
+        if (dragger) dragger.style.display = 'none';
 
         dom.characterSheetLayer.appendChild(sheetContainer);
         sheetContainer.style.left = `${sheetData.x}px`;
@@ -343,12 +325,6 @@ function updateSheetPinning(sheetContainer, sheetData) {
 
 // --- Element Creation (Text, Checkbox) ---
 
-/**
- * Adds a new interactive element (text or checkbox) to the character sheet.
- * @param {object} sheetData - The data for the parent sheet.
- * @param {HTMLElement} sheetContainer - The DOM container for the parent sheet.
- * @param {string} type - The type of element to add ('text' or 'checkbox').
- */
 function addElement(sheetData, sheetContainer, type) {
     const content = sheetContainer.querySelector('.content');
     if (!content) return;
@@ -369,12 +345,6 @@ function addElement(sheetData, sheetContainer, type) {
     content.appendChild(element);
 }
 
-/**
- * Creates the DOM element for a character sheet item (e.g., a text input or checkbox).
- * @param {object} elementData - The data for the element to create.
- * @param {object} sheetData - The data for the parent sheet.
- * @returns {HTMLElement} The created DOM element.
- */
 function createSheetElement(elementData, sheetData) {
     const element = document.createElement('div');
     element.id = elementData.id;
@@ -417,30 +387,27 @@ function createSheetElement(elementData, sheetData) {
     return element;
 }
 
-/**
- * Makes a character sheet element draggable and resizable.
- * @param {HTMLElement} element - The DOM element.
- * @param {object} elementData - The data object for the element.
- * @param {object} sheetData - The data for the parent sheet.
- */
 function makeElementDraggableAndResizable(element, elementData, sheetData) {
     const resizer = element.querySelector('.resize-handle');
+    const dragHandle = element.querySelector('.drag-handle');
     let startPos = {};
     let actionType = null;
 
-    function onMouseDown(e) {
+    function onDragMouseDown(e) {
         if (sheetData.mode === 'play') return;
         e.stopPropagation();
+        actionType = 'drag';
+        startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
 
-        if (e.target === resizer) {
-            actionType = 'resize';
-            e.preventDefault();
-            startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
-        } else if (e.target.classList.contains('drag-handle')) {
-            actionType = 'drag';
-            startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
-        }
-
+    function onResizeMouseDown(e) {
+        if (sheetData.mode === 'play') return;
+        e.stopPropagation();
+        e.preventDefault();
+        actionType = 'resize';
+        startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
     }
@@ -470,15 +437,10 @@ function makeElementDraggableAndResizable(element, elementData, sheetData) {
         document.removeEventListener('mouseup', onMouseUp);
     }
 
-    element.addEventListener('mousedown', onMouseDown);
+    dragHandle.addEventListener('mousedown', onDragMouseDown);
+    resizer.addEventListener('mousedown', onResizeMouseDown);
 }
 
-/**
- * Selects an element on the sheet, deselecting others first.
- * @param {HTMLElement} element - The DOM element to select.
- * @param {object} elementData - The data for the element to select.
- * @param {object} sheetData - The data for the parent sheet.
- */
 function selectElement(element, elementData, sheetData) {
     if (sheetData.selectedElements.includes(elementData)) return;
 
@@ -486,7 +448,6 @@ function selectElement(element, elementData, sheetData) {
     sheetData.selectedElements.push(elementData);
     element.classList.add('selected');
 
-    // Show/hide font size control
     const fsInput = element.closest('.character-sheet').querySelector('.edit-controls-group input[type="number"]');
     if (fsInput) {
         if (elementData.type === 'text') {
@@ -496,10 +457,6 @@ function selectElement(element, elementData, sheetData) {
     }
 }
 
-/**
- * Deselects all currently selected elements on a given sheet.
- * @param {object} sheetData - The data for the sheet.
- */
 function deselectAllElements(sheetData) {
     const sheetContainer = document.querySelector(`.character-sheet[data-id="${sheetData.id}"]`);
     if (!sheetContainer) return;
@@ -510,18 +467,12 @@ function deselectAllElements(sheetData) {
     }
     sheetData.selectedElements = [];
 
-    // Hide font size control
     const fsInput = sheetContainer.querySelector('.edit-controls-group input[type="number"]');
     if (fsInput) {
         fsInput.parentElement.style.display = 'none';
     }
 }
 
-/**
- * Handles changes to the font size input for a selected text element.
- * @param {Event} e - The input event.
- * @param {object} sheetData - The data for the parent sheet.
- */
 function handleFontSizeChange(e, sheetData) {
     const newSize = parseInt(e.target.value, 10);
     if (isNaN(newSize) || sheetData.selectedElements.length !== 1) return;
@@ -533,7 +484,6 @@ function handleFontSizeChange(e, sheetData) {
         if (textInput) textInput.style.fontSize = `${newSize}px`;
     }
 }
-
 
 // --- File Reading Utilities ---
 function readFileAsArrayBuffer(file) {
