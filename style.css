@@ -312,7 +312,7 @@ body, html {
 .character-sheet.pinned {
     position: fixed;
     top: 10px;
-    right: 10px;
+    left: 10px; /* Changed from right to left */
     transform: translateX(0);
     transition: transform 0.3s ease-in-out;
     border-radius: 0;
@@ -325,7 +325,7 @@ body, html {
 }
 
 .character-sheet.pinned.collapsed {
-    transform: translateX(calc(100% + 2px)); /* Slide it off-screen, leaving only the dragger */
+    transform: translateX(calc(-100% - 2px)); /* Slide it off-screen to the left */
 }
 
 .character-sheet.pinned.collapsed .content,
@@ -336,19 +336,19 @@ body, html {
 .character-sheet.pinned .panel-dragger {
     display: flex;
     position: absolute;
-    left: -21px; /* Position on the left for pinned sheets */
+    right: -21px; /* Position on the right for left-pinned sheets */
     top: 50%;
     transform: translateY(-50%);
     width: 20px;
     height: 40px;
     background-color: #ddd;
     border: 1px solid #000;
-    border-right: none;
+    border-left: none; /* Adjust border for right side */
     cursor: pointer;
     align-items: center;
     justify-content: center;
-    border-top-left-radius: 5px;
-    border-bottom-left-radius: 5px;
+    border-top-right-radius: 5px; /* Adjust border-radius */
+    border-bottom-right-radius: 5px;
     transition: transform 0.3s ease-in-out;
 }
 
