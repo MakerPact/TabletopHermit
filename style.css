@@ -268,8 +268,9 @@ body, html {
     pointer-events: none; /* Disable editing inputs in play mode */
 }
 
-/* Checkboxes should remain interactive in play mode */
-.character-sheet.play-mode .cs-element input[type="checkbox"] {
+/* Checkboxes and text inputs should remain interactive in play mode */
+.character-sheet.play-mode .cs-element input[type="checkbox"],
+.character-sheet.play-mode .cs-element input[type="text"] {
     pointer-events: auto;
 }
 
@@ -325,7 +326,7 @@ body, html {
 }
 
 .character-sheet.pinned.collapsed {
-    transform: translateX(calc(-100% - 2px)); /* Slide it off-screen to the left */
+    transform: translateX(-100%); /* Slide it off-screen to the left */
 }
 
 .character-sheet.pinned.collapsed .content,
