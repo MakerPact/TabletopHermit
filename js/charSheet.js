@@ -159,13 +159,61 @@ function createSheetContainer(sheetData) {
     controls.className = 'controls';
     header.appendChild(controls);
 
+    // --- Edit Controls (initially hidden) ---
+    const editControlsGroup = document.createElement('div');
+    editControlsGroup.className = 'edit-controls-group';
+    editControlsGroup.style.display = sheetData.mode === 'edit' ? 'flex' : 'none';
+    controls.appendChild(editControlsGroup);
+
+    const addTextBtn = document.createElement('button');
+    addTextBtn.textContent = 'Add Text';
+    addTextBtn.addEventListener('click', () => addElement(sheetData, sheetContainer, 'text'));
+    editControlsGroup.appendChild(addTextBtn);
+
+    const addCheckboxBtn = document.createElement('button');
+    addCheckboxBtn.textContent = 'Add Checkbox';
+    addCheckboxBtn.addEventListener('click', () => addElement(sheetData, sheetContainer, 'checkbox'));
+    editControlsGroup.appendChild(addCheckboxBtn);
+
+    const fontSizeLabel = document.createElement('label');
+    fontSizeLabel.textContent = 'Font:';
+    const fontSizeInput = document.createElement('input');
+    fontSizeInput.type = 'number';
+    fontSizeInput.min = 8;
+    fontSizeInput.max = 100;
+    fontSizeInput.value = 16;
+    fontSizeInput.style.width = '50px';
+    fontSizeInput.style.display = 'none'; // Hide until a text element is selected
+    fontSizeInput.addEventListener('input', (e) => handleFontSizeChange(e, sheetData));
+    fontSizeLabel.appendChild(fontSizeInput);
+    editControlsGroup.appendChild(fontSizeLabel);
+
+    // --- Standard Controls ---
+    const modeSelect = document.createElement('select');
+    modeSelect.innerHTML = `
+        <option value="play">Play Mode</option>
+        <option value="edit">Edit Mode</option>
+    `;
+    modeSelect.value = sheetData.mode;
+    modeSelect.addEventListener('change', () => {
+        sheetData.mode = modeSelect.value;
+        const isEdit = sheetData.mode === 'edit';
+        editControlsGroup.style.display = isEdit ? 'flex' : 'none';
+        sheetContainer.classList.toggle('play-mode', !isEdit);
+        if (!isEdit) {
+            deselectAllElements(sheetData);
+        }
+    });
+    controls.appendChild(modeSelect);
+
     // Collapse Button (for pinned state)
     const collapseBtn = document.createElement('button');
-    collapseBtn.textContent = 'Collapse';
+    collapseBtn.textContent = sheetData.isCollapsed ? 'Expand' : 'Collapse';
     collapseBtn.className = 'collapse-btn';
     collapseBtn.style.display = 'none'; // Initially hidden
     collapseBtn.addEventListener('click', () => {
         sheetData.isCollapsed = !sheetData.isCollapsed;
+        collapseBtn.textContent = sheetData.isCollapsed ? 'Expand' : 'Collapse';
         sheetContainer.classList.toggle('collapsed', sheetData.isCollapsed);
     });
     controls.appendChild(collapseBtn);
@@ -223,18 +271,7 @@ function createSheetContainer(sheetData) {
     sheetContainer.appendChild(resizer);
 
     // Make the window draggable and resizable.
-    makeDraggableAndResizable(sheetContainer, false, sheetData);
-
-    // Add an observer to update state when the window is moved or resized.
-    const observer = new MutationObserver(() => {
-        if (!sheetData.isPinned) {
-            sheetData.x = sheetContainer.offsetLeft;
-            sheetData.y = sheetContainer.offsetTop;
-            sheetData.width = sheetContainer.offsetWidth;
-            sheetData.height = sheetContainer.offsetHeight;
-        }
-    });
-    observer.observe(sheetContainer, { attributes: true, attributeFilter: ['style'] });
+    makeSheetDraggableAndResizable(sheetContainer, sheetData);
 
     return sheetContainer;
 }
@@ -305,11 +342,192 @@ function updateSheetPinning(sheetContainer, sheetData) {
 }
 
 // --- Element Creation (Text, Checkbox) ---
-// Note: These functions are simplified for brevity and could be expanded.
+
+/**
+ * Adds a new interactive element (text or checkbox) to the character sheet.
+ * @param {object} sheetData - The data for the parent sheet.
+ * @param {HTMLElement} sheetContainer - The DOM container for the parent sheet.
+ * @param {string} type - The type of element to add ('text' or 'checkbox').
+ */
+function addElement(sheetData, sheetContainer, type) {
+    const content = sheetContainer.querySelector('.content');
+    if (!content) return;
+
+    const elementData = {
+        id: `cs-el-${Date.now()}`,
+        type,
+        x: 20,
+        y: 20,
+        width: type === 'text' ? 150 : 20,
+        height: 20,
+        value: type === 'text' ? 'New Text' : false,
+        fontSize: 16,
+    };
+
+    sheetData.elements.push(elementData);
+    const element = createSheetElement(elementData, sheetData);
+    content.appendChild(element);
+}
+
+/**
+ * Creates the DOM element for a character sheet item (e.g., a text input or checkbox).
+ * @param {object} elementData - The data for the element to create.
+ * @param {object} sheetData - The data for the parent sheet.
+ * @returns {HTMLElement} The created DOM element.
+ */
 function createSheetElement(elementData, sheetData) {
     const element = document.createElement('div');
-    // ... (element creation logic would go here)
+    element.id = elementData.id;
+    element.className = 'cs-element';
+    element.style.position = 'absolute';
+    element.style.left = `${elementData.x}px`;
+    element.style.top = `${elementData.y}px`;
+    element.style.width = `${elementData.width}px`;
+    element.style.height = `${elementData.height}px`;
+
+    if (elementData.type === 'text') {
+        const textInput = document.createElement('input');
+        textInput.type = 'text';
+        textInput.value = elementData.value;
+        textInput.style.fontSize = `${elementData.fontSize}px`;
+        textInput.addEventListener('input', (e) => elementData.value = e.target.value);
+        element.appendChild(textInput);
+    } else if (elementData.type === 'checkbox') {
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = elementData.value;
+        checkbox.addEventListener('change', (e) => elementData.value = e.target.checked);
+        element.appendChild(checkbox);
+    }
+
+    const resizeHandle = document.createElement('div');
+    resizeHandle.className = 'resize-handle';
+    element.appendChild(resizeHandle);
+
+    makeElementDraggableAndResizable(element, elementData, sheetData);
+    element.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        selectElement(element, elementData, sheetData);
+    });
+
     return element;
+}
+
+/**
+ * Makes a character sheet element draggable and resizable.
+ * @param {HTMLElement} element - The DOM element.
+ * @param {object} elementData - The data object for the element.
+ * @param {object} sheetData - The data for the parent sheet.
+ */
+function makeElementDraggableAndResizable(element, elementData, sheetData) {
+    const resizer = element.querySelector('.resize-handle');
+    let startPos = {};
+    let actionType = null;
+
+    function onMouseDown(e) {
+        if (sheetData.mode === 'play') return;
+        e.stopPropagation();
+
+        if (e.target === resizer) {
+            actionType = 'resize';
+            e.preventDefault();
+            startPos = { x: e.clientX, y: e.clientY, width: element.offsetWidth, height: element.offsetHeight };
+        } else {
+            actionType = 'drag';
+            startPos = { x: e.clientX, y: e.clientY, left: element.offsetLeft, top: element.offsetTop };
+        }
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    function onMouseMove(e) {
+        if (!actionType) return;
+        const dx = e.clientX - startPos.x;
+        const dy = e.clientY - startPos.y;
+
+        if (actionType === 'drag') {
+            element.style.left = `${startPos.left + dx}px`;
+            element.style.top = `${startPos.top + dy}px`;
+        } else if (actionType === 'resize') {
+            element.style.width = `${startPos.width + dx}px`;
+            element.style.height = `${startPos.height + dy}px`;
+        }
+    }
+
+    function onMouseUp() {
+        if (!actionType) return;
+        elementData.x = element.offsetLeft;
+        elementData.y = element.offsetTop;
+        elementData.width = element.offsetWidth;
+        elementData.height = element.offsetHeight;
+        actionType = null;
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+    }
+
+    element.addEventListener('mousedown', onMouseDown);
+}
+
+/**
+ * Selects an element on the sheet, deselecting others first.
+ * @param {HTMLElement} element - The DOM element to select.
+ * @param {object} elementData - The data for the element to select.
+ * @param {object} sheetData - The data for the parent sheet.
+ */
+function selectElement(element, elementData, sheetData) {
+    if (sheetData.selectedElements.includes(elementData)) return;
+
+    deselectAllElements(sheetData);
+    sheetData.selectedElements.push(elementData);
+    element.classList.add('selected');
+
+    // Show/hide font size control
+    const fsInput = element.closest('.character-sheet').querySelector('.edit-controls-group input[type="number"]');
+    if (fsInput) {
+        if (elementData.type === 'text') {
+            fsInput.parentElement.style.display = 'flex';
+            fsInput.value = elementData.fontSize;
+        }
+    }
+}
+
+/**
+ * Deselects all currently selected elements on a given sheet.
+ * @param {object} sheetData - The data for the sheet.
+ */
+function deselectAllElements(sheetData) {
+    const sheetContainer = document.querySelector(`.character-sheet[data-id="${sheetData.id}"]`);
+    if (!sheetContainer) return;
+
+    for (const elData of sheetData.selectedElements) {
+        const el = sheetContainer.querySelector(`#${elData.id}`);
+        if (el) el.classList.remove('selected');
+    }
+    sheetData.selectedElements = [];
+
+    // Hide font size control
+    const fsInput = sheetContainer.querySelector('.edit-controls-group input[type="number"]');
+    if (fsInput) {
+        fsInput.parentElement.style.display = 'none';
+    }
+}
+
+/**
+ * Handles changes to the font size input for a selected text element.
+ * @param {Event} e - The input event.
+ * @param {object} sheetData - The data for the parent sheet.
+ */
+function handleFontSizeChange(e, sheetData) {
+    const newSize = parseInt(e.target.value, 10);
+    if (isNaN(newSize) || sheetData.selectedElements.length !== 1) return;
+
+    const elData = sheetData.selectedElements[0];
+    if (elData.type === 'text') {
+        elData.fontSize = newSize;
+        const textInput = document.getElementById(elData.id)?.querySelector('input');
+        if (textInput) textInput.style.fontSize = `${newSize}px`;
+    }
 }
 
 
@@ -330,4 +548,79 @@ function readFileAsDataURL(file) {
         reader.onerror = reject;
         reader.readAsDataURL(file);
     });
+}
+
+/**
+ * Adds drag and resize functionality to a character sheet window.
+ * @param {HTMLElement} element - The character sheet window element.
+ * @param {object} sheetData - The corresponding sheet data from the state.
+ */
+function makeSheetDraggableAndResizable(element, sheetData) {
+    const header = element.querySelector('.header');
+    const resizer = element.querySelector('.resize-handle');
+
+    let startPos = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 };
+    let actionType = null;
+
+    function onHeaderMouseDown(e) {
+        if (sheetData.isPinned || e.target.closest('.controls')) {
+            return;
+        }
+        e.stopPropagation();
+        actionType = 'drag';
+        element.style.zIndex = state.maxZIndex++;
+        startPos = {
+            x: e.clientX,
+            y: e.clientY,
+            left: element.offsetLeft,
+            top: element.offsetTop,
+        };
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    function onResizerMouseDown(e) {
+        if (sheetData.isPinned || sheetData.mode === 'play') {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        actionType = 'resize';
+        startPos = {
+            x: e.clientX,
+            y: e.clientY,
+            width: element.offsetWidth,
+            height: element.offsetHeight,
+        };
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    function onMouseMove(e) {
+        if (!actionType) return;
+        const dx = (e.clientX - startPos.x) / state.scale;
+        const dy = (e.clientY - startPos.y) / state.scale;
+
+        if (actionType === 'drag') {
+            element.style.left = `${startPos.left + dx}px`;
+            element.style.top = `${startPos.top + dy}px`;
+        } else if (actionType === 'resize') {
+            element.style.width = `${startPos.width + dx}px`;
+            element.style.height = `${startPos.height + dy}px`;
+        }
+    }
+
+    function onMouseUp() {
+        if (!actionType) return;
+        sheetData.x = element.offsetLeft;
+        sheetData.y = element.offsetTop;
+        sheetData.width = element.offsetWidth;
+        sheetData.height = element.offsetHeight;
+        actionType = null;
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+    }
+
+    header.addEventListener('mousedown', onHeaderMouseDown);
+    resizer.addEventListener('mousedown', onResizerMouseDown);
 }
