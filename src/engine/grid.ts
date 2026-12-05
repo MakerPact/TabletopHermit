@@ -22,6 +22,9 @@ function hexRound(q: number, r: number): { q: number; r: number } {
 
 /** Format a measurement rounded to 1 decimal place without trailing zeros. */
 function formatMeasure(value: number): string {
+  if (!Number.isFinite(value)) {
+    return '0';
+  }
   const rounded = Math.round(value * 10) / 10;
   return String(rounded || 0);
 }
@@ -37,7 +40,7 @@ export function snapToGrid(
   mode: 'corner' | 'center',
 ): { x: number; y: number } {
   const size = grid.size;
-  if (size <= 0) {
+  if (!Number.isFinite(size) || size <= 0) {
     return { x, y };
   }
 
@@ -79,8 +82,9 @@ export function measureGridDistance(
   grid: GridSettings,
 ): { pixels: number; cells: number; units: number; label: string } {
   const pixels = Math.hypot(b.x - a.x, b.y - a.y);
-  const cells = grid.size > 0 ? pixels / grid.size : 0;
-  const units = cells * grid.unitsPerCell;
+  const validSize = Number.isFinite(grid.size) && grid.size > 0;
+  const cells = validSize ? pixels / grid.size : 0;
+  const units = Number.isFinite(grid.unitsPerCell) ? cells * grid.unitsPerCell : 0;
   const label = `${formatMeasure(units)} ${grid.unitLabel} (${formatMeasure(cells)} cells)`;
   return { pixels, cells, units, label };
 }

@@ -37,6 +37,36 @@ describe('camera math', () => {
     expect(panned).toEqual({ x: -20, y: 35, scale: 1.5 });
     expect(vp).toEqual({ x: 10, y: 20, scale: 1.5 });
   });
+
+  it('handles degenerate zoom factors and invalid vp.scale without NaN or Infinity', () => {
+    const base = { x: 120, y: -40, scale: 1.5 };
+    for (const factor of [0, -2, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      const result = zoomAtPoint(base, 300, 200, factor);
+      expect(Number.isFinite(result.x)).toBe(true);
+      expect(Number.isFinite(result.y)).toBe(true);
+      expect(Number.isFinite(result.scale)).toBe(true);
+      expect(result.scale).toBeGreaterThanOrEqual(MIN_SCALE);
+      expect(result.scale).toBeLessThanOrEqual(MAX_SCALE);
+    }
+
+    expect(zoomAtPoint(base, 300, 200, Number.NaN).scale).toBe(1.5);
+    expect(zoomAtPoint(base, 300, 200, Number.POSITIVE_INFINITY).scale).toBe(MAX_SCALE);
+    expect(zoomAtPoint(base, 300, 200, 0).scale).toBe(MIN_SCALE);
+    expect(zoomAtPoint(base, 300, 200, -5).scale).toBe(MIN_SCALE);
+    expect(zoomAtPoint(base, 300, 200, Number.NEGATIVE_INFINITY).scale).toBe(MIN_SCALE);
+
+    const zeroScaleVp = { x: 50, y: -20, scale: 0 };
+    const worldFromZero = screenToWorld(150, 80, zeroScaleVp);
+    expect(Number.isFinite(worldFromZero.x)).toBe(true);
+    expect(Number.isFinite(worldFromZero.y)).toBe(true);
+
+    const zoomedFromZero = zoomAtPoint(zeroScaleVp, 150, 80, 1.5);
+    expect(Number.isFinite(zoomedFromZero.x)).toBe(true);
+    expect(Number.isFinite(zoomedFromZero.y)).toBe(true);
+    expect(Number.isFinite(zoomedFromZero.scale)).toBe(true);
+    expect(zoomedFromZero.scale).toBeGreaterThanOrEqual(MIN_SCALE);
+    expect(zoomedFromZero.scale).toBeLessThanOrEqual(MAX_SCALE);
+  });
 });
 
 describe('grid math', () => {
@@ -82,5 +112,21 @@ describe('grid math', () => {
     const zero = measureGridDistance({ x: 10, y: 10 }, { x: 10, y: 10 }, sq);
     expect(zero.pixels).toBe(0);
     expect(zero.label).toBe('0 ft (0 cells)');
+  });
+
+  it('guards snapToGrid and measureGridDistance against zero or non-finite grid size', () => {
+    for (const badSize of [0, -10, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const badGrid = { ...sq, size: badSize };
+      expect(snapToGrid(73, 128, badGrid, 'corner')).toEqual({ x: 73, y: 128 });
+      expect(snapToGrid(73, 128, { ...badGrid, type: 'hex' }, 'center')).toEqual({ x: 73, y: 128 });
+
+      const dist = measureGridDistance({ x: 0, y: 0 }, { x: 30, y: 40 }, badGrid);
+      expect(dist.pixels).toBe(50);
+      expect(Number.isNaN(dist.cells)).toBe(false);
+      expect(Number.isNaN(dist.units)).toBe(false);
+      expect(dist.cells).toBe(0);
+      expect(dist.units).toBe(0);
+      expect(dist.label).toBe('0 ft (0 cells)');
+    }
   });
 });
