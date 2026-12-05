@@ -1,0 +1,17 @@
+{
+  "name": "Tabletop Hermit",
+  "short_name": "Hermit",
+  "description": "Offline-first solo TTRPG virtual tabletop, Mythic-style oracle, PDF reader, and voice journal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#313338",
+  "theme_color": "#313338",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
