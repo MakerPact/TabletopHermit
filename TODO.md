@@ -9,7 +9,7 @@
 - `npx vitest run` runs all tests.
 
 ## Plan 1 — Core Canvas, Layers, Grid, Drawing, Storage & PWA
-- [ ] Task 1: Scaffold (Vite/React/TS/PWA/Vitest) + CampaignDocument schema
+- [x] Task 1: Scaffold (Vite/React/TS/PWA/Vitest) + CampaignDocument schema
 - [ ] Task 2: IndexedDB blob store + `.hermit` archive
 - [ ] Task 3: Camera / grid / ruler engines
 - [ ] Task 4: Drawing engine + `useCanvasDrag`
