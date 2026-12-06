@@ -13,7 +13,7 @@
 - [x] Task 2: IndexedDB blob store + `.hermit` archive
 - [x] Task 3: Camera / grid / ruler engines
 - [x] Task 4: Drawing engine + `useCanvasDrag`
-- [ ] Task 5: Zustand campaign store (undo/redo, locks, autosave)
+- [x] Task 5: Zustand campaign store (undo/redo, locks, autosave)
 - [ ] Task 6: Themes + collapsible shell + panels
 - [ ] Task 7: Canvas viewport, sticky notes, hotkeys, PWA build
 
