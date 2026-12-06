@@ -12,7 +12,7 @@
 - [x] Task 1: Scaffold (Vite/React/TS/PWA/Vitest) + CampaignDocument schema
 - [x] Task 2: IndexedDB blob store + `.hermit` archive
 - [x] Task 3: Camera / grid / ruler engines
-- [ ] Task 4: Drawing engine + `useCanvasDrag`
+- [x] Task 4: Drawing engine + `useCanvasDrag`
 - [ ] Task 5: Zustand campaign store (undo/redo, locks, autosave)
 - [ ] Task 6: Themes + collapsible shell + panels
 - [ ] Task 7: Canvas viewport, sticky notes, hotkeys, PWA build
