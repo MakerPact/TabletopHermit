@@ -102,6 +102,48 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
   });
 }
 
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.has(key) ? store.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+}
+
+for (const storageKey of ['localStorage', 'sessionStorage'] as const) {
+  if (typeof globalThis[storageKey] === 'undefined') {
+    const fallback = createMemoryStorage();
+    Object.defineProperty(globalThis, storageKey, {
+      value: fallback,
+      writable: true,
+      configurable: true,
+    });
+  }
+  if (typeof window !== 'undefined' && typeof window[storageKey] === 'undefined') {
+    Object.defineProperty(window, storageKey, {
+      value: globalThis[storageKey],
+      writable: true,
+      configurable: true,
+    });
+  }
+}
+
 afterEach(() => {
   cleanup();
 });
