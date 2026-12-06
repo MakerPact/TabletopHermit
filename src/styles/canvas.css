@@ -1,0 +1,253 @@
+/* Infinite Canvas Viewport, tabletop surface presets, and Sticky Note styling. */
+
+.th-canvas-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background-color: var(--bg-primary);
+}
+
+.th-canvas-surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-color: #16181d;
+}
+
+.th-canvas-surface[data-surface='dark-room'] {
+  background-color: #14161b;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.th-canvas-surface[data-surface='wood'] {
+  background-color: #3d281b;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 35%, rgba(12, 7, 4, 0.55) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 210, 160, 0.03) 0px,
+      rgba(255, 210, 160, 0.03) 2px,
+      transparent 2px,
+      transparent 18px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      #4a3121 0px,
+      #4a3121 88px,
+      #332116 88px,
+      #332116 90px,
+      #543826 90px,
+      #543826 178px,
+      #2d1c12 178px,
+      #2d1c12 180px
+    );
+}
+
+.th-canvas-surface[data-surface='felt'] {
+  background-color: #14422b;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(45, 130, 86, 0.35) 0%, rgba(10, 34, 22, 0.72) 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.06) 0px,
+      rgba(0, 0, 0, 0.06) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+.th-canvas-surface[data-surface='plain'] {
+  background-color: var(--bg-primary);
+  background-image: none;
+}
+
+.th-canvas-grid,
+.th-canvas-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.th-canvas-grid {
+  z-index: 1;
+}
+
+.th-canvas-drawing {
+  z-index: 2;
+}
+
+.th-canvas-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.th-canvas-text-prompt {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  min-width: 160px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 2px solid var(--accent);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+/* Sticky Notes */
+.th-sticky-note {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.24);
+  box-shadow: var(--shadow-md);
+  color: #1e2024;
+  overflow: hidden;
+}
+
+.th-sticky-note.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.th-sticky-note.is-locked {
+  border-style: dashed;
+}
+
+.th-sticky-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  background-color: rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.th-sticky-header:active {
+  cursor: grabbing;
+}
+
+.th-sticky-note.is-locked .th-sticky-header {
+  cursor: default;
+}
+
+.th-sticky-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.th-sticky-swatch {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.th-sticky-swatch.is-active {
+  outline: 2px solid #1e2024;
+  outline-offset: 1px;
+}
+
+.th-sticky-swatch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.th-sticky-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.th-sticky-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(30, 32, 36, 0.72);
+}
+
+.th-sticky-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e2024;
+  cursor: pointer;
+}
+
+.th-sticky-delete:hover {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.th-sticky-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 8px 10px 18px;
+  color: #1e2024;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  user-select: text;
+}
+
+.th-sticky-textarea::placeholder {
+  color: rgba(30, 32, 36, 0.55);
+}
+
+.th-sticky-resize {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  opacity: 0.55;
+  background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.45) 50%);
+  border-bottom-right-radius: 4px;
+}
+
+.th-sticky-resize:hover {
+  opacity: 0.9;
+}

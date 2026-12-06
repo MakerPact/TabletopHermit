@@ -1,5 +1,18 @@
 # Virtual Tabletop
 
+## v2 (In Development)
+
+Tabletop Hermit v2 is an offline-first PWA built with React, TypeScript, Vite, Zustand, and IndexedDB.
+
+```bash
+npm install
+npm run dev    # Start Vite dev server
+npm run build  # Build production bundle + PWA service worker into dist/
+npm test       # Run Vitest test suite
+```
+
+---
+
 A local-only, browser-based virtual tabletop simulator designed for solo TTRPG play. This application allows you to create an "endless" digital tabletop where you can manage maps, tokens, PDF rulebooks, character sheets, and more, all within your web browser.
 
 ## Features
