@@ -48,3 +48,8 @@ Meaning/name tables must be ORIGINAL, evocative word lists (do not copy Mythic's
 - Work on branch `v2-remake` only. Commit after each task with the plan's commit message. Never push. Never touch `main`/tag `v1-legacy`.
 - Commands needing network or writing outside the sandbox (npm install, git): run with the shell tool's bypass-sandbox option enabled; the user has approved all commands for this build.
 - Keep `legacy/` (archived v1 source) untouched after Plan 1 Task 1. Don't delete `images/dice`, `Trav2022CharSheet.pdf`, `map.jpg`, `token.jpg`, `table_default.png` from the repo root.
+
+## R7. Interface notes from completed tasks
+- useCanvasDrag(opts): onMove/onEnd receive CUMULATIVE world dx,dy since pointerdown (screen delta / scale), not incremental. Consumers apply them to the item position captured at drag start (use onStart to capture).
+- snapToGrid(x,y,grid,mode) always snaps; callers check grid.snap themselves.
+- Reviewers cannot run shell commands without BypassSandbox=true.
