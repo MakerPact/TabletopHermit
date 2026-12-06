@@ -14,7 +14,7 @@
 - [x] Task 3: Camera / grid / ruler engines
 - [x] Task 4: Drawing engine + `useCanvasDrag`
 - [x] Task 5: Zustand campaign store (undo/redo, locks, autosave)
-- [ ] Task 6: Themes + collapsible shell + panels
+- [x] Task 6: Themes + collapsible shell + panels
 - [ ] Task 7: Canvas viewport, sticky notes, hotkeys, PWA build
 
 ## Plan 2 — Assets: PDFs, Maps/Tokens, Character Sheets, Card Decks
