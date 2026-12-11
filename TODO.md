@@ -24,7 +24,7 @@
 
 ## Plan 2 — Assets: PDFs, Maps/Tokens, Character Sheets, Card Decks
 - [x] Task 1: Blob URL cache, offline pdf.js runtime, image/token assets
-- [ ] Task 2: Multi-PDF windows (bookmarks, pop-out, lock-as-map)
+- [x] Task 2: Multi-PDF windows (bookmarks, pop-out, lock-as-map)
 - [ ] Task 3: Interactive character sheets
 - [ ] Task 4: Card deck engine (+ 54-card preset)
 - [ ] Task 5: Deck UI, lightbox, tabletop assets layer
