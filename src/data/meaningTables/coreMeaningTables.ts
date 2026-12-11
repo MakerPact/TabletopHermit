@@ -1,0 +1,53 @@
+import type { RollableTable } from '../../types/campaign';
+import { makeD100Table } from './helpers';
+
+export const CORE_MEANING_TABLES: readonly RollableTable[] = [
+  makeD100Table('meaning-actions-1', 'Actions 1', 'Core', [
+    'Abandon', 'Accelerate', 'Acquire', 'Adapt', 'Ambush', 'Amplify', 'Anchor', 'Announce', 'Appease', 'Ascend',
+    'Assemble', 'Assess', 'Banish', 'Bargain', 'Barricade', 'Beckon', 'Betray', 'Bind', 'Blight', 'Bolster',
+    'Breach', 'Bribe', 'Broadcast', 'Bury', 'Capture', 'Carve', 'Challenge', 'Channel', 'Claim', 'Cleanse',
+    'Collapse', 'Command', 'Conceal', 'Confront', 'Conjure', 'Connect', 'Conspire', 'Consume', 'Contain', 'Corrupt',
+    'Craft', 'Cripple', 'Cross', 'Crush', 'Deceive', 'Decode', 'Defend', 'Defy', 'Delay', 'Deliver',
+    'Dismantle', 'Disperse', 'Disrupt', 'Divert', 'Drain', 'Elevate', 'Embrace', 'Endure', 'Enforce', 'Entangle',
+    'Escape', 'Escort', 'Evade', 'Excavate', 'Exile', 'Expand', 'Exploit', 'Expose', 'Extract', 'Falter',
+    'Feign', 'Forge', 'Fortify', 'Fracture', 'Gather', 'Guard', 'Guide', 'Halt', 'Harvest', 'Haunt',
+    'Heal', 'Hinder', 'Hunt', 'Ignite', 'Illuminate', 'Imitate', 'Imprison', 'Incite', 'Infiltrate', 'Inherit',
+    'Inspect', 'Intercept', 'Intervene', 'Isolate', 'Kindle', 'Lure', 'Mend', 'Navigate', 'Negotiate', 'Overthrow',
+  ]),
+  makeD100Table('meaning-actions-2', 'Actions 2', 'Core', [
+    'Alliance', 'Ambition', 'Anchorhold', 'Anomaly', 'Archive', 'Artifact', 'Asylum', 'Authority', 'Balance', 'Banner',
+    'Bargaining', 'Barrier', 'Beacon', 'Betrayal', 'Birthright', 'Blame', 'Blessing', 'Bloodline', 'Border', 'Bounty',
+    'Burden', 'Calamity', 'Cargo', 'Cause', 'Ceremony', 'Chains', 'Cipher', 'Claimant', 'Clue', 'Coalition',
+    'Commandment', 'Commerce', 'Compass', 'Compromise', 'Conduit', 'Conflict', 'Conquest', 'Conspiracy', 'Contract', 'Covenant',
+    'Creed', 'Crisis', 'Crown', 'Curse', 'Danger', 'Debt', 'Decoy', 'Decree', 'Defeat', 'Desire',
+    'Destiny', 'Device', 'Dilemma', 'Discovery', 'Disease', 'Disguise', 'Dispute', 'Dominion', 'Dread', 'Duty',
+    'Echo', 'Edict', 'Element', 'Emblem', 'Empire', 'Enigma', 'Enterprise', 'Envoy', 'Equilibrium', 'Evidence',
+    'Exilehood', 'Expedition', 'Faction', 'Faith', 'Famine', 'Fate', 'Favor', 'Fear', 'Feud', 'Fortune',
+    'Foundation', 'Fragment', 'Freedom', 'Frontier', 'Fury', 'Gamble', 'Gate', 'Glamour', 'Glory', 'Grief',
+    'Grudge', 'Harbor', 'Harmony', 'Hazard', 'Heirloom', 'Heresy', 'Heritage', 'Hollow', 'Honor', 'Horizon',
+  ]),
+  makeD100Table('meaning-descriptions-1', 'Descriptions 1', 'Core', [
+    'Abrasive', 'Abrupt', 'Abyssal', 'Acrid', 'Adorned', 'Aged', 'Agitated', 'Aloof', 'Amber', 'Ancient',
+    'Angular', 'Anxious', 'Archaic', 'Arid', 'Ashen', 'Austere', 'Balanced', 'Barren', 'Battered', 'Bitter',
+    'Bleak', 'Blinding', 'Bloated', 'Bold', 'Brash', 'Brittle', 'Brooding', 'Brutal', 'Burnished', 'Calm',
+    'Candid', 'Caustic', 'Cautious', 'Chaotic', 'Charred', 'Chilled', 'Clandestine', 'Clinical', 'Coarse', 'Cold',
+    'Colossal', 'Compact', 'Complex', 'Corroded', 'Cracked', 'Cramped', 'Crimson', 'Crooked', 'Cryptic', 'Cunning',
+    'Damp', 'Daring', 'Darkened', 'Dazzling', 'Decayed', 'Defiant', 'Delicate', 'Dense', 'Desolate', 'Devout',
+    'Dim', 'Dire', 'Distant', 'Distorted', 'Dormant', 'Drab', 'Dreadful', 'Dreary', 'Dry', 'Dull',
+    'Eager', 'Earthy', 'Eerie', 'Elaborate', 'Eldritch', 'Elegant', 'Elusive', 'Emberlit', 'Empty', 'Enigmatic',
+    'Eroded', 'Ethereal', 'Exotic', 'Faded', 'Faint', 'Fanatical', 'Feral', 'Festering', 'Feverish', 'Fierce',
+    'Filthy', 'Fine', 'Flawed', 'Fleeting', 'Flimsy', 'Flooded', 'Flowing', 'Foggy', 'Forbidding', 'Fragile',
+  ]),
+  makeD100Table('meaning-descriptions-2', 'Descriptions 2', 'Core', [
+    'Aura', 'Backdrop', 'Balance', 'Bearing', 'Beauty', 'Behavior', 'Blemish', 'Border', 'Breath', 'Brilliance',
+    'Cadence', 'Canopy', 'Cavity', 'Center', 'Character', 'Clarity', 'Climate', 'Cluster', 'Color', 'Complexity',
+    'Condition', 'Contour', 'Contrast', 'Core', 'Craft', 'Crest', 'Current', 'Custom', 'Decay', 'Density',
+    'Depth', 'Design', 'Detail', 'Direction', 'Discord', 'Distance', 'Domain', 'Draft', 'Drain', 'Drift',
+    'Duration', 'Echoes', 'Edge', 'Effect', 'Elegance', 'Emanation', 'Energy', 'Essence', 'Etching', 'Expanse',
+    'Exterior', 'Fabric', 'Facade', 'Facet', 'Feature', 'Feeling', 'Finish', 'Fissure', 'Flavor', 'Flow',
+    'Focus', 'Foliage', 'Force', 'Form', 'Foundation', 'Fragrance', 'Frame', 'Frequency', 'Front', 'Frost',
+    'Fume', 'Function', 'Gaze', 'Gesture', 'Glare', 'Gleam', 'Gloom', 'Glow', 'Grain', 'Grandeur',
+    'Gravity', 'Grip', 'Ground', 'Growth', 'Habit', 'Halo', 'Harmonic', 'Haze', 'Heart', 'Heat',
+    'Height', 'Hue', 'Hum', 'Husk', 'Identity', 'Illusion', 'Image', 'Impact', 'Imprint', 'Impulse',
+  ]),
+];
