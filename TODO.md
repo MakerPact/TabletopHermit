@@ -2,11 +2,11 @@
 
 > Live checklist for Tabletop Hermit v2 on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
 > Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
-> Last updated: 2026-12-10 23:08 (v2.0 Merged to `main` — All Plans 1–4, Excalidraw Canvas Upgrade, Launchers & Verification Complete)
+> Last updated: 2026-12-10 23:49 (v2.0 + 3D Dice Tray & Configurable Modular Character Sheet Builder Complete on `main`)
 
-## Status: v2.0 Complete & Merged to `main`
+## Status: v2.0+ Complete on `main`
 - **Branch:** `main` (v1 preserved at tag `v1-legacy` and in `legacy/`)
-- **Automated Tests:** 24/24 test files, **98/98 tests passing** (`npx vitest run`)
+- **Automated Tests:** 25/25 test files, **101/101 tests passing** (`npx vitest run`)
 - **TypeScript:** 0 errors (`npx tsc --noEmit`)
 - **Offline PWA Build:** `npm run build` clean (`dist/sw.js`, `dist/manifest.webmanifest`, zero external CDN URLs)
 
@@ -50,11 +50,14 @@
 - [x] Task 4: Mic recorder controller + audio clips (`973b98a`)
 - [x] Task 5: Voice recorder UI, full shell assembly, README (`fa74bac`)
 
-### Final Review, Launchers, Canvas Upgrade & Verification
+### Final Review, Launchers, Canvas Upgrade, 3D Dice Tray & Modular Sheets
 - [x] Whole-branch review + fixes (`929ca9e` — fixed undefined CSS theme tokens across Plan 2/4 UI, hardened archive schema validation & manifest parsing, added WAI-ARIA tab focus & CampaignManager busy guard, added full-campaign `.hermit` round-trip test)
 - [x] 1-click cross-platform launchers (`launch.sh`, `launch.bat`, `npm start`) + easy-start `README.md` (`1f5d034`)
 - [x] Excalidraw-style canvas upgrade (`e21aa2d` — 8-handle shape/group resizing, marquee box multi-select, Arrow & Diamond shapes, Fill toggle, quadratic-smoothed freehand pen, 10 Z-levels preset + Up/Down Z-order controls)
-- [x] Final verification (98/98 tests, `tsc --noEmit`, `vite build`, offline PWA check)
+- [x] Playtest UI polish (`3668cc6` — Oracle live `[Yes/No]` odds brackets & button overflow fix, Dice `+/-` layout fix & Clear button, Canvas Text font selector, Journal Chaos Factor selector + Scene Check & Beat bar)
+- [x] Offline 3D-Style Felt Dice Tray (`DiceTray.tsx` — tumbling polyhedral dice with crit max/min glow, inline & pop-out floating box modes, Web Audio wooden dice clatter sound + mute toggle)
+- [x] Configurable Modular Character Sheet Builder (`modularSheets.ts`, `ModularSheetBuilder.tsx` — inspired by Character Sheet Online, Fari, and Quest Portal: 4 starter templates [OSR/5e, Traveller, Ironsworn, Blank], 6 reorderable block types [Stats, Resource Bars, Pips, Skills/Roll Macros with `#STAT` variable linking, Inventory with auto weight, Notes], Edit/Play modes, Split-View, JSON template export/import, and full `.hermit` archive save/restore)
+- [x] Final verification (101/101 tests, `tsc --noEmit`, `vite build`, offline PWA check)
 - [x] Merged `v2-remake` → `main`
 
 ---
@@ -77,8 +80,6 @@
 - [ ] **Undo Snapshot Hygiene:** Exclude `updatedAt` and `zCounter` from undo/redo snapshot diffs so undoing doesn't revert timestamps or z-order counters.
 
 ### Future Feature Ideas (v2.1+)
-- [ ] **Optional 3D Dice Tray Box:** Toggleable offline 3D tumbling dice box overlay for tactile visual rolls alongside the instant roller.
-- [ ] **Built-In Modular Character Sheet Templates:** Add system-agnostic built-in sheet templates (e.g., OSR, Traveller, Ironsworn/Starforged, Blank Cards) alongside the existing PDF/image overlay character sheet builder.
 - [ ] **Native Desktop Binaries (Tauri v2):** Wrap static `dist/` in Tauri v2 to distribute `.AppImage` (Bazzite) and `.exe` (Windows 10/11) with zero source changes.
 - [ ] **Fog of War Layer:** Paintable/revealable fog mask on top of maps and locked PDF dungeons.
 - [ ] **Offline Ambient Soundboard:** Loopable local audio tracks (tavern, rain, dungeon ambience) stored as SHA-256 blobs alongside Voice Journal clips.

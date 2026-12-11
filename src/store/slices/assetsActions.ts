@@ -16,7 +16,9 @@ import type {
   DrawnCard,
   ImageTableAsset,
   LayerId,
+  ModularCharacterSheet,
   PdfTableAsset,
+  SheetBlock,
   SheetField,
   TableAsset,
 } from '../../types/campaign';
@@ -99,6 +101,13 @@ export interface AssetsActions {
   returnDrawnCard: (drawnCardId: string, position?: 'top' | 'bottom' | 'shuffle') => void;
   recallDeck: (deckId: string) => void;
   deleteDeck: (deckId: string) => void;
+  addModularSheet: (sheet: ModularCharacterSheet) => string;
+  updateModularSheet: (id: string, patch: Partial<Omit<ModularCharacterSheet, 'id'>>) => void;
+  deleteModularSheet: (id: string) => void;
+  addModularBlock: (sheetId: string, block: SheetBlock) => void;
+  updateModularBlock: (sheetId: string, blockId: string, updater: (block: SheetBlock) => SheetBlock) => void;
+  moveModularBlock: (sheetId: string, blockId: string, direction: 'up' | 'down') => void;
+  deleteModularBlock: (sheetId: string, blockId: string) => void;
 }
 
 let assetIdSeq = 0;
@@ -528,6 +537,75 @@ export function createAssetsActions<TState>(helpers: StoreHelpers<TState>): Asse
       mutateCampaign((draft) => {
         draft.decks = draft.decks.filter((d) => d.id !== deckId);
         draft.drawnCards = draft.drawnCards.filter((c) => c.deckId !== deckId);
+      });
+    },
+
+    addModularSheet: (sheet) => {
+      const cloned = structuredClone(sheet);
+      mutateCampaign((draft) => {
+        if (!draft.modularSheets) draft.modularSheets = [];
+        draft.modularSheets.push(cloned);
+      });
+      return cloned.id;
+    },
+
+    updateModularSheet: (id, patch) => {
+      mutateCampaign((draft) => {
+        const list = draft.modularSheets;
+        if (!list) return;
+        const target = list.find((s) => s.id === id);
+        if (!target) return;
+        Object.assign(target, patch, { updatedAt: Date.now() });
+      });
+    },
+
+    deleteModularSheet: (id) => {
+      mutateCampaign((draft) => {
+        if (!draft.modularSheets) return;
+        draft.modularSheets = draft.modularSheets.filter((s) => s.id !== id);
+      });
+    },
+
+    addModularBlock: (sheetId, block) => {
+      mutateCampaign((draft) => {
+        const target = draft.modularSheets?.find((s) => s.id === sheetId);
+        if (!target) return;
+        target.blocks.push(structuredClone(block));
+        target.updatedAt = Date.now();
+      });
+    },
+
+    updateModularBlock: (sheetId, blockId, updater) => {
+      mutateCampaign((draft) => {
+        const target = draft.modularSheets?.find((s) => s.id === sheetId);
+        if (!target) return;
+        const idx = target.blocks.findIndex((b) => b.id === blockId);
+        if (idx === -1) return;
+        target.blocks[idx] = updater(structuredClone(target.blocks[idx]!));
+        target.updatedAt = Date.now();
+      });
+    },
+
+    moveModularBlock: (sheetId, blockId, direction) => {
+      mutateCampaign((draft) => {
+        const target = draft.modularSheets?.find((s) => s.id === sheetId);
+        if (!target) return;
+        const idx = target.blocks.findIndex((b) => b.id === blockId);
+        if (idx === -1) return;
+        const nextIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (nextIdx < 0 || nextIdx >= target.blocks.length) return;
+        const [moved] = target.blocks.splice(idx, 1);
+        target.blocks.splice(nextIdx, 0, moved!);
+        target.updatedAt = Date.now();
+      });
+    },
+
+    deleteModularBlock: (sheetId, blockId) => {
+      mutateCampaign((draft) => {
+        const target = draft.modularSheets?.find((s) => s.id === sheetId);
+        if (!target) return;
+        target.blocks = target.blocks.filter((b) => b.id !== blockId);
+        target.updatedAt = Date.now();
       });
     },
   };

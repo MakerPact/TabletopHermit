@@ -209,6 +209,62 @@ export interface CharacterSheet {
   fields: SheetField[];
 }
 
+export interface SheetStatItem {
+  id: string;
+  key: string;
+  label: string;
+  value: number;
+  modifier?: number;
+  rollFormula?: string;
+}
+
+export interface SheetTrackerItem {
+  id: string;
+  label: string;
+  current: number;
+  max: number;
+  color?: string;
+}
+
+export interface SheetPipItem {
+  id: string;
+  label: string;
+  checked: number;
+  max: number;
+}
+
+export interface SheetSkillItem {
+  id: string;
+  label: string;
+  bonus: string;
+  formula: string;
+}
+
+export interface SheetInventoryItem {
+  id: string;
+  name: string;
+  qty: number;
+  weight: number;
+  notes?: string;
+}
+
+export type SheetBlock =
+  | { id: string; type: 'stats'; title: string; items: SheetStatItem[] }
+  | { id: string; type: 'trackers'; title: string; items: SheetTrackerItem[] }
+  | { id: string; type: 'pips'; title: string; items: SheetPipItem[] }
+  | { id: string; type: 'skills'; title: string; items: SheetSkillItem[] }
+  | { id: string; type: 'inventory'; title: string; items: SheetInventoryItem[] }
+  | { id: string; type: 'notes'; title: string; content: string };
+
+export interface ModularCharacterSheet {
+  id: EntityId;
+  name: string;
+  system: string;
+  subtitle?: string;
+  blocks: SheetBlock[];
+  updatedAt: number;
+}
+
 export interface CardDefinition {
   id: EntityId;
   name: string;
@@ -426,6 +482,7 @@ export interface CampaignDocument {
   stickyNotes: StickyNote[];
   assets: TableAsset[];
   characterSheets: CharacterSheet[];
+  modularSheets?: ModularCharacterSheet[];
   activeCharacterSheetId: string | null;
   sheetMode: 'edit' | 'play';
   decks: CardDeck[];

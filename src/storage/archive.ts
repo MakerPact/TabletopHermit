@@ -125,6 +125,9 @@ function validateCampaignDocument(raw: unknown): CampaignDocument {
 
   validateBlobRefItems(raw.assets, 'assets', (a) => isNonEmptyString(a.blobHash));
   validateBlobRefItems(raw.characterSheets, 'characterSheets', (s) => isNonEmptyString(s.blobHash));
+  if (raw.modularSheets !== undefined) {
+    assertArray(raw.modularSheets, 'Invalid campaign schema: modularSheets must be an array');
+  }
   validateBlobRefItems(
     raw.decks,
     'decks',

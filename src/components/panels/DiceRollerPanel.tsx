@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
-import { BookmarkPlus, Dices, RotateCcw, Trash2 } from 'lucide-react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { BookmarkPlus, Dices, ExternalLink, RotateCcw, Trash2 } from 'lucide-react';
+import { DiceTray } from '../DiceTray';
 import d4Svg from '../../assets/dice/d4.svg';
 import d6Svg from '../../assets/dice/d6.svg';
 import d8Svg from '../../assets/dice/d8.svg';
@@ -56,6 +57,8 @@ export function DiceRollerPanel() {
   const [rollLabel, setRollLabel] = useState('');
   const [presetName, setPresetName] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [showTray, setShowTray] = useState(true);
+  const [floatingTray, setFloatingTray] = useState(false);
 
   const executeRoll = (expr: string, label?: string) => {
     const result = evaluateDiceNotation(expr);
@@ -120,8 +123,59 @@ export function DiceRollerPanel() {
   const poolFormula = formatDicePool(pool);
   const latestRoll = history[0] ?? null;
 
+  const trayDice = useMemo(() => {
+    if (!latestRoll) return [];
+    return latestRoll.breakdown.flatMap((term) =>
+      term.rolls.map((value) => ({ sides: term.sides, value })),
+    );
+  }, [latestRoll]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {/* Dice Tray Controls + Felt Tray */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+        <button
+          type="button"
+          className="th-btn"
+          aria-pressed={showTray}
+          onClick={() => setShowTray((v) => !v)}
+          style={{ flex: 1 }}
+        >
+          <Dices size={14} aria-hidden="true" />
+          <span>{showTray ? 'Hide 3D Tray' : 'Show 3D Tray'}</span>
+        </button>
+        {showTray && (
+          <button
+            type="button"
+            className="th-btn"
+            aria-pressed={floatingTray}
+            title={floatingTray ? 'Dock tray back into sidebar' : 'Pop out tray as floating box'}
+            onClick={() => setFloatingTray((v) => !v)}
+          >
+            <ExternalLink size={13} aria-hidden="true" />
+            <span>{floatingTray ? 'Dock' : 'Pop-Out'}</span>
+          </button>
+        )}
+      </div>
+
+      {showTray && (
+        <DiceTray
+          rollId={latestRoll?.id ?? null}
+          dice={trayDice}
+          total={latestRoll?.total ?? null}
+          notation={latestRoll?.notation ?? null}
+          floating={floatingTray}
+          onRollAgain={
+            latestRoll
+              ? () => executeRoll(latestRoll.notation, latestRoll.label)
+              : poolFormula
+                ? handleRollPool
+                : undefined
+          }
+          onClose={floatingTray ? () => setFloatingTray(false) : undefined}
+        />
+      )}
+
       {/* Graphical Dice Grid */}
       <section aria-label="Graphical dice selector">
         <div

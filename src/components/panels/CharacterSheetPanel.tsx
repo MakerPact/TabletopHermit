@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { FilePlus2, Trash2 } from 'lucide-react';
 import { putBlob } from '../../storage/blobStore';
 import { useCampaignStore } from '../../store/useCampaignStore';
+import { ModularSheetBuilder } from './ModularSheetBuilder';
 
 export interface CharacterSheetPanelProps {
   selectedFieldId?: string | null;
@@ -28,6 +29,7 @@ export function CharacterSheetPanel({
   const updateSheetField = useCampaignStore((s) => s.updateSheetField);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [sheetSubTab, setSheetSubTab] = useState<'modular' | 'overlay'>('modular');
   const [pdfPage, setPdfPage] = useState(1);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -75,7 +77,34 @@ export function CharacterSheetPanel({
         <h3>Character Sheets</h3>
       </div>
 
-      <div className="th-control-row">
+      <div
+        role="group"
+        aria-label="Character sheet mode"
+        style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginBottom: 8 }}
+      >
+        <button
+          type="button"
+          className="th-btn"
+          aria-pressed={sheetSubTab === 'modular'}
+          onClick={() => setSheetSubTab('modular')}
+        >
+          Modular Builder
+        </button>
+        <button
+          type="button"
+          className="th-btn"
+          aria-pressed={sheetSubTab === 'overlay'}
+          onClick={() => setSheetSubTab('overlay')}
+        >
+          PDF / Image Overlay
+        </button>
+      </div>
+
+      {sheetSubTab === 'modular' ? (
+        <ModularSheetBuilder />
+      ) : (
+        <>
+          <div className="th-control-row">
         <button
           type="button"
           className="th-btn th-btn-primary"
@@ -213,6 +242,8 @@ export function CharacterSheetPanel({
         </>
       ) : (
         <p className="th-muted-text">Upload a PNG/JPG or PDF page to overlay editable fields.</p>
+      )}
+        </>
       )}
     </section>
   );
