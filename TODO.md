@@ -23,7 +23,7 @@
 - [x] Task 7: Canvas viewport, sticky notes, hotkeys, PWA build (`97cc4af`, reviewed)
 
 ## Plan 2 — Assets: PDFs, Maps/Tokens, Character Sheets, Card Decks
-- [ ] Task 1: Blob URL cache, offline pdf.js runtime, image/token assets
+- [x] Task 1: Blob URL cache, offline pdf.js runtime, image/token assets
 - [ ] Task 2: Multi-PDF windows (bookmarks, pop-out, lock-as-map)
 - [ ] Task 3: Interactive character sheets
 - [ ] Task 4: Card deck engine (+ 54-card preset)

@@ -20,10 +20,9 @@ import {
   translateDrawing,
 } from '../engine/drawing';
 import { measureGridDistance, snapToGrid } from '../engine/grid';
-import { getBlob } from '../storage/blobStore';
+import { useBlobUrl } from '../storage/blobUrlCache';
 import { useCampaignStore } from '../store/useCampaignStore';
 import type {
-  BlobHash,
   DrawingObject,
   GridSettings,
   Layer,
@@ -97,45 +96,6 @@ const SHIFTED_DIGITS: Record<string, string> = {
   '(': '9',
 };
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock']);
-
-function useLocalBlobUrl(blobHash: BlobHash | null | undefined): string | null {
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!blobHash) {
-      setUrl(null);
-      return;
-    }
-
-    let cancelled = false;
-    let objectUrl: string | null = null;
-
-    getBlob(blobHash)
-      .then((payload) => {
-        if (cancelled || !payload) {
-          if (!cancelled) setUrl(null);
-          return;
-        }
-        const blob = new Blob([new Uint8Array(payload.bytes)], {
-          type: payload.mimeType || 'application/octet-stream',
-        });
-        objectUrl = URL.createObjectURL(blob);
-        setUrl(objectUrl);
-      })
-      .catch(() => {
-        if (!cancelled) setUrl(null);
-      });
-
-    return () => {
-      cancelled = true;
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
-    };
-  }, [blobHash]);
-
-  return url;
-}
 
 function getViewportDimensions(el: HTMLElement | null): { width: number; height: number } {
   if (el) {
@@ -268,7 +228,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
   const [rulerSegment, setRulerSegment] = useState<RulerSegment | null>(null);
   const [textPrompt, setTextPrompt] = useState<TextPromptState | null>(null);
 
-  const customBgUrl = useLocalBlobUrl(campaign.background.blobHash);
+  const customBgUrl = useBlobUrl(campaign.background.blobHash);
 
   const layersById = useMemo(
     () => new Map(campaign.layers.map((layer) => [layer.id, layer])),
