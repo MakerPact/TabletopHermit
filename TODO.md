@@ -3,14 +3,14 @@
 > Live checklist for the autonomous build on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
 > Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
 > Method: subagent-driven development (implementer → spec/quality review per task → final whole-branch review).
-> Last updated: 2026-12-10 21:34 (Plan 1, Plan 2 & Plan 3 complete in Native mode)
+> Last updated: 2026-12-10 21:47 (Plans 1–4 complete in Native mode)
 
 ## Next Pickup Point (Resume Here)
-- **Start Plan 4 Task 1** (`docs/superpowers/plans/2026-12-05-plan-4-generators-story-journal-and-audio.md`) — 2×d100 name combiners + procedural generators, Progress Clocks & Trackers, Story Workspace + Auto-Log Journal, Mic Recorder + Audio Clips, Voice Recorder UI, full shell assembly, README — then Final whole-branch review.
+- **Final Whole-Branch Review & Fixes** on `v2-remake` — review all Plans 1–4 deliverables against `docs/superpowers/specs/2026-12-05-tabletop-hermit-v2-design.md` and `docs/superpowers/plans/00-cross-plan-rulings.md`, apply any polish/fixes, and run final verification.
 
 ## How to resume / try it
 - `npm install && npm run dev` → open the printed localhost URL. `npm run build && npm run preview` for the offline PWA build.
-- `npx vitest run` runs all tests (currently 17 files, 82/82 passing).
+- `npx vitest run` runs all tests (currently 22 files, 93/93 passing).
 
 ## Plan 1 — Core Canvas, Layers, Grid, Drawing, Storage & PWA
 - [x] Task 1: Scaffold (Vite/React/TS/PWA/Vitest) + CampaignDocument schema (`0a78225`, reviewed)
@@ -36,11 +36,11 @@
 - [x] Task 5: Meaning tables UI, favorites, custom import (`1afd386`)
 
 ## Plan 4 — Generators, Clocks, Story Journal, Mic Recorder
-- [ ] Task 1: 2×d100 name combiners + procedural generators
-- [ ] Task 2: Progress clocks & trackers
-- [ ] Task 3: Story workspace + auto-log journal
-- [ ] Task 4: Mic recorder controller + audio clips
-- [ ] Task 5: Voice recorder UI, full shell assembly, README
+- [x] Task 1: 2×d100 name combiners + procedural generators (`e0d0284`)
+- [x] Task 2: Progress clocks & trackers (`276cd94`)
+- [x] Task 3: Story workspace + auto-log journal (`143637a`)
+- [x] Task 4: Mic recorder controller + audio clips (`973b98a`)
+- [x] Task 5: Voice recorder UI, full shell assembly, README (`fa74bac`)
 
 ## Final
 - [ ] Whole-branch review + fixes
