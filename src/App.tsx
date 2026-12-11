@@ -1,6 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CanvasViewport } from './components/CanvasViewport';
-import { Shell } from './components/Shell';
+import { CardLightbox } from './components/CardLightbox';
+import { Shell, type RightPanelTab } from './components/Shell';
+import { TabletopAssetsLayer } from './components/TabletopAssetsLayer';
+import { CardDecksPanel } from './components/panels/CardDecksPanel';
+import { CharacterSheetPanel } from './components/panels/CharacterSheetPanel';
 import { listCampaigns, loadCampaign, saveCampaign } from './storage/blobStore';
 import { useCampaignStore } from './store/useCampaignStore';
 import { createDefaultCampaign } from './types/defaults';
@@ -30,6 +34,31 @@ function writeLastCampaignId(id: string): void {
 export function App() {
   const campaignId = useCampaignStore((s) => s.campaign.id);
   const [hasBooted, setHasBooted] = useState(false);
+  const [selectedSheetFieldId, setSelectedSheetFieldId] = useState<string | null>(null);
+  const [inspectedCard, setInspectedCard] = useState<{ imageUrl: string; title: string } | null>(
+    null,
+  );
+
+  const handleInspectCard = useCallback((imageUrl: string, title: string) => {
+    setInspectedCard({ imageUrl, title });
+  }, []);
+
+  const rightPanelTabs: RightPanelTab[] = useMemo(
+    () => [
+      { id: 'decks', label: 'Decks', render: () => <CardDecksPanel /> },
+      {
+        id: 'sheets',
+        label: 'Sheets',
+        render: () => (
+          <CharacterSheetPanel
+            selectedFieldId={selectedSheetFieldId}
+            onSelectField={setSelectedSheetFieldId}
+          />
+        ),
+      },
+    ],
+    [selectedSheetFieldId],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -105,8 +134,25 @@ export function App() {
   }, [hasBooted, campaignId]);
 
   return (
-    <Shell>
-      <CanvasViewport />
+    <Shell
+      rightPanelTabs={rightPanelTabs}
+      canvasOverlaySlot={
+        inspectedCard ? (
+          <CardLightbox
+            imageUrl={inspectedCard.imageUrl}
+            title={inspectedCard.title}
+            onClose={() => setInspectedCard(null)}
+          />
+        ) : null
+      }
+    >
+      <CanvasViewport>
+        <TabletopAssetsLayer
+          selectedSheetFieldId={selectedSheetFieldId}
+          onSelectSheetField={setSelectedSheetFieldId}
+          onInspectCard={handleInspectCard}
+        />
+      </CanvasViewport>
     </Shell>
   );
 }

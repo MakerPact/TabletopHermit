@@ -3,15 +3,14 @@
 > Live checklist for the autonomous build on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
 > Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
 > Method: subagent-driven development (implementer → spec/quality review per task → final whole-branch review).
-> Last updated: 2026-12-10 21:10 (resuming Plan 2 in Native mode)
+> Last updated: 2026-12-10 21:18 (Plan 1 & Plan 2 complete in Native mode)
 
 ## Next Pickup Point (Resume Here)
-- **Plan 2 (In Progress):** Implementing Plan 2 Tasks 1–5 (`docs/superpowers/plans/2026-12-05-plan-2-assets-pdfs-decks-sheets.md`) in Native mode.
-- **After Plan 2:** Proceed to Plan 3 → Plan 4 → Final whole-branch review.
+- **Start Plan 3 Task 1** (`docs/superpowers/plans/2026-12-05-plan-3-dice-mythic-oracle-and-tables.md`) — Dice engine + graphical roller panel, full Mythic-style Oracle (Chaos modes, Physical Dice, Weighted Threads/Characters, Progress Tracks, Keyed Scenes), and 49 offline Meaning Tables — then Plan 4 → Final whole-branch review.
 
 ## How to resume / try it
 - `npm install && npm run dev` → open the printed localhost URL. `npm run build && npm run preview` for the offline PWA build.
-- `npx vitest run` runs all tests (currently 7 files, 55/55 passing).
+- `npx vitest run` runs all tests (currently 12 files, 68/68 passing).
 
 ## Plan 1 — Core Canvas, Layers, Grid, Drawing, Storage & PWA
 - [x] Task 1: Scaffold (Vite/React/TS/PWA/Vitest) + CampaignDocument schema (`0a78225`, reviewed)
@@ -27,7 +26,7 @@
 - [x] Task 2: Multi-PDF windows (bookmarks, pop-out, lock-as-map)
 - [x] Task 3: Interactive character sheets
 - [x] Task 4: Card deck engine (+ 54-card preset)
-- [ ] Task 5: Deck UI, lightbox, tabletop assets layer
+- [x] Task 5: Deck UI, lightbox, tabletop assets layer
 
 ## Plan 3 — Dice, Mythic Oracle, 49 Meaning Tables
 - [ ] Task 1: Dice engine + roller panel
