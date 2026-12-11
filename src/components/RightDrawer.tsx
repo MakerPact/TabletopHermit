@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface RightPanelTab {
@@ -19,6 +19,7 @@ export interface RightDrawerProps {
  */
 export function RightDrawer({ collapsed, onToggleCollapse, tabs }: RightDrawerProps) {
   const [activeTabId, setActiveTabId] = useState<string | null>(() => tabs[0]?.id ?? null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const resolvedTab = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0] ?? null;
 
   const handleTabListKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -28,7 +29,10 @@ export function RightDrawer({ collapsed, onToggleCollapse, tabs }: RightDrawerPr
     const idx = tabs.findIndex((t) => t.id === resolvedTab.id);
     const delta = e.key === 'ArrowRight' ? 1 : -1;
     const nextTab = tabs[(idx + delta + tabs.length) % tabs.length];
-    if (nextTab) setActiveTabId(nextTab.id);
+    if (nextTab) {
+      setActiveTabId(nextTab.id);
+      tabRefs.current[nextTab.id]?.focus();
+    }
   };
 
   return (
@@ -64,6 +68,9 @@ export function RightDrawer({ collapsed, onToggleCollapse, tabs }: RightDrawerPr
                 return (
                   <button
                     key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[tab.id] = el;
+                    }}
                     type="button"
                     role="tab"
                     id={`right-tab-${tab.id}`}

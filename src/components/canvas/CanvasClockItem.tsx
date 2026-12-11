@@ -41,8 +41,8 @@ export function ClockSvg({
       <path
         key={i}
         d={d}
-        fill={isFilled ? color : 'var(--th-bg-tertiary)'}
-        stroke="var(--th-border)"
+        fill={isFilled ? color : 'var(--bg-tertiary)'}
+        stroke="var(--border-subtle)"
         strokeWidth="2"
       />
     );
@@ -67,7 +67,7 @@ export function ClockSvg({
       }}
     >
       {wedges}
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--th-text-muted)" strokeWidth="2.5" />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--text-muted)" strokeWidth="2.5" />
     </svg>
   );
 }
@@ -108,8 +108,8 @@ export function CanvasClockItem({ tracker, scale }: CanvasClockItemProps) {
         minWidth: '132px',
         padding: '0.45rem',
         borderRadius: '8px',
-        border: '1px solid var(--th-border)',
-        background: 'var(--th-bg-secondary)',
+        border: '1px solid var(--border-subtle)',
+        background: 'var(--bg-secondary)',
         boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
         display: 'flex',
         flexDirection: 'column',
@@ -165,7 +165,7 @@ export function CanvasClockItem({ tracker, scale }: CanvasClockItemProps) {
             color: tracker.color,
             padding: '0.3rem 0.6rem',
             borderRadius: '6px',
-            background: 'var(--th-bg-tertiary)',
+            background: 'var(--bg-tertiary)',
           }}
         >
           {tracker.filled}

@@ -39,7 +39,7 @@ export function TrackersPanel() {
       <section
         aria-label="Create Tracker"
         style={{
-          border: '1px solid var(--th-border)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '6px',
           padding: '0.55rem',
           display: 'flex',
@@ -106,7 +106,7 @@ export function TrackersPanel() {
 
       <section aria-label="Active Trackers" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         {trackers.length === 0 ? (
-          <div style={{ fontSize: '0.8rem', color: 'var(--th-text-muted)' }}>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
             No clocks or counters yet. Create one above to track danger, quests, or resources.
           </div>
         ) : (
@@ -114,10 +114,10 @@ export function TrackersPanel() {
             <div
               key={tracker.id}
               style={{
-                border: '1px solid var(--th-border)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: '6px',
                 padding: '0.5rem',
-                background: 'var(--th-bg-secondary)',
+                background: 'var(--bg-secondary)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.6rem',
@@ -142,7 +142,7 @@ export function TrackersPanel() {
                     color: tracker.color,
                     padding: '0.4rem',
                     borderRadius: '6px',
-                    background: 'var(--th-bg-tertiary)',
+                    background: 'var(--bg-tertiary)',
                   }}
                 >
                   {tracker.filled}

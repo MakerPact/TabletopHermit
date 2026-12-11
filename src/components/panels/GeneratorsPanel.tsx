@@ -220,10 +220,10 @@ export function GeneratorsPanel() {
         <section
           aria-label="Latest generator result"
           style={{
-            border: '1px solid var(--th-border)',
+            border: '1px solid var(--border-subtle)',
             borderRadius: '6px',
             padding: '0.6rem',
-            background: 'var(--th-bg-secondary)',
+            background: 'var(--bg-secondary)',
             display: 'flex',
             flexDirection: 'column',
             gap: '0.4rem',
@@ -241,8 +241,8 @@ export function GeneratorsPanel() {
                   style={{
                     padding: '0.15rem 0.4rem',
                     borderRadius: '4px',
-                    background: 'var(--th-bg-tertiary)',
-                    border: '1px solid var(--th-border)',
+                    background: 'var(--bg-tertiary)',
+                    border: '1px solid var(--border-subtle)',
                   }}
                 >
                   [{part.roll}: {part.value}]
@@ -271,7 +271,7 @@ export function GeneratorsPanel() {
           </div>
 
           {statusMessage && (
-            <div style={{ fontSize: '0.75rem', color: 'var(--th-accent)' }}>{statusMessage}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--accent)' }}>{statusMessage}</div>
           )}
         </section>
       )}
@@ -363,7 +363,7 @@ export function GeneratorsPanel() {
             style={{
               marginTop: '0.45rem',
               padding: '0.5rem',
-              border: '1px solid var(--th-border)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '6px',
               display: 'flex',
               flexDirection: 'column',

@@ -25,6 +25,7 @@ export function CampaignManager() {
   const [newCampaignName, setNewCampaignName] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [managerError, setManagerError] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
     setRenameDraft(campaign.name);
@@ -64,6 +65,8 @@ export function CampaignManager() {
 
   const handleCreateCampaign = async (e: FormEvent) => {
     e.preventDefault();
+    if (isBusy) return;
+    setIsBusy(true);
     setManagerError(null);
     try {
       await persistCurrentCampaign();
@@ -74,11 +77,14 @@ export function CampaignManager() {
       await refreshCampaigns();
     } catch (err) {
       setManagerError(formatErrorMessage(err, 'Failed to create campaign.'));
+    } finally {
+      setIsBusy(false);
     }
   };
 
   const handleSwitchCampaign = async (id: string) => {
-    if (id === campaign.id) return;
+    if (id === campaign.id || isBusy) return;
+    setIsBusy(true);
     setManagerError(null);
     try {
       await persistCurrentCampaign();
@@ -93,10 +99,14 @@ export function CampaignManager() {
       await refreshCampaigns();
     } catch (err) {
       setManagerError(formatErrorMessage(err, 'Failed to switch campaign.'));
+    } finally {
+      setIsBusy(false);
     }
   };
 
   const handleConfirmDelete = async (id: string) => {
+    if (isBusy) return;
+    setIsBusy(true);
     setManagerError(null);
     try {
       await deleteCampaign(id);
@@ -116,6 +126,8 @@ export function CampaignManager() {
       await refreshCampaigns();
     } catch (err) {
       setManagerError(formatErrorMessage(err, 'Failed to delete campaign.'));
+    } finally {
+      setIsBusy(false);
     }
   };
 

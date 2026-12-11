@@ -113,6 +113,15 @@ function validateCampaignDocument(raw: unknown): CampaignDocument {
   assertArray(raw.stickyNotes, 'Invalid campaign schema: stickyNotes must be an array');
   assertArray(raw.trackers, 'Invalid campaign schema: trackers must be an array');
   assertArray(raw.journal, 'Invalid campaign schema: journal must be an array');
+  if (typeof raw.journalAutoLog !== 'boolean') {
+    throw new ArchiveError('Invalid campaign schema: journalAutoLog must be a boolean');
+  }
+  if (!isNullableNonEmptyString(raw.activeCharacterSheetId)) {
+    throw new ArchiveError('Invalid campaign schema: invalid activeCharacterSheetId');
+  }
+  if (raw.sheetMode !== 'edit' && raw.sheetMode !== 'play') {
+    throw new ArchiveError('Invalid campaign schema: sheetMode must be "edit" or "play"');
+  }
 
   validateBlobRefItems(raw.assets, 'assets', (a) => isNonEmptyString(a.blobHash));
   validateBlobRefItems(raw.characterSheets, 'characterSheets', (s) => isNonEmptyString(s.blobHash));
@@ -154,8 +163,9 @@ function validateCampaignDocument(raw: unknown): CampaignDocument {
 }
 
 function parseManifest(rawBytes: Uint8Array | undefined): BlobManifest {
+  const manifest: BlobManifest = Object.create(null) as BlobManifest;
   if (!rawBytes) {
-    return {};
+    return manifest;
   }
 
   let parsed: unknown;
@@ -167,7 +177,6 @@ function parseManifest(rawBytes: Uint8Array | undefined): BlobManifest {
 
   assertPlainObject(parsed, 'Invalid blobs/manifest.json: expected an object');
 
-  const manifest: BlobManifest = {};
   for (const [hash, entry] of Object.entries(parsed)) {
     if (!isPlainObject(entry) || typeof entry.mimeType !== 'string') {
       throw new ArchiveError(`Invalid blobs/manifest.json entry for "${hash}"`);

@@ -97,8 +97,8 @@ export function JournalPanel() {
         width: '45vw',
         minWidth: '380px',
         zIndex: 900,
-        background: 'var(--th-bg-primary)',
-        borderLeft: '2px solid var(--th-border)',
+        background: 'var(--bg-primary)',
+        borderLeft: '2px solid var(--border-subtle)',
         boxShadow: '-8px 0 24px rgba(0, 0, 0, 0.35)',
         padding: '0.75rem',
         display: 'flex',
@@ -230,10 +230,10 @@ export function JournalPanel() {
         <div
           style={{
             padding: '0.75rem',
-            border: '1px dashed var(--th-border)',
+            border: '1px dashed var(--border-subtle)',
             borderRadius: '6px',
             fontSize: '0.82rem',
-            color: 'var(--th-text-muted)',
+            color: 'var(--text-muted)',
           }}
         >
           No scenes yet. Click <strong>+ New Scene</strong> or enable <strong>Auto-Log</strong> and

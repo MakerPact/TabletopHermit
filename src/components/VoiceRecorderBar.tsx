@@ -47,10 +47,10 @@ function AudioClipRow({
   return (
     <div
       style={{
-        border: '1px solid var(--th-border)',
+        border: '1px solid var(--border-subtle)',
         borderRadius: '6px',
         padding: '0.4rem',
-        background: 'var(--th-bg-secondary)',
+        background: 'var(--bg-secondary)',
         display: 'flex',
         flexDirection: 'column',
         gap: '0.35rem',
@@ -89,7 +89,7 @@ function AudioClipRow({
           </button>
         )}
 
-        <span style={{ fontSize: '0.72rem', color: 'var(--th-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
           {formatDurationMs(clip.durationMs)}
         </span>
 
@@ -117,7 +117,7 @@ function AudioClipRow({
       {blobUrl ? (
         <audio controls src={blobUrl} style={{ width: '100%', height: '30px' }} />
       ) : (
-        <div style={{ fontSize: '0.74rem', color: 'var(--th-text-muted)' }}>
+        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
           Loading audio clip…
         </div>
       )}
@@ -270,7 +270,7 @@ export function VoiceRecorderBar({ activeJournalEntryId }: VoiceRecorderBarProps
     <section
       aria-label="Voice Journal Recorder"
       style={{
-        border: '1px solid var(--th-border)',
+        border: '1px solid var(--border-subtle)',
         borderRadius: '6px',
         padding: '0.5rem',
         display: 'flex',
@@ -282,7 +282,7 @@ export function VoiceRecorderBar({ activeJournalEntryId }: VoiceRecorderBarProps
         <span style={{ fontWeight: 600, fontSize: '0.82rem' }}>Voice Journal</span>
         <span
           aria-live="polite"
-          style={{ fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums', color: recordingState === 'recording' ? '#ef4444' : 'var(--th-text-muted)' }}
+          style={{ fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums', color: recordingState === 'recording' ? '#ef4444' : 'var(--text-muted)' }}
         >
           {recordingState === 'recording' ? '● REC ' : recordingState === 'paused' ? '❚❚ PAUSED ' : ''}
           {formatDurationMs(elapsedMs)}
@@ -335,7 +335,7 @@ export function VoiceRecorderBar({ activeJournalEntryId }: VoiceRecorderBarProps
             flex: 1,
             height: '8px',
             borderRadius: '4px',
-            background: 'var(--th-bg-tertiary)',
+            background: 'var(--bg-tertiary)',
             overflow: 'hidden',
           }}
         >
@@ -343,7 +343,7 @@ export function VoiceRecorderBar({ activeJournalEntryId }: VoiceRecorderBarProps
             style={{
               width: `${Math.round(level01 * 100)}%`,
               height: '100%',
-              background: recordingState === 'recording' ? '#22c55e' : 'var(--th-accent)',
+              background: recordingState === 'recording' ? '#22c55e' : 'var(--accent)',
               transition: 'width 80ms linear',
             }}
           />
@@ -359,7 +359,7 @@ export function VoiceRecorderBar({ activeJournalEntryId }: VoiceRecorderBarProps
             borderRadius: '4px',
             background: 'rgba(239, 68, 68, 0.14)',
             border: '1px solid #ef4444',
-            color: 'var(--th-text-primary)',
+            color: 'var(--text-primary)',
           }}
         >
           {errorMsg}
