@@ -1,3 +1,4 @@
+import { formatRollForJournal } from '../../engine/journal';
 import {
   clampChaosFactor,
   MAX_ITEM_WEIGHT,
@@ -7,6 +8,7 @@ import type {
   ClockTracker,
   CombinerTemplate,
   DiceRollEntry,
+  JournalEntry,
   OracleHistoryEntry,
   RollableTable,
   ThreadItem,
@@ -90,10 +92,41 @@ export interface SoloActions {
   toggleTrackerPinToCanvas: (id: string) => void;
   moveTracker: (id: string, x: number, y: number) => void;
   deleteTracker: (id: string) => void;
+
+  // Story Journal & Auto-Log
+  setAutoLogEnabled: (enabled: boolean) => void;
+  addJournalEntry: (opts: {
+    title?: string;
+    body?: string;
+    sceneNumber?: number;
+    tags?: string[];
+  }) => string;
+  appendToActiveJournal: (line: string) => void;
+  updateJournalEntry: (id: string, patch: Partial<JournalEntry>) => void;
+  deleteJournalEntry: (id: string) => void;
+}
+
+function appendLineToDraftJournal(draft: { journal: JournalEntry[]; oracle: { sceneCount: number } }, line: string): void {
+  const cleanLine = line.trim();
+  if (!cleanLine) return;
+  if (draft.journal.length === 0) {
+    draft.journal.push({
+      id: createSoloId('journal'),
+      timestamp: Date.now(),
+      sceneNumber: Math.max(1, draft.oracle.sceneCount || 1),
+      title: 'Scene 1',
+      body: cleanLine,
+      tags: [],
+      audioClipIds: [],
+    });
+    return;
+  }
+  const active = draft.journal[draft.journal.length - 1]!;
+  active.body = active.body.trim() ? `${active.body}\n${cleanLine}` : cleanLine;
 }
 
 /**
- * Zustand action slice for solo GM-emulation tools (Dice, Mythic Oracle, Meaning Tables).
+ * Zustand action slice for solo GM-emulation tools (Dice, Mythic Oracle, Meaning Tables, Generators, Trackers, Journal).
  */
 export function createSoloActions(helpers: StoreHelpers): SoloActions {
   const { mutateCampaign } = helpers;
@@ -105,6 +138,9 @@ export function createSoloActions(helpers: StoreHelpers): SoloActions {
           draft.dice.history.unshift(structuredClone(entry));
           if (draft.dice.history.length > MAX_DICE_HISTORY) {
             draft.dice.history.length = MAX_DICE_HISTORY;
+          }
+          if (draft.journalAutoLog) {
+            appendLineToDraftJournal(draft, formatRollForJournal(entry));
           }
         },
         { recordHistory: false },
@@ -177,6 +213,14 @@ export function createSoloActions(helpers: StoreHelpers): SoloActions {
           });
           if (draft.oracle.history.length > MAX_ORACLE_HISTORY) {
             draft.oracle.history.length = MAX_ORACLE_HISTORY;
+          }
+          if (draft.journalAutoLog) {
+            const rollSuffix = entry.roll !== undefined ? ` (${entry.roll})` : '';
+            const detailsSuffix = entry.details ? ` — ${entry.details}` : '';
+            appendLineToDraftJournal(
+              draft,
+              `> **Oracle (${entry.kind}):** ${entry.summary}${rollSuffix}${detailsSuffix}`,
+            );
           }
         },
         { recordHistory: false },
@@ -514,6 +558,67 @@ export function createSoloActions(helpers: StoreHelpers): SoloActions {
     deleteTracker: (id) => {
       mutateCampaign((draft) => {
         draft.trackers = draft.trackers.filter((t) => t.id !== id);
+      });
+    },
+
+    setAutoLogEnabled: (enabled) => {
+      mutateCampaign(
+        (draft) => {
+          draft.journalAutoLog = enabled;
+        },
+        { recordHistory: false },
+      );
+    },
+
+    addJournalEntry: (opts) => {
+      const id = createSoloId('journal');
+      mutateCampaign((draft) => {
+        const nextScene =
+          opts.sceneNumber !== undefined && Number.isFinite(opts.sceneNumber)
+            ? Math.max(1, Math.round(opts.sceneNumber))
+            : Math.max(
+                1,
+                draft.journal.length === 0
+                  ? draft.oracle.sceneCount || 1
+                  : Math.max(...draft.journal.map((j) => j.sceneNumber)) + 1,
+              );
+        draft.journal.push({
+          id,
+          timestamp: Date.now(),
+          sceneNumber: nextScene,
+          title: opts.title?.trim() || `Scene ${nextScene}`,
+          body: opts.body ?? '',
+          tags: (opts.tags ?? []).map((t) => t.trim()).filter(Boolean),
+          audioClipIds: [],
+        });
+      });
+      return id;
+    },
+
+    appendToActiveJournal: (line) => {
+      mutateCampaign((draft) => {
+        appendLineToDraftJournal(draft, line);
+      });
+    },
+
+    updateJournalEntry: (id, patch) => {
+      mutateCampaign(
+        (draft) => {
+          const target = draft.journal.find((j) => j.id === id);
+          if (!target) return;
+          if (patch.title !== undefined) target.title = patch.title;
+          if (patch.body !== undefined) target.body = patch.body;
+          if (patch.sceneNumber !== undefined) target.sceneNumber = patch.sceneNumber;
+          if (patch.tags !== undefined) target.tags = patch.tags;
+          if (patch.audioClipIds !== undefined) target.audioClipIds = patch.audioClipIds;
+        },
+        { recordHistory: false },
+      );
+    },
+
+    deleteJournalEntry: (id) => {
+      mutateCampaign((draft) => {
+        draft.journal = draft.journal.filter((j) => j.id !== id);
       });
     },
   };
