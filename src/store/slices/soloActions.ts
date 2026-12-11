@@ -4,6 +4,7 @@ import {
 } from '../../engine/oracle';
 import type {
   ChaosMode,
+  CombinerTemplate,
   DiceRollEntry,
   OracleHistoryEntry,
   RollableTable,
@@ -70,6 +71,10 @@ export interface SoloActions {
   deleteCustomTable: (id: string) => void;
   toggleFavoriteTable: (tableId: string) => void;
   importTablePackJson: (jsonText: string) => number;
+
+  // Name & Story Combiners
+  addCustomCombiner: (tpl: CombinerTemplate) => void;
+  deleteCustomCombiner: (id: string) => void;
 }
 
 /**
@@ -399,6 +404,31 @@ export function createSoloActions(helpers: StoreHelpers): SoloActions {
       });
 
       return validTables.length;
+    },
+
+    addCustomCombiner: (tpl) => {
+      if (!tpl.name.trim() || tpl.tableIds.length < 2) return;
+      mutateCampaign((draft) => {
+        const clean: CombinerTemplate = {
+          ...structuredClone(tpl),
+          id: tpl.id.trim() || createSoloId('combiner'),
+          name: tpl.name.trim(),
+          category: tpl.category.trim() || 'Custom',
+          isCustom: true,
+        };
+        const existingIdx = draft.tables.combiners.findIndex((c) => c.id === clean.id);
+        if (existingIdx >= 0) {
+          draft.tables.combiners[existingIdx] = clean;
+        } else {
+          draft.tables.combiners.push(clean);
+        }
+      });
+    },
+
+    deleteCustomCombiner: (id) => {
+      mutateCampaign((draft) => {
+        draft.tables.combiners = draft.tables.combiners.filter((c) => c.id !== id);
+      });
     },
   };
 }
