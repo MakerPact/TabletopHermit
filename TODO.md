@@ -2,11 +2,11 @@
 
 > Live checklist for Tabletop Hermit v2 on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
 > Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
-> Last updated: 2026-12-11 00:30 (Character Sheet Editing Fix + Hold-Z Fullscreen Card Hotkey on `main`)
+> Last updated: 2026-12-11 00:38 (Resizable Side Drawers + Character Sheet Fix + Hold-Z Fullscreen Card Hotkey on `main`)
 
 ## Status: v2.0+ Complete on `main`
 - **Branch:** `main` (v1 preserved at tag `v1-legacy` and in `legacy/`)
-- **Automated Tests:** 25/25 test files, **103/103 tests passing** (`npx vitest run`)
+- **Automated Tests:** 25/25 test files, **104/104 tests passing** (`npx vitest run`)
 - **TypeScript:** 0 errors (`npx tsc --noEmit`)
 - **Offline PWA Build:** `npm run build` clean (`dist/sw.js`, `dist/manifest.webmanifest`, zero external CDN URLs)
 
@@ -59,7 +59,8 @@
 - [x] Configurable Modular Character Sheet Builder (`modularSheets.ts`, `ModularSheetBuilder.tsx` — inspired by Character Sheet Online, Fari, and Quest Portal: 4 starter templates [OSR/5e, Traveller, Ironsworn, Blank], 6 reorderable block types [Stats, Resource Bars, Pips, Skills/Roll Macros with `#STAT` variable linking, Inventory with auto weight, Notes], Edit/Play modes, Split-View, JSON template export/import, and full `.hermit` archive save/restore)
 - [x] Modular Character Sheet editing fix (`assetsActions.ts`, `ModularSheetBuilder.tsx` — fixed Immer draft Proxy `DataCloneError` in `updateModularBlock`, added tolerant `NumericInput` for free typing/negative numbers/up-down arrows, and fixed single-attribute add/remove in Edit mode)
 - [x] Hold-to-Fullscreen Card Hotkey (`App.tsx`, `CardLightbox.tsx`, `DrawnCardItem.tsx` — hold `Z` while hovering or selecting any drawn card to view it fullscreen; release `Z` to close immediately; `Ctrl+Z` undo preserved)
-- [x] Final verification (103/103 tests, `tsc --noEmit`, `vite build`, offline PWA check)
+- [x] Resizable Side Drawers (`Shell.tsx`, `RightDrawer.tsx`, `layout.css` — click-and-drag edge resizers on both Left and Right drawers, clamped at current minimum widths `292px` / `320px` so they can only grow wider, double-click to reset, `localStorage` persistence, and collapse/unfold always restores the last dragged width)
+- [x] Final verification (104/104 tests, `tsc --noEmit`, `vite build`, offline PWA check)
 - [x] Merged `v2-remake` → `main`
 
 ---

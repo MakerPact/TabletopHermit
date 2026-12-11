@@ -352,4 +352,66 @@ describe('Shell & themes', () => {
       expect(useCampaignStore.getState().campaign.name).not.toBe('Gamma Run');
     });
   });
+
+  it('resizes left and right drawers via drag, enforces minimum default widths, and restores last width after collapse/expand', () => {
+    const first = render(<Shell />);
+
+    const leftDrawer = screen.getByLabelText('Left drawer');
+    const rightDrawer = screen.getByLabelText('Right drawer');
+    const leftResizer = screen.getByRole('separator', { name: /resize left drawer/i });
+    const rightResizer = screen.getByRole('separator', { name: /resize right drawer/i });
+
+    expect(leftDrawer).toHaveStyle({ width: '292px' });
+    expect(rightDrawer).toHaveStyle({ width: '320px' });
+
+    // Try dragging left drawer narrower -> clamped at default 292px
+    fireEvent.pointerDown(leftResizer, { button: 0, clientX: 292 });
+    fireEvent.pointerMove(window, { clientX: 120 });
+    fireEvent.pointerUp(window);
+    expect(leftDrawer).toHaveStyle({ width: '292px' });
+
+    // Drag left drawer wider (+120px -> 412px)
+    fireEvent.pointerDown(leftResizer, { button: 0, clientX: 292 });
+    fireEvent.pointerMove(window, { clientX: 412 });
+    fireEvent.pointerUp(window);
+    expect(leftDrawer).toHaveStyle({ width: '412px' });
+    expect(localStorage.getItem('th-panel-left-width')).toBe('412');
+
+    // Try dragging right drawer narrower -> clamped at default 320px
+    fireEvent.pointerDown(rightResizer, { button: 0, clientX: 800 });
+    fireEvent.pointerMove(window, { clientX: 980 });
+    fireEvent.pointerUp(window);
+    expect(rightDrawer).toHaveStyle({ width: '320px' });
+
+    // Drag right drawer wider (drag left by 140px -> 460px)
+    fireEvent.pointerDown(rightResizer, { button: 0, clientX: 800 });
+    fireEvent.pointerMove(window, { clientX: 660 });
+    fireEvent.pointerUp(window);
+    expect(rightDrawer).toHaveStyle({ width: '460px' });
+    expect(localStorage.getItem('th-panel-right-width')).toBe('460');
+
+    // Collapse both drawers -> resizers hide, drawers collapse cleanly
+    fireEvent.click(screen.getByRole('button', { name: /collapse left drawer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /collapse right drawer/i }));
+    expect(leftDrawer).toHaveClass('is-collapsed');
+    expect(rightDrawer).toHaveClass('is-collapsed');
+    expect(screen.queryByRole('separator', { name: /resize left drawer/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('separator', { name: /resize right drawer/i })).not.toBeInTheDocument();
+
+    // Unfold both drawers -> restore exact last dragged widths!
+    fireEvent.click(screen.getByRole('button', { name: /expand left drawer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /expand right drawer/i }));
+    expect(leftDrawer).toHaveStyle({ width: '412px' });
+    expect(rightDrawer).toHaveStyle({ width: '460px' });
+
+    // Reload persistence
+    first.unmount();
+    render(<Shell />);
+    expect(screen.getByLabelText('Left drawer')).toHaveStyle({ width: '412px' });
+    expect(screen.getByLabelText('Right drawer')).toHaveStyle({ width: '460px' });
+
+    // Double-click resets back to default min width
+    fireEvent.doubleClick(screen.getByRole('separator', { name: /resize left drawer/i }));
+    expect(screen.getByLabelText('Left drawer')).toHaveStyle({ width: '292px' });
+  });
 });

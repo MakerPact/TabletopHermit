@@ -234,6 +234,37 @@ body,
   width: 30px;
 }
 
+.th-drawer-resizer {
+  flex-shrink: 0;
+  width: 6px;
+  cursor: col-resize;
+  background-color: transparent;
+  position: relative;
+  touch-action: none;
+  transition: background-color 120ms ease;
+}
+
+.th-drawer-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+  background-color: transparent;
+  transition: background-color 120ms ease;
+}
+
+.th-drawer-resizer:hover::after,
+.th-drawer-resizer.is-resizing::after,
+.th-drawer-resizer:focus-visible::after {
+  background-color: var(--accent);
+}
+
+.th-drawer-resizer:focus-visible {
+  outline: none;
+}
+
 .th-drawer-toggle {
   flex-shrink: 0;
   width: 30px;

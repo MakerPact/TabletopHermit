@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface RightPanelTab {
@@ -11,13 +11,29 @@ export interface RightDrawerProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   tabs: RightPanelTab[];
+  width?: number;
+  minWidth?: number;
+  isResizing?: boolean;
+  onResizePointerDown?: (e: PointerEvent<HTMLDivElement>) => void;
+  onResizeKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
+  onResizeReset?: () => void;
 }
 
 /**
- * Collapsible right-hand tabbed drawer hosting Plan 2/3/4 solo tool panels
+ * Collapsible, resizable right-hand tabbed drawer hosting Plan 2/3/4 solo tool panels
  * with WAI-ARIA tablist/tab/tabpanel semantics.
  */
-export function RightDrawer({ collapsed, onToggleCollapse, tabs }: RightDrawerProps) {
+export function RightDrawer({
+  collapsed,
+  onToggleCollapse,
+  tabs,
+  width,
+  minWidth = 320,
+  isResizing = false,
+  onResizePointerDown,
+  onResizeKeyDown,
+  onResizeReset,
+}: RightDrawerProps) {
   const [activeTabId, setActiveTabId] = useState<string | null>(() => tabs[0]?.id ?? null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const resolvedTab = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0] ?? null;
@@ -39,7 +55,24 @@ export function RightDrawer({ collapsed, onToggleCollapse, tabs }: RightDrawerPr
     <aside
       className={`th-drawer th-drawer-right ${collapsed ? 'is-collapsed' : ''}`}
       aria-label="Right drawer"
+      style={!collapsed && width !== undefined ? { width } : undefined}
     >
+      {!collapsed && onResizePointerDown && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize right drawer"
+          aria-valuemin={minWidth}
+          aria-valuenow={width ?? minWidth}
+          tabIndex={0}
+          title="Drag to resize right drawer (double-click to reset)"
+          className={`th-drawer-resizer ${isResizing ? 'is-resizing' : ''}`}
+          onPointerDown={onResizePointerDown}
+          onKeyDown={onResizeKeyDown}
+          onDoubleClick={onResizeReset}
+        />
+      )}
+
       <button
         type="button"
         className="th-drawer-toggle"
