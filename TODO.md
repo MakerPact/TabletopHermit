@@ -3,12 +3,11 @@
 > Live checklist for the autonomous build on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
 > Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
 > Method: subagent-driven development (implementer → spec/quality review per task → final whole-branch review).
-> Last updated: 2026-12-05 19:01 (paused by user; resuming 2026-12-12)
+> Last updated: 2026-12-10 21:10 (resuming Plan 2 in Native mode)
 
 ## Next Pickup Point (Resume Here)
-1. **Review Plan 1 Task 7 (`ef2f677..97cc4af`)** — implementation is already committed (`97cc4af`), all 7 test files / 55 tests pass, `tsc --noEmit` reports 0 errors, and the PWA builds cleanly (`dist/sw.js`). Its review diff package is already generated at `.superpowers/sdd/2026-12-05-plan-1-core-canvas-and-storage/review-ef2f677..97cc4af.diff` (note: `src/components/CanvasViewport.tsx` is 1,084 lines).
-2. **Mark Plan 1 Task 7 complete** in `TODO.md` and `.superpowers/sdd/2026-12-05-plan-1-core-canvas-and-storage/progress.md`.
-3. **Start Plan 2 Task 1** (`docs/superpowers/plans/2026-12-05-plan-2-assets-pdfs-decks-sheets.md` — Blob URL cache, offline `pdfjs-dist` runtime, image/token assets) and continue through Plans 2 → 3 → 4 → Final whole-branch review.
+- **Plan 2 (In Progress):** Implementing Plan 2 Tasks 1–5 (`docs/superpowers/plans/2026-12-05-plan-2-assets-pdfs-decks-sheets.md`) in Native mode.
+- **After Plan 2:** Proceed to Plan 3 → Plan 4 → Final whole-branch review.
 
 ## How to resume / try it
 - `npm install && npm run dev` → open the printed localhost URL. `npm run build && npm run preview` for the offline PWA build.
@@ -21,7 +20,7 @@
 - [x] Task 4: Drawing engine + `useCanvasDrag` (`94342e1`, reviewed)
 - [x] Task 5: Zustand campaign store (undo/redo, locks, autosave) (`294c88e`, reviewed)
 - [x] Task 6: Themes + collapsible shell + panels (`a5854cb`, reviewed)
-- [ ] Task 7: Canvas viewport, sticky notes, hotkeys, PWA build — **implemented & passing (`97cc4af`), awaiting task review only**
+- [x] Task 7: Canvas viewport, sticky notes, hotkeys, PWA build (`97cc4af`, reviewed)
 
 ## Plan 2 — Assets: PDFs, Maps/Tokens, Character Sheets, Card Decks
 - [ ] Task 1: Blob URL cache, offline pdf.js runtime, image/token assets
