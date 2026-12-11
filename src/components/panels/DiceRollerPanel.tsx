@@ -141,10 +141,11 @@ export function DiceRollerPanel() {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 6,
-                  padding: '8px 6px 6px',
+                  padding: '8px 5px 6px',
                   borderRadius: 8,
                   border: '1px solid var(--border-subtle)',
                   background: state.count > 0 ? 'var(--accent-subtle)' : 'var(--bg-elevated)',
+                  minWidth: 0,
                 }}
               >
                 {state.count > 0 && (
@@ -173,11 +174,11 @@ export function DiceRollerPanel() {
                   </span>
                 )}
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 3, minWidth: 0 }}>
                   <button
                     type="button"
                     className="th-btn th-btn-ghost"
-                    style={{ padding: 2, minWidth: 32, minHeight: 32 }}
+                    style={{ padding: 1, minWidth: 24, width: 24, minHeight: 24, height: 24, flexShrink: 0 }}
                     title={`Quick roll 1${die.label}`}
                     aria-label={`Quick roll 1${die.label}`}
                     onClick={() => executeRoll(`1${die.key}`, `1${die.label}`)}
@@ -185,20 +186,22 @@ export function DiceRollerPanel() {
                     <img
                       src={die.icon}
                       alt={die.label}
-                      width={26}
-                      height={26}
+                      width={20}
+                      height={20}
                       style={{
                         display: 'block',
                         filter: 'invert(0.75)',
                       }}
                     />
                   </button>
-                  <span style={{ fontWeight: 600, fontSize: 12 }}>{die.label}</span>
-                  <div style={{ marginLeft: 'auto', display: 'inline-flex', gap: 3 }}>
+                  <span style={{ fontWeight: 600, fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {die.label}
+                  </span>
+                  <div style={{ marginLeft: 'auto', display: 'inline-flex', gap: 2, flexShrink: 0 }}>
                     <button
                       type="button"
                       className="th-btn"
-                      style={{ width: 28, height: 28, padding: 0 }}
+                      style={{ minWidth: 22, width: 22, minHeight: 24, height: 24, padding: 0 }}
                       aria-label={`Decrease ${die.label}`}
                       onClick={() => adjustDie(die.key, 'count', -1)}
                     >
@@ -207,7 +210,7 @@ export function DiceRollerPanel() {
                     <button
                       type="button"
                       className="th-btn"
-                      style={{ width: 28, height: 28, padding: 0 }}
+                      style={{ minWidth: 22, width: 22, minHeight: 24, height: 24, padding: 0 }}
                       aria-label={`Increase ${die.label}`}
                       onClick={() => adjustDie(die.key, 'count', 1)}
                     >
@@ -221,16 +224,18 @@ export function DiceRollerPanel() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    gap: 3,
                     fontSize: 11,
                     color: 'var(--text-secondary)',
+                    minWidth: 0,
                   }}
                 >
-                  <span>Mod: {state.mod >= 0 ? `+${state.mod}` : state.mod}</span>
-                  <div style={{ display: 'inline-flex', gap: 3 }}>
+                  <span style={{ whiteSpace: 'nowrap' }}>Mod: {state.mod >= 0 ? `+${state.mod}` : state.mod}</span>
+                  <div style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
                     <button
                       type="button"
                       className="th-btn"
-                      style={{ width: 28, height: 28, padding: 0 }}
+                      style={{ minWidth: 22, width: 22, minHeight: 22, height: 22, padding: 0 }}
                       aria-label={`Decrease ${die.label} modifier`}
                       onClick={() => adjustDie(die.key, 'mod', -1)}
                     >
@@ -239,7 +244,7 @@ export function DiceRollerPanel() {
                     <button
                       type="button"
                       className="th-btn"
-                      style={{ width: 28, height: 28, padding: 0 }}
+                      style={{ minWidth: 22, width: 22, minHeight: 22, height: 22, padding: 0 }}
                       aria-label={`Increase ${die.label} modifier`}
                       onClick={() => adjustDie(die.key, 'mod', 1)}
                     >
@@ -266,11 +271,17 @@ export function DiceRollerPanel() {
           <button
             type="button"
             className="th-btn"
-            aria-label="Reset dice pool"
-            title="Reset pool"
-            onClick={() => setPool(createEmptyPool())}
+            aria-label="Clear dice roll"
+            title="Clear dice pool, expression, and roll label"
+            onClick={() => {
+              setPool(createEmptyPool());
+              setNotation('');
+              setRollLabel('');
+              setError(null);
+            }}
           >
             <RotateCcw size={14} aria-hidden="true" />
+            <span>Clear</span>
           </button>
         </div>
       </section>

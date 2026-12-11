@@ -115,6 +115,7 @@ export interface TextDrawing extends DrawingBase {
   y: number;
   text: string;
   fontSize: number;
+  fontFamily?: string;
 }
 
 export type DrawingObject =

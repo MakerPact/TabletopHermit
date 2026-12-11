@@ -6,6 +6,7 @@ import {
   CHAOS_MODE_BOUNDS,
   FATE_ODDS_LIST,
   expandWeightedSlots,
+  getFateThresholds,
   rollEventFocus,
   rollFateCheck,
   rollSceneAdjustment,
@@ -350,18 +351,42 @@ export function OraclePanel({ onRollMeaningActions }: OraclePanelProps) {
             onChange={(e) => setQuestion(e.target.value)}
           />
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 4 }}>
-            {FATE_ODDS_LIST.map((odds) => (
-              <button
-                key={odds.id}
-                type="button"
-                className="th-btn"
-                style={{ fontSize: 11, padding: '5px 4px' }}
-                onClick={() => handleFateCheck(odds.id)}
-              >
-                {odds.label}
-              </button>
-            ))}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 5 }}>
+            {FATE_ODDS_LIST.map((odds) => {
+              const t = getFateThresholds(odds.id, oracle.chaosFactor);
+              const noPct = 100 - t.yes;
+              return (
+                <button
+                  key={odds.id}
+                  type="button"
+                  className="th-btn"
+                  aria-label={odds.label}
+                  title={`${odds.label} (CF ${oracle.chaosFactor}): Exc Yes ≤ ${t.exceptionalYes}, Yes ≤ ${t.yes}, Exc No ≥ ${t.exceptionalNo}`}
+                  style={{
+                    fontSize: 11,
+                    padding: '5px 6px',
+                    whiteSpace: 'normal',
+                    lineHeight: 1.25,
+                    justifyContent: 'space-between',
+                    textAlign: 'left',
+                    minWidth: 0,
+                  }}
+                  onClick={() => handleFateCheck(odds.id)}
+                >
+                  <span style={{ overflowWrap: 'anywhere' }}>{odds.label}</span>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      color: 'var(--text-muted)',
+                      fontVariantNumeric: 'tabular-nums',
+                      flexShrink: 0,
+                    }}
+                  >
+                    [{t.yes}/{noPct}]
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {lastFate && (

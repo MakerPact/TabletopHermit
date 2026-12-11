@@ -9,6 +9,15 @@ import { saveCampaign } from '../storage/blobStore';
 import { createAssetsActions, type AssetsActions } from './slices/assetsActions';
 import { createSoloActions, type SoloActions } from './slices/soloActions';
 
+export const CANVAS_FONT_OPTIONS: readonly { label: string; value: string }[] = [
+  { label: 'Clean Sans', value: 'Inter, "Segoe UI", system-ui, sans-serif' },
+  { label: 'Fantasy Serif', value: 'Georgia, "Palatino Linotype", "Book Antiqua", serif' },
+  { label: 'Classic Book', value: '"Times New Roman", "Liberation Serif", Times, serif' },
+  { label: 'Sci-Fi Mono', value: '"JetBrains Mono", "Cascadia Code", Consolas, monospace' },
+  { label: 'Handwritten', value: '"Segoe Print", "Comic Sans MS", "Bradley Hand", cursive' },
+  { label: 'Bold Map Label', value: 'Impact, "Arial Black", "Liberation Sans", sans-serif' },
+];
+
 export type DrawingTool =
   | 'select'
   | 'pan'
@@ -46,6 +55,7 @@ export interface CampaignStoreState {
   drawingColor: string;
   fillColor: string | null;
   lineWidth: number;
+  textFont: string;
   canUndo: boolean;
   canRedo: boolean;
   saveStatus: SaveStatus;
@@ -62,6 +72,7 @@ export interface CampaignStoreActions {
   setDrawingColor: (color: string) => void;
   setFillColor: (color: string | null) => void;
   setLineWidth: (width: number) => void;
+  setTextFont: (font: string) => void;
   setViewport: (vp: ViewportState, opts?: MutateOptions) => void;
   setActiveLayer: (id: LayerId) => void;
   addLayer: (name?: string) => void;
@@ -274,6 +285,7 @@ export const useCampaignStore = create<CampaignStore>()((set, get) => {
     drawingColor: '#ffffff',
     fillColor: null,
     lineWidth: 2,
+    textFont: CANVAS_FONT_OPTIONS[0]!.value,
     canUndo: false,
     canRedo: false,
     saveStatus: 'saved',
@@ -305,6 +317,9 @@ export const useCampaignStore = create<CampaignStore>()((set, get) => {
     setFillColor: (color) => set({ fillColor: color }),
     setLineWidth: (width) => {
       if (Number.isFinite(width) && width > 0) set({ lineWidth: width });
+    },
+    setTextFont: (font) => {
+      if (font.trim()) set({ textFont: font });
     },
 
     setViewport: (vp, opts) => {

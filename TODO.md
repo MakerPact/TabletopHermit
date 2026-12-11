@@ -77,6 +77,8 @@
 - [ ] **Undo Snapshot Hygiene:** Exclude `updatedAt` and `zCounter` from undo/redo snapshot diffs so undoing doesn't revert timestamps or z-order counters.
 
 ### Future Feature Ideas (v2.1+)
+- [ ] **Optional 3D Dice Tray Box:** Toggleable offline 3D tumbling dice box overlay for tactile visual rolls alongside the instant roller.
+- [ ] **Built-In Modular Character Sheet Templates:** Add system-agnostic built-in sheet templates (e.g., OSR, Traveller, Ironsworn/Starforged, Blank Cards) alongside the existing PDF/image overlay character sheet builder.
 - [ ] **Native Desktop Binaries (Tauri v2):** Wrap static `dist/` in Tauri v2 to distribute `.AppImage` (Bazzite) and `.exe` (Windows 10/11) with zero source changes.
 - [ ] **Fog of War Layer:** Paintable/revealable fog mask on top of maps and locked PDF dungeons.
 - [ ] **Offline Ambient Soundboard:** Loopable local audio tracks (tavern, rain, dungeon ambience) stored as SHA-256 blobs alongside Voice Journal clips.

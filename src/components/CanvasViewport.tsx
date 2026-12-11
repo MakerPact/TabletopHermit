@@ -224,6 +224,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
   const selectedEntityId = useCampaignStore((s) => s.selectedEntityId);
   const drawingColor = useCampaignStore((s) => s.drawingColor);
   const lineWidth = useCampaignStore((s) => s.lineWidth);
+  const textFont = useCampaignStore((s) => s.textFont);
 
   const setViewport = useCampaignStore((s) => s.setViewport);
   const setActiveTool = useCampaignStore((s) => s.setActiveTool);
@@ -1080,6 +1081,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
       y: worldY,
       text: trimmed,
       fontSize: Math.max(14, lineWidth * 4 + 8),
+      fontFamily: textFont,
     });
   };
 
@@ -1204,6 +1206,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
           style={{
             left: textPrompt.screenX,
             top: textPrompt.screenY,
+            fontFamily: textFont,
           }}
           value={textPrompt.value}
           onPointerDown={(e) => e.stopPropagation()}

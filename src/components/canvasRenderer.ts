@@ -262,7 +262,7 @@ function drawSingleObject(ctx: CanvasRenderingContext2D, obj: DrawingObject): vo
       break;
     }
     case 'text': {
-      ctx.font = `${Math.max(8, obj.fontSize)}px sans-serif`;
+      ctx.font = `${Math.max(8, obj.fontSize)}px ${obj.fontFamily || 'sans-serif'}`;
       ctx.fillText(obj.text, obj.x, obj.y);
       break;
     }

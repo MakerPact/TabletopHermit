@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { exportJournalMarkdown, exportJournalPlainText } from '../../engine/journal';
+import { CHAOS_MODE_BOUNDS, rollSceneCheck } from '../../engine/oracle';
 import { useCampaignStore } from '../../store/useCampaignStore';
 import { VoiceRecorderBar } from '../VoiceRecorderBar';
 
@@ -25,13 +26,26 @@ export function JournalPanel() {
   const entries = useCampaignStore((s) => s.campaign.journal);
   const audioClips = useCampaignStore((s) => s.campaign.audioClips);
   const autoLog = useCampaignStore((s) => s.campaign.journalAutoLog);
-  const sceneCount = useCampaignStore((s) => s.campaign.oracle.sceneCount);
+  const oracle = useCampaignStore((s) => s.campaign.oracle);
+  const sceneCount = oracle.sceneCount;
 
   const setAutoLogEnabled = useCampaignStore((s) => s.setAutoLogEnabled);
+  const setChaosFactor = useCampaignStore((s) => s.setChaosFactor);
   const addJournalEntry = useCampaignStore((s) => s.addJournalEntry);
+  const appendToActiveJournal = useCampaignStore((s) => s.appendToActiveJournal);
   const updateJournalEntry = useCampaignStore((s) => s.updateJournalEntry);
   const deleteJournalEntry = useCampaignStore((s) => s.deleteJournalEntry);
   const incrementSceneCount = useCampaignStore((s) => s.incrementSceneCount);
+  const recordOracleHistory = useCampaignStore((s) => s.recordOracleHistory);
+
+  const cfBounds = CHAOS_MODE_BOUNDS[oracle.chaosMode];
+  const cfOptions = useMemo(() => {
+    const opts: number[] = [];
+    for (let i = cfBounds.min; i <= cfBounds.max; i += 1) {
+      opts.push(i);
+    }
+    return opts;
+  }, [cfBounds.min, cfBounds.max]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -88,6 +102,29 @@ export function JournalPanel() {
     triggerDownload(`${slug}-journal.txt`, txt, 'text/plain;charset=utf-8');
   };
 
+  const handleQuickSceneCheck = () => {
+    const res = rollSceneCheck(oracle.chaosFactor);
+    const label = res.outcome.toUpperCase();
+    const summary = `Scene Check (d10=${res.roll} vs CF ${oracle.chaosFactor}): ${label}`;
+    recordOracleHistory({ kind: 'scene-check', summary, roll: res.roll });
+    if (!autoLog) {
+      appendToActiveJournal(`> **${summary}**`);
+    }
+  };
+
+  const handleInsertBeatStamp = () => {
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    appendToActiveJournal(`\n---\n### Beat (${time} · CF ${oracle.chaosFactor})\n`);
+  };
+
+  const activeWordCount = useMemo(() => {
+    const text = activeEntry?.body.trim() ?? '';
+    return text ? text.split(/\s+/).length : 0;
+  }, [activeEntry?.body]);
+
+  const activeThreadsCount = oracle.threads.filter((t) => t.active).length;
+  const activeCharactersCount = oracle.characters.filter((c) => c.active).length;
+
   const containerStyle: React.CSSProperties = expandedSplitView
     ? {
         position: 'fixed',
@@ -139,6 +176,70 @@ export function JournalPanel() {
           />
           Auto-Log
         </label>
+      </div>
+
+      {/* Solo Session Bar: Chaos Factor selector + quick scene tools + live counts */}
+      <div
+        aria-label="Journal session controls"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.35rem',
+          padding: '0.45rem 0.55rem',
+          borderRadius: '6px',
+          background: 'var(--bg-elevated)',
+          border: '1px solid var(--border-subtle)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', flexWrap: 'wrap' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem' }}>
+            <span>Chaos Factor</span>
+            <select
+              className="th-select"
+              aria-label="Journal Chaos Factor"
+              value={oracle.chaosFactor}
+              onChange={(e) => setChaosFactor(Number(e.target.value))}
+              style={{ minHeight: 24, padding: '2px 6px' }}
+            >
+              {cfOptions.map((n) => (
+                <option key={n} value={n}>
+                  CF {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div style={{ display: 'inline-flex', gap: '0.25rem' }}>
+            <button
+              type="button"
+              className="th-btn"
+              style={{ minHeight: 24, padding: '2px 7px', fontSize: 11 }}
+              title="Roll a 1d10 Scene Check against the current Chaos Factor and log it"
+              onClick={handleQuickSceneCheck}
+            >
+              Scene Check
+            </button>
+            <button
+              type="button"
+              className="th-btn"
+              style={{ minHeight: 24, padding: '2px 7px', fontSize: 11 }}
+              title="Insert a timestamped story beat divider into the active scene"
+              onClick={handleInsertBeatStamp}
+            >
+              + Beat
+            </button>
+          </div>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '0.72rem',
+            color: 'var(--text-muted)',
+          }}
+        >
+          <span>Scene #{sceneCount} · {activeWordCount} words</span>
+          <span>Threads: {activeThreadsCount} · NPCs: {activeCharactersCount}</span>
+        </div>
       </div>
 
       {/* Search & Export row */}

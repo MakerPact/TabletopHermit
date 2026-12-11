@@ -18,7 +18,11 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { useCampaignStore, type DrawingTool } from '../../store/useCampaignStore';
+import {
+  CANVAS_FONT_OPTIONS,
+  useCampaignStore,
+  type DrawingTool,
+} from '../../store/useCampaignStore';
 import { ArchiveControls } from './ArchiveControls';
 import { SelectionControls } from './SelectionControls';
 
@@ -58,6 +62,7 @@ export function ToolbarPanel({ settingsOpen, onToggleSettings }: ToolbarPanelPro
   const drawingColor = useCampaignStore((s) => s.drawingColor);
   const fillColor = useCampaignStore((s) => s.fillColor);
   const lineWidth = useCampaignStore((s) => s.lineWidth);
+  const textFont = useCampaignStore((s) => s.textFont);
   const canUndo = useCampaignStore((s) => s.canUndo);
   const canRedo = useCampaignStore((s) => s.canRedo);
 
@@ -65,6 +70,7 @@ export function ToolbarPanel({ settingsOpen, onToggleSettings }: ToolbarPanelPro
   const setDrawingColor = useCampaignStore((s) => s.setDrawingColor);
   const setFillColor = useCampaignStore((s) => s.setFillColor);
   const setLineWidth = useCampaignStore((s) => s.setLineWidth);
+  const setTextFont = useCampaignStore((s) => s.setTextFont);
   const undo = useCampaignStore((s) => s.undo);
   const redo = useCampaignStore((s) => s.redo);
   const addStickyNote = useCampaignStore((s) => s.addStickyNote);
@@ -142,6 +148,20 @@ export function ToolbarPanel({ settingsOpen, onToggleSettings }: ToolbarPanelPro
             />
             <span>{lineWidth}px</span>
           </label>
+          <select
+            className="th-select"
+            aria-label="Text font"
+            title="Font for canvas text tool"
+            value={textFont}
+            onChange={(e) => setTextFont(e.target.value)}
+            style={{ maxWidth: 130, fontFamily: textFont }}
+          >
+            {CANVAS_FONT_OPTIONS.map((opt) => (
+              <option key={opt.label} value={opt.value} style={{ fontFamily: opt.value }}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="th-toolbar-divider" aria-hidden="true" />
