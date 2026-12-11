@@ -2,9 +2,11 @@ import { clampPage } from '../../engine/pdfRuntime';
 import type {
   BlobHash,
   CampaignDocument,
+  CharacterSheet,
   ImageTableAsset,
   LayerId,
   PdfTableAsset,
+  SheetField,
   TableAsset,
 } from '../../types/campaign';
 import type { StoreHelpers } from '../useCampaignStore';
@@ -35,6 +37,18 @@ export interface AddPdfAssetOptions {
   layerId?: LayerId;
 }
 
+export interface AddCharacterSheetOptions {
+  name: string;
+  blobHash: BlobHash;
+  sourceType: 'image' | 'pdf';
+  pdfPage?: number;
+  width?: number;
+  height?: number;
+  x?: number;
+  y?: number;
+  layerId?: LayerId;
+}
+
 export interface AssetsActions {
   addImageAsset: (opts: AddImageAssetOptions) => string;
   addPdfAsset: (opts: AddPdfAssetOptions) => string;
@@ -45,6 +59,14 @@ export interface AssetsActions {
   togglePdfLockAsMap: (assetId: string) => void;
   updateAsset: (id: string, patch: Partial<TableAsset>) => void;
   deleteAsset: (id: string) => void;
+  addCharacterSheet: (opts: AddCharacterSheetOptions) => string;
+  updateCharacterSheet: (id: string, patch: Partial<Omit<CharacterSheet, 'id' | 'fields'>>) => void;
+  deleteCharacterSheet: (id: string) => void;
+  setActiveCharacterSheet: (id: string | null) => void;
+  setCharacterSheetMode: (mode: 'edit' | 'play') => void;
+  addSheetField: (sheetId: string, type: SheetField['type']) => string;
+  updateSheetField: (sheetId: string, fieldId: string, patch: Partial<Omit<SheetField, 'id'>>) => void;
+  deleteSheetField: (sheetId: string, fieldId: string) => void;
 }
 
 let assetIdSeq = 0;
@@ -244,6 +266,107 @@ export function createAssetsActions<TState>(helpers: StoreHelpers<TState>): Asse
           target.lockAsMap = false;
           target.locked = false;
         }
+      });
+    },
+
+    addCharacterSheet: (opts) => {
+      const id = createAssetId('sheet');
+      mutateCampaign((draft) => {
+        const layerId = resolveLayerIdByKind(draft, 'overlay', opts.layerId);
+        const sheet: CharacterSheet = {
+          id,
+          name: opts.name,
+          blobHash: opts.blobHash,
+          sourceType: opts.sourceType,
+          pdfPage: Math.max(1, Math.floor(opts.pdfPage ?? 1)),
+          x: opts.x ?? 120,
+          y: opts.y ?? 80,
+          width: Math.max(240, opts.width ?? 680),
+          height: Math.max(300, opts.height ?? 900),
+          zIndex: nextZ(draft),
+          layerId,
+          fields: [],
+        };
+        draft.characterSheets.push(sheet);
+        draft.activeCharacterSheetId = id;
+      });
+      return id;
+    },
+
+    updateCharacterSheet: (id, patch) => {
+      mutateCampaign((draft) => {
+        const target = draft.characterSheets.find((s) => s.id === id);
+        if (!target) return;
+        Object.assign(target, patch);
+      });
+    },
+
+    deleteCharacterSheet: (id) => {
+      mutateCampaign((draft) => {
+        const idx = draft.characterSheets.findIndex((s) => s.id === id);
+        if (idx === -1) return;
+        draft.characterSheets.splice(idx, 1);
+        if (draft.activeCharacterSheetId === id) {
+          draft.activeCharacterSheetId = draft.characterSheets[0]?.id ?? null;
+        }
+      });
+    },
+
+    setActiveCharacterSheet: (id) => {
+      mutateCampaign(
+        (draft) => {
+          if (id === null || draft.characterSheets.some((s) => s.id === id)) {
+            draft.activeCharacterSheetId = id;
+          }
+        },
+        { recordHistory: false },
+      );
+    },
+
+    setCharacterSheetMode: (mode) => {
+      mutateCampaign(
+        (draft) => {
+          draft.sheetMode = mode;
+        },
+        { recordHistory: false },
+      );
+    },
+
+    addSheetField: (sheetId, type) => {
+      const id = createAssetId('field');
+      mutateCampaign((draft) => {
+        const sheet = draft.characterSheets.find((s) => s.id === sheetId);
+        if (!sheet) return;
+        const offset = (sheet.fields.length % 10) * 18;
+        const field: SheetField = {
+          id,
+          type,
+          x: 32 + offset,
+          y: 32 + offset,
+          width: type === 'text' ? 160 : type === 'number' ? 76 : 28,
+          height: type === 'checkbox' ? 28 : 30,
+          value: type === 'text' ? '' : type === 'number' ? 0 : false,
+          fontSize: 15,
+        };
+        sheet.fields.push(field);
+      });
+      return id;
+    },
+
+    updateSheetField: (sheetId, fieldId, patch) => {
+      mutateCampaign((draft) => {
+        const sheet = draft.characterSheets.find((s) => s.id === sheetId);
+        const field = sheet?.fields.find((f) => f.id === fieldId);
+        if (!field) return;
+        Object.assign(field, patch);
+      });
+    },
+
+    deleteSheetField: (sheetId, fieldId) => {
+      mutateCampaign((draft) => {
+        const sheet = draft.characterSheets.find((s) => s.id === sheetId);
+        if (!sheet) return;
+        sheet.fields = sheet.fields.filter((f) => f.id !== fieldId);
       });
     },
   };
