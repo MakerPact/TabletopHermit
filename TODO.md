@@ -1,18 +1,26 @@
-# Tabletop Hermit v2 — Build Progress
+# Tabletop Hermit v2 — Build Progress & Roadmap
 
-> Live checklist for the autonomous build on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
+> Live checklist for Tabletop Hermit v2 on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
 > Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
-> Method: subagent-driven development (implementer → spec/quality review per task → final whole-branch review).
-> Last updated: 2026-12-10 21:47 (Plans 1–4 complete in Native mode)
+> Last updated: 2026-12-10 22:37 (v2.0 Complete — All Plans 1–4, Whole-Branch Review, Launchers, and Final Verification Done)
 
-## Next Pickup Point (Resume Here)
-- **Final Whole-Branch Review & Fixes** on `v2-remake` — review all Plans 1–4 deliverables against `docs/superpowers/specs/2026-12-05-tabletop-hermit-v2-design.md` and `docs/superpowers/plans/00-cross-plan-rulings.md`, apply any polish/fixes, and run final verification.
+## Status: v2.0 Complete & Verified
+- **Branch:** `v2-remake` (ready for live playtesting and merge into `main`)
+- **Automated Tests:** 23/23 test files, **95/95 tests passing** (`npx vitest run`)
+- **TypeScript:** 0 errors (`npx tsc --noEmit`)
+- **Offline PWA Build:** `npm run build` clean (`dist/sw.js`, `dist/manifest.webmanifest`, zero external CDN URLs)
 
-## How to resume / try it
-- `npm install && npm run dev` → open the printed localhost URL. `npm run build && npm run preview` for the offline PWA build.
-- `npx vitest run` runs all tests (currently 22 files, 93/93 passing).
+## How to Launch & Try It
+- **Bazzite Linux / Linux / macOS:** `./launch.sh` (auto-installs, builds if needed, and opens in browser)
+- **Windows 10 / 11:** Double-click `launch.bat`
+- **Dev Mode:** `./launch.sh --dev` or `npm run dev`
+- **Tests:** `npm test` (`npx vitest run`)
 
-## Plan 1 — Core Canvas, Layers, Grid, Drawing, Storage & PWA
+---
+
+## Completed Milestones (v2.0)
+
+### Plan 1 — Core Canvas, Layers, Grid, Drawing, Storage & PWA
 - [x] Task 1: Scaffold (Vite/React/TS/PWA/Vitest) + CampaignDocument schema (`0a78225`, reviewed)
 - [x] Task 2: IndexedDB blob store + `.hermit` archive (`0005f92`, reviewed)
 - [x] Task 3: Camera / grid / ruler engines (`1ba980d` + `3bec5ad`, reviewed)
@@ -21,31 +29,59 @@
 - [x] Task 6: Themes + collapsible shell + panels (`a5854cb`, reviewed)
 - [x] Task 7: Canvas viewport, sticky notes, hotkeys, PWA build (`97cc4af`, reviewed)
 
-## Plan 2 — Assets: PDFs, Maps/Tokens, Character Sheets, Card Decks
-- [x] Task 1: Blob URL cache, offline pdf.js runtime, image/token assets
-- [x] Task 2: Multi-PDF windows (bookmarks, pop-out, lock-as-map)
-- [x] Task 3: Interactive character sheets
-- [x] Task 4: Card deck engine (+ 54-card preset)
-- [x] Task 5: Deck UI, lightbox, tabletop assets layer
+### Plan 2 — Assets: PDFs, Maps/Tokens, Character Sheets, Card Decks
+- [x] Task 1: Blob URL cache, offline pdf.js runtime, image/token assets (`47ba8ed`)
+- [x] Task 2: Multi-PDF windows (bookmarks, pop-out, lock-as-map) (`ad92c15`)
+- [x] Task 3: Interactive character sheets (`87d811d`)
+- [x] Task 4: Card deck engine (+ 54-card preset) (`bb2486b`)
+- [x] Task 5: Deck UI, lightbox, tabletop assets layer (`5573871`)
 
-## Plan 3 — Dice, Mythic Oracle, 49 Meaning Tables
+### Plan 3 — Dice, Mythic Oracle, 49 Meaning Tables
 - [x] Task 1: Dice engine + roller panel (`a8cf762`)
 - [x] Task 2: Oracle core (chaos modes, fate, physical dice, event focus, scene) (`720ba3d`)
 - [x] Task 3: Weighted threads/characters, progress tracks, keyed scenes, Oracle panel (`42119d3`)
 - [x] Task 4: 49 offline meaning tables + engine (`77ee4d7`)
 - [x] Task 5: Meaning tables UI, favorites, custom import (`1afd386`)
 
-## Plan 4 — Generators, Clocks, Story Journal, Mic Recorder
+### Plan 4 — Generators, Clocks, Story Journal, Mic Recorder
 - [x] Task 1: 2×d100 name combiners + procedural generators (`e0d0284`)
 - [x] Task 2: Progress clocks & trackers (`276cd94`)
 - [x] Task 3: Story workspace + auto-log journal (`143637a`)
 - [x] Task 4: Mic recorder controller + audio clips (`973b98a`)
 - [x] Task 5: Voice recorder UI, full shell assembly, README (`fa74bac`)
 
-## Final
-- [ ] Whole-branch review + fixes
-- [ ] Final verification (tests, tsc, build)
+### Final Review, Launchers & Verification
+- [x] Whole-branch review + fixes (`929ca9e` — fixed undefined CSS theme tokens across Plan 2/4 UI, hardened archive schema validation & manifest parsing, added WAI-ARIA tab focus & CampaignManager busy guard, added full-campaign `.hermit` round-trip test)
+- [x] 1-click cross-platform launchers (`launch.sh`, `launch.bat`, `npm start`) + easy-start `README.md` (`1f5d034`)
+- [x] Final verification (95/95 tests, `tsc --noEmit`, `vite build`, offline PWA check)
 
-## Rulings & notes (decisions made while unattended)
+---
+
+## What's Next (Post-v2.0 Backlog & Polish)
+
+### Ready Now (Release & Playtest)
+- [ ] **Live Browser Playtest (Bazzite & Windows):** Run `./launch.sh` / `launch.bat`, test all 3 themes (`discord`, `light`, `rose`), multi-PDFs, card decks, microphone recording, `.hermit` export/import, and PWA desktop install.
+- [ ] **Merge `v2-remake` → `main` & Tag `v2.0.0`:** Once playtesting looks good, merge into `main` (v1 stays safe at tag `v1-legacy` and in `legacy/`) and push when ready.
+
+### High-Value Polish (v2.0.x)
+- [ ] **PWA PNG Icons (`192×192`, `512×512`, maskable):** Add raster PNG icons alongside `public/icon.svg` in `public/manifest.webmanifest` for sharper taskbar/launcher icons on Windows 10/11 and KDE/GNOME.
+- [ ] **Expand Auto-Log Coverage:** Wire `journalAutoLog` into Meaning Table rolls, Procedural Generators / Name Combiners, and Card Deck draws (currently auto-logs Dice & Oracle, with manual "Log to Journal" buttons on Generators).
+- [ ] **Code-Splitting (`manualChunks`):** Split `pdfjs-dist` and static `meaningTables` data into separate Vite chunks to eliminate the >500 kB bundle warning and speed up cold startup.
+- [ ] **In-App Keyboard Shortcuts Modal (`?`):** Add a quick reference modal showing pan/zoom, bookmarks (`1–9` / `Shift+1–9`), undo/redo, and clock controls.
+
+### Architecture & Refactoring (Deferred from Plan 1)
+- [ ] **Split `CanvasViewport.tsx`:** Break the ~1,084-line viewport component into smaller focused hooks/sub-components (pointer handling, hotkeys, overlay rendering).
+- [ ] **Drawing Engine Hardening:** Remove non-null assertions in `src/engine/drawing.ts` and add stroke-width padding to rect/circle hit-test bounds.
+- [ ] **Undo Snapshot Hygiene:** Exclude `updatedAt` and `zCounter` from undo/redo snapshot diffs so undoing doesn't revert timestamps or z-order counters.
+
+### Future Feature Ideas (v2.1+)
+- [ ] **Native Desktop Binaries (Tauri v2):** Wrap static `dist/` in Tauri v2 to distribute `.AppImage` (Bazzite) and `.exe` (Windows 10/11) with zero source changes.
+- [ ] **Fog of War Layer:** Paintable/revealable fog mask on top of maps and locked PDF dungeons.
+- [ ] **Offline Ambient Soundboard:** Loopable local audio tracks (tavern, rain, dungeon ambience) stored as SHA-256 blobs alongside Voice Journal clips.
+- [ ] **PDF Text Search & Zoom Controls:** In-window search and independent zoom slider inside PDF windows.
+
+---
+
+## Rulings & Reference Notes
 - Cross-plan rulings R1–R7 are recorded in `docs/superpowers/plans/00-cross-plan-rulings.md`.
-- Deferred minor review items for Plan 1 are logged in `.superpowers/sdd/2026-12-05-plan-1-core-canvas-and-storage/progress.md`.
+- Plan 1 review history is logged in `.superpowers/sdd/2026-12-05-plan-1-core-canvas-and-storage/progress.md`.
