@@ -1,7 +1,17 @@
-import type { DiceRollEntry } from '../../types/campaign';
+import {
+  clampChaosFactor,
+  MAX_ITEM_WEIGHT,
+} from '../../engine/oracle';
+import type {
+  ChaosMode,
+  DiceRollEntry,
+  OracleHistoryEntry,
+  ThreadItem,
+} from '../../types/campaign';
 import type { StoreHelpers } from '../useCampaignStore';
 
 const MAX_DICE_HISTORY = 100;
+const MAX_ORACLE_HISTORY = 100;
 
 let soloIdSeq = 0;
 
@@ -12,11 +22,47 @@ export function createSoloId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${++soloIdSeq}`;
 }
 
+function buildFlashpoints(trackMax?: number): number[] | undefined {
+  if (!trackMax || trackMax < 5) return undefined;
+  const points: number[] = [];
+  for (let p = 5; p <= trackMax; p += 5) {
+    points.push(p);
+  }
+  return points;
+}
+
 export interface SoloActions {
+  // Dice actions
   recordDiceRoll: (entry: DiceRollEntry) => void;
   clearDiceHistory: () => void;
   addDicePreset: (name: string, notation: string) => void;
   deleteDicePreset: (id: string) => void;
+
+  // Mythic-style Oracle actions
+  setChaosMode: (mode: ChaosMode) => void;
+  setChaosFactor: (cf: number) => void;
+  setPhysicalDiceMode: (enabled: boolean) => void;
+  incrementSceneCount: () => void;
+  recordOracleHistory: (entry: Omit<OracleHistoryEntry, 'id' | 'timestamp'>) => void;
+  clearOracleHistory: () => void;
+
+  // Weighted Threads
+  addThread: (text: string, trackMax?: number) => string;
+  setThreadWeight: (id: string, weight: number) => void;
+  stepThreadProgress: (id: string, delta: number) => void;
+  toggleThreadActive: (id: string) => void;
+  removeThread: (id: string) => void;
+
+  // Weighted Characters
+  addCharacter: (text: string, notes?: string) => string;
+  setCharacterWeight: (id: string, weight: number) => void;
+  toggleCharacterActive: (id: string) => void;
+  removeCharacter: (id: string) => void;
+
+  // Keyed Scenes
+  addKeyedScene: (trigger: string, event: string) => string;
+  toggleKeyedSceneTriggered: (id: string) => void;
+  removeKeyedScene: (id: string) => void;
 }
 
 /**
@@ -63,6 +109,179 @@ export function createSoloActions(helpers: StoreHelpers): SoloActions {
     deleteDicePreset: (id) => {
       mutateCampaign((draft) => {
         draft.dice.presets = draft.dice.presets.filter((p) => p.id !== id);
+      });
+    },
+
+    setChaosMode: (mode) => {
+      mutateCampaign((draft) => {
+        draft.oracle.chaosMode = mode;
+        draft.oracle.chaosFactor = clampChaosFactor(draft.oracle.chaosFactor, mode);
+      });
+    },
+
+    setChaosFactor: (cf) => {
+      mutateCampaign((draft) => {
+        draft.oracle.chaosFactor = clampChaosFactor(cf, draft.oracle.chaosMode);
+      });
+    },
+
+    setPhysicalDiceMode: (enabled) => {
+      mutateCampaign(
+        (draft) => {
+          draft.oracle.physicalDiceMode = enabled;
+        },
+        { recordHistory: false },
+      );
+    },
+
+    incrementSceneCount: () => {
+      mutateCampaign((draft) => {
+        draft.oracle.sceneCount = Math.max(1, draft.oracle.sceneCount + 1);
+      });
+    },
+
+    recordOracleHistory: (entry) => {
+      mutateCampaign(
+        (draft) => {
+          draft.oracle.history.unshift({
+            ...entry,
+            id: createSoloId('oracle'),
+            timestamp: Date.now(),
+          });
+          if (draft.oracle.history.length > MAX_ORACLE_HISTORY) {
+            draft.oracle.history.length = MAX_ORACLE_HISTORY;
+          }
+        },
+        { recordHistory: false },
+      );
+    },
+
+    clearOracleHistory: () => {
+      mutateCampaign(
+        (draft) => {
+          draft.oracle.history = [];
+        },
+        { recordHistory: false },
+      );
+    },
+
+    addThread: (text, trackMax) => {
+      const id = createSoloId('thread');
+      const trimmed = text.trim();
+      if (!trimmed) return id;
+      mutateCampaign((draft) => {
+        const thread: ThreadItem = {
+          id,
+          text: trimmed,
+          active: true,
+          weight: 1,
+          progress: 0,
+        };
+        if (trackMax !== undefined && Number.isFinite(trackMax) && trackMax > 0) {
+          const roundedMax = Math.round(trackMax);
+          thread.trackMax = roundedMax;
+          const flashpoints = buildFlashpoints(roundedMax);
+          if (flashpoints) thread.flashpoints = flashpoints;
+        }
+        draft.oracle.threads.push(thread);
+      });
+      return id;
+    },
+
+    setThreadWeight: (id, weight) => {
+      const clamped = Math.max(1, Math.min(MAX_ITEM_WEIGHT, Math.round(weight)));
+      mutateCampaign((draft) => {
+        const target = draft.oracle.threads.find((t) => t.id === id);
+        if (target) target.weight = clamped;
+      });
+    },
+
+    stepThreadProgress: (id, delta) => {
+      mutateCampaign((draft) => {
+        const target = draft.oracle.threads.find((t) => t.id === id);
+        if (!target) return;
+        const max = target.trackMax ?? 20;
+        const next = Math.max(0, Math.min(max, (target.progress ?? 0) + delta));
+        target.progress = next;
+      });
+    },
+
+    toggleThreadActive: (id) => {
+      mutateCampaign((draft) => {
+        const target = draft.oracle.threads.find((t) => t.id === id);
+        if (target) target.active = !target.active;
+      });
+    },
+
+    removeThread: (id) => {
+      mutateCampaign((draft) => {
+        draft.oracle.threads = draft.oracle.threads.filter((t) => t.id !== id);
+      });
+    },
+
+    addCharacter: (text, notes) => {
+      const id = createSoloId('char');
+      const trimmed = text.trim();
+      if (!trimmed) return id;
+      mutateCampaign((draft) => {
+        draft.oracle.characters.push({
+          id,
+          text: trimmed,
+          active: true,
+          weight: 1,
+          notes: notes?.trim() || undefined,
+        });
+      });
+      return id;
+    },
+
+    setCharacterWeight: (id, weight) => {
+      const clamped = Math.max(1, Math.min(MAX_ITEM_WEIGHT, Math.round(weight)));
+      mutateCampaign((draft) => {
+        const target = draft.oracle.characters.find((c) => c.id === id);
+        if (target) target.weight = clamped;
+      });
+    },
+
+    toggleCharacterActive: (id) => {
+      mutateCampaign((draft) => {
+        const target = draft.oracle.characters.find((c) => c.id === id);
+        if (target) target.active = !target.active;
+      });
+    },
+
+    removeCharacter: (id) => {
+      mutateCampaign((draft) => {
+        draft.oracle.characters = draft.oracle.characters.filter((c) => c.id !== id);
+      });
+    },
+
+    addKeyedScene: (trigger, event) => {
+      const id = createSoloId('keyed');
+      const cleanTrigger = trigger.trim();
+      const cleanEvent = event.trim();
+      if (!cleanTrigger || !cleanEvent) return id;
+      mutateCampaign((draft) => {
+        draft.oracle.keyedScenes.push({
+          id,
+          trigger: cleanTrigger,
+          event: cleanEvent,
+          triggered: false,
+        });
+      });
+      return id;
+    },
+
+    toggleKeyedSceneTriggered: (id) => {
+      mutateCampaign((draft) => {
+        const target = draft.oracle.keyedScenes.find((k) => k.id === id);
+        if (target) target.triggered = !target.triggered;
+      });
+    },
+
+    removeKeyedScene: (id) => {
+      mutateCampaign((draft) => {
+        draft.oracle.keyedScenes = draft.oracle.keyedScenes.filter((k) => k.id !== id);
       });
     },
   };

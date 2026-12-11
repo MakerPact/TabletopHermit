@@ -3,9 +3,13 @@ import type {
   FateCheckResult,
   FateOdds,
   FateOutcome,
+  WeightedListItem,
 } from '../types/campaign';
 
-export type { ChaosMode, FateCheckResult, FateOdds, FateOutcome };
+export type { ChaosMode, FateCheckResult, FateOdds, FateOutcome, WeightedListItem };
+
+export const MAX_WEIGHTED_SLOTS = 25;
+export const MAX_ITEM_WEIGHT = 3;
 
 export interface RollOptions {
   rng?: () => number;
@@ -260,4 +264,39 @@ export function rollThreadDiscoveryCheck(
   }
 
   return { roll, total, result };
+}
+
+/**
+ * Expands active weighted list items (Threads or Characters) into up to 25 slots,
+ * repeating each active entry by its clamped weight (1..3).
+ */
+export function expandWeightedSlots<T extends WeightedListItem>(items: readonly T[]): T[] {
+  const slots: T[] = [];
+  for (const item of items) {
+    if (!item.active) continue;
+    const weight = Math.max(
+      1,
+      Math.min(MAX_ITEM_WEIGHT, Number.isFinite(item.weight) ? Math.round(item.weight) : 1),
+    );
+    for (let i = 0; i < weight; i += 1) {
+      if (slots.length >= MAX_WEIGHTED_SLOTS) return slots;
+      slots.push(item);
+    }
+  }
+  return slots;
+}
+
+/**
+ * Rolls randomly on a weighted Threads or Characters list.
+ * Returns null cleanly when no active entries exist.
+ */
+export function rollWeightedList<T extends WeightedListItem>(
+  items: readonly T[],
+  opts?: RollOptions,
+): { roll: number; poolSize: number; item: T } | null {
+  const slots = expandWeightedSlots(items);
+  if (slots.length === 0) return null;
+  const roll = resolveDieRoll(slots.length, opts);
+  const item = slots[roll - 1]!;
+  return { roll, poolSize: slots.length, item };
 }
