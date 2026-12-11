@@ -1,8 +1,19 @@
+import {
+  createDeckState,
+  discardDrawnCard as discardCardPure,
+  drawFromDeck as drawFromDeckPure,
+  recallAllToDeck as recallAllPure,
+  returnCardToDeck as returnCardPure,
+  shufflePile,
+} from '../../engine/decks';
 import { clampPage } from '../../engine/pdfRuntime';
 import type {
   BlobHash,
   CampaignDocument,
+  CardDeck,
+  CardDefinition,
   CharacterSheet,
+  DrawnCard,
   ImageTableAsset,
   LayerId,
   PdfTableAsset,
@@ -49,6 +60,15 @@ export interface AddCharacterSheetOptions {
   layerId?: LayerId;
 }
 
+export interface CreateDeckOptions {
+  name: string;
+  backBlobHash: BlobHash | null;
+  cards: CardDefinition[];
+  x?: number;
+  y?: number;
+  layerId?: LayerId;
+}
+
 export interface AssetsActions {
   addImageAsset: (opts: AddImageAssetOptions) => string;
   addPdfAsset: (opts: AddPdfAssetOptions) => string;
@@ -67,6 +87,18 @@ export interface AssetsActions {
   addSheetField: (sheetId: string, type: SheetField['type']) => string;
   updateSheetField: (sheetId: string, fieldId: string, patch: Partial<Omit<SheetField, 'id'>>) => void;
   deleteSheetField: (sheetId: string, fieldId: string) => void;
+  createDeck: (opts: CreateDeckOptions) => string;
+  renameDeck: (deckId: string, name: string) => void;
+  updateDeck: (deckId: string, patch: Partial<Pick<CardDeck, 'x' | 'y' | 'width' | 'height' | 'zIndex'>>) => void;
+  shuffleDeck: (deckId: string, opts?: { includeDiscard?: boolean; rng?: () => number }) => void;
+  drawCardsFromDeck: (deckId: string, count?: number, opts?: { faceUp?: boolean }) => DrawnCard[];
+  flipDrawnCard: (drawnCardId: string) => void;
+  rotateDrawnCard: (drawnCardId: string, deltaDegrees?: number) => void;
+  updateDrawnCard: (drawnCardId: string, patch: Partial<Omit<DrawnCard, 'id' | 'deckId' | 'cardId'>>) => void;
+  discardDrawnCard: (drawnCardId: string) => void;
+  returnDrawnCard: (drawnCardId: string, position?: 'top' | 'bottom' | 'shuffle') => void;
+  recallDeck: (deckId: string) => void;
+  deleteDeck: (deckId: string) => void;
 }
 
 let assetIdSeq = 0;
@@ -367,6 +399,135 @@ export function createAssetsActions<TState>(helpers: StoreHelpers<TState>): Asse
         const sheet = draft.characterSheets.find((s) => s.id === sheetId);
         if (!sheet) return;
         sheet.fields = sheet.fields.filter((f) => f.id !== fieldId);
+      });
+    },
+
+    createDeck: (opts) => {
+      const id = createAssetId('deck');
+      mutateCampaign((draft) => {
+        const layerId = resolveLayerIdByKind(draft, 'token', opts.layerId);
+        const offset = (draft.decks.length % 6) * 28;
+        const deck = createDeckState({
+          id,
+          name: opts.name.trim() || `Deck ${draft.decks.length + 1}`,
+          backBlobHash: opts.backBlobHash,
+          cards: opts.cards,
+          layerId,
+          x: opts.x ?? 120 + offset,
+          y: opts.y ?? 120 + offset,
+          zIndex: nextZ(draft),
+        });
+        draft.decks.push(deck);
+      });
+      return id;
+    },
+
+    renameDeck: (deckId, name) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      mutateCampaign((draft) => {
+        const deck = draft.decks.find((d) => d.id === deckId);
+        if (deck) deck.name = trimmed;
+      });
+    },
+
+    updateDeck: (deckId, patch) => {
+      mutateCampaign((draft) => {
+        const deck = draft.decks.find((d) => d.id === deckId);
+        if (deck) Object.assign(deck, patch);
+      });
+    },
+
+    shuffleDeck: (deckId, opts) => {
+      mutateCampaign((draft) => {
+        const deck = draft.decks.find((d) => d.id === deckId);
+        if (!deck) return;
+        const combined = opts?.includeDiscard
+          ? [...deck.drawPile, ...deck.discardPile]
+          : deck.drawPile;
+        deck.drawPile = shufflePile(combined, opts?.rng);
+        if (opts?.includeDiscard) {
+          deck.discardPile = [];
+        }
+      });
+    },
+
+    drawCardsFromDeck: (deckId, count = 1, opts) => {
+      let drawn: DrawnCard[] = [];
+      mutateCampaign((draft) => {
+        const idx = draft.decks.findIndex((d) => d.id === deckId);
+        if (idx === -1) return;
+        const deck = draft.decks[idx]!;
+        const startZ = nextZ(draft);
+        const result = drawFromDeckPure(deck, count, startZ, opts);
+        if (result.drawn.length === 0) return;
+        draft.zCounter = Math.max(draft.zCounter, startZ + result.drawn.length);
+        draft.decks[idx] = result.deck;
+        draft.drawnCards.push(...result.drawn);
+        drawn = result.drawn;
+      });
+      return drawn;
+    },
+
+    flipDrawnCard: (drawnCardId) => {
+      mutateCampaign((draft) => {
+        const card = draft.drawnCards.find((c) => c.id === drawnCardId);
+        if (card) card.faceUp = !card.faceUp;
+      });
+    },
+
+    rotateDrawnCard: (drawnCardId, deltaDegrees = 90) => {
+      mutateCampaign((draft) => {
+        const card = draft.drawnCards.find((c) => c.id === drawnCardId);
+        if (card) card.rotation = ((card.rotation + deltaDegrees) % 360 + 360) % 360;
+      });
+    },
+
+    updateDrawnCard: (drawnCardId, patch) => {
+      mutateCampaign((draft) => {
+        const card = draft.drawnCards.find((c) => c.id === drawnCardId);
+        if (card) Object.assign(card, patch);
+      });
+    },
+
+    discardDrawnCard: (drawnCardId) => {
+      mutateCampaign((draft) => {
+        const card = draft.drawnCards.find((c) => c.id === drawnCardId);
+        if (!card) return;
+        const deckIdx = draft.decks.findIndex((d) => d.id === card.deckId);
+        if (deckIdx !== -1) {
+          draft.decks[deckIdx] = discardCardPure(draft.decks[deckIdx]!, card);
+        }
+        draft.drawnCards = draft.drawnCards.filter((c) => c.id !== drawnCardId);
+      });
+    },
+
+    returnDrawnCard: (drawnCardId, position = 'top') => {
+      mutateCampaign((draft) => {
+        const card = draft.drawnCards.find((c) => c.id === drawnCardId);
+        if (!card) return;
+        const deckIdx = draft.decks.findIndex((d) => d.id === card.deckId);
+        if (deckIdx !== -1) {
+          draft.decks[deckIdx] = returnCardPure(draft.decks[deckIdx]!, card, position);
+        }
+        draft.drawnCards = draft.drawnCards.filter((c) => c.id !== drawnCardId);
+      });
+    },
+
+    recallDeck: (deckId) => {
+      mutateCampaign((draft) => {
+        const deckIdx = draft.decks.findIndex((d) => d.id === deckId);
+        if (deckIdx === -1) return;
+        const result = recallAllPure(draft.decks[deckIdx]!, draft.drawnCards);
+        draft.decks[deckIdx] = result.deck;
+        draft.drawnCards = result.remainingDrawnCards;
+      });
+    },
+
+    deleteDeck: (deckId) => {
+      mutateCampaign((draft) => {
+        draft.decks = draft.decks.filter((d) => d.id !== deckId);
+        draft.drawnCards = draft.drawnCards.filter((c) => c.deckId !== deckId);
       });
     },
   };

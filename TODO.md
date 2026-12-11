@@ -26,7 +26,7 @@
 - [x] Task 1: Blob URL cache, offline pdf.js runtime, image/token assets
 - [x] Task 2: Multi-PDF windows (bookmarks, pop-out, lock-as-map)
 - [x] Task 3: Interactive character sheets
-- [ ] Task 4: Card deck engine (+ 54-card preset)
+- [x] Task 4: Card deck engine (+ 54-card preset)
 - [ ] Task 5: Deck UI, lightbox, tabletop assets layer
 
 ## Plan 3 — Dice, Mythic Oracle, 49 Meaning Tables
