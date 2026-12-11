@@ -2,11 +2,11 @@
 
 > Live checklist for Tabletop Hermit v2 on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
 > Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
-> Last updated: 2026-12-10 22:37 (v2.0 Complete — All Plans 1–4, Whole-Branch Review, Launchers, and Final Verification Done)
+> Last updated: 2026-12-10 23:08 (v2.0 Merged to `main` — All Plans 1–4, Excalidraw Canvas Upgrade, Launchers & Verification Complete)
 
-## Status: v2.0 Complete & Verified
-- **Branch:** `v2-remake` (ready for live playtesting and merge into `main`)
-- **Automated Tests:** 23/23 test files, **95/95 tests passing** (`npx vitest run`)
+## Status: v2.0 Complete & Merged to `main`
+- **Branch:** `main` (v1 preserved at tag `v1-legacy` and in `legacy/`)
+- **Automated Tests:** 24/24 test files, **98/98 tests passing** (`npx vitest run`)
 - **TypeScript:** 0 errors (`npx tsc --noEmit`)
 - **Offline PWA Build:** `npm run build` clean (`dist/sw.js`, `dist/manifest.webmanifest`, zero external CDN URLs)
 
@@ -50,18 +50,20 @@
 - [x] Task 4: Mic recorder controller + audio clips (`973b98a`)
 - [x] Task 5: Voice recorder UI, full shell assembly, README (`fa74bac`)
 
-### Final Review, Launchers & Verification
+### Final Review, Launchers, Canvas Upgrade & Verification
 - [x] Whole-branch review + fixes (`929ca9e` — fixed undefined CSS theme tokens across Plan 2/4 UI, hardened archive schema validation & manifest parsing, added WAI-ARIA tab focus & CampaignManager busy guard, added full-campaign `.hermit` round-trip test)
 - [x] 1-click cross-platform launchers (`launch.sh`, `launch.bat`, `npm start`) + easy-start `README.md` (`1f5d034`)
-- [x] Final verification (95/95 tests, `tsc --noEmit`, `vite build`, offline PWA check)
+- [x] Excalidraw-style canvas upgrade (`e21aa2d` — 8-handle shape/group resizing, marquee box multi-select, Arrow & Diamond shapes, Fill toggle, quadratic-smoothed freehand pen, 10 Z-levels preset + Up/Down Z-order controls)
+- [x] Final verification (98/98 tests, `tsc --noEmit`, `vite build`, offline PWA check)
+- [x] Merged `v2-remake` → `main`
 
 ---
 
 ## What's Next (Post-v2.0 Backlog & Polish)
 
 ### Ready Now (Release & Playtest)
+- [ ] **Push `main` (and `v1-legacy` tag) to GitHub** and optionally tag `v2.0.0`.
 - [ ] **Live Browser Playtest (Bazzite & Windows):** Run `./launch.sh` / `launch.bat`, test all 3 themes (`discord`, `light`, `rose`), multi-PDFs, card decks, microphone recording, `.hermit` export/import, and PWA desktop install.
-- [ ] **Merge `v2-remake` → `main` & Tag `v2.0.0`:** Once playtesting looks good, merge into `main` (v1 stays safe at tag `v1-legacy` and in `legacy/`) and push when ready.
 
 ### High-Value Polish (v2.0.x)
 - [ ] **PWA PNG Icons (`192×192`, `512×512`, maskable):** Add raster PNG icons alongside `public/icon.svg` in `public/manifest.webmanifest` for sharper taskbar/launcher icons on Windows 10/11 and KDE/GNOME.
