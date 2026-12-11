@@ -4,6 +4,8 @@ import {
   MAX_ITEM_WEIGHT,
 } from '../../engine/oracle';
 import type {
+  AudioClip,
+  BlobHash,
   ChaosMode,
   ClockTracker,
   CombinerTemplate,
@@ -104,6 +106,17 @@ export interface SoloActions {
   appendToActiveJournal: (line: string) => void;
   updateJournalEntry: (id: string, patch: Partial<JournalEntry>) => void;
   deleteJournalEntry: (id: string) => void;
+
+  // Voice Journal Audio Clips
+  addAudioClip: (opts: {
+    title: string;
+    blobHash: BlobHash;
+    mimeType: string;
+    durationMs: number;
+    attachToJournalEntryId?: string;
+  }) => string;
+  renameAudioClip: (id: string, title: string) => void;
+  deleteAudioClip: (id: string) => void;
 }
 
 function appendLineToDraftJournal(draft: { journal: JournalEntry[]; oracle: { sceneCount: number } }, line: string): void {
@@ -619,6 +632,49 @@ export function createSoloActions(helpers: StoreHelpers): SoloActions {
     deleteJournalEntry: (id) => {
       mutateCampaign((draft) => {
         draft.journal = draft.journal.filter((j) => j.id !== id);
+      });
+    },
+
+    addAudioClip: (opts) => {
+      const id = createSoloId('audio');
+      mutateCampaign((draft) => {
+        const clip: AudioClip = {
+          id,
+          title: opts.title.trim() || `Voice Note ${draft.audioClips.length + 1}`,
+          blobHash: opts.blobHash,
+          mimeType: opts.mimeType || 'audio/webm',
+          durationMs: Math.max(0, Math.round(opts.durationMs)),
+          createdAt: Date.now(),
+        };
+        draft.audioClips.push(clip);
+
+        if (opts.attachToJournalEntryId) {
+          const entry = draft.journal.find((j) => j.id === opts.attachToJournalEntryId);
+          if (entry && !entry.audioClipIds.includes(id)) {
+            entry.audioClipIds.push(id);
+          }
+        }
+      });
+      return id;
+    },
+
+    renameAudioClip: (id, title) => {
+      const clean = title.trim();
+      if (!clean) return;
+      mutateCampaign((draft) => {
+        const clip = draft.audioClips.find((c) => c.id === id);
+        if (clip) clip.title = clean;
+      });
+    },
+
+    deleteAudioClip: (id) => {
+      mutateCampaign((draft) => {
+        draft.audioClips = draft.audioClips.filter((c) => c.id !== id);
+        for (const entry of draft.journal) {
+          if (entry.audioClipIds.includes(id)) {
+            entry.audioClipIds = entry.audioClipIds.filter((cid) => cid !== id);
+          }
+        }
       });
     },
   };
