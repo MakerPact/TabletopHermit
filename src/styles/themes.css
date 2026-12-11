@@ -1,0 +1,80 @@
+/* Built-in themes controlled via document.documentElement[data-theme]. */
+
+:root,
+[data-theme='discord'] {
+  color-scheme: dark;
+  --bg-primary: #313338;
+  --bg-secondary: #2b2d31;
+  --bg-tertiary: #1e1f22;
+  --bg-elevated: #383a40;
+  --bg-hover: #404249;
+  --bg-active: #4b4e57;
+  --text-primary: #f2f3f5;
+  --text-secondary: #b5bac1;
+  --text-muted: #949ba4;
+  --text-on-accent: #ffffff;
+  --border-subtle: #3f4147;
+  --border-strong: #18191c;
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --accent-subtle: rgba(88, 101, 242, 0.22);
+  --success: #23a55a;
+  --warning: #f0b232;
+  --danger: #da373c;
+  --danger-hover: #b82b30;
+  --danger-bg: rgba(218, 55, 60, 0.18);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.36);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-primary: #ebe8e2;
+  --bg-secondary: #f5f3ef;
+  --bg-tertiary: #e0dcd4;
+  --bg-elevated: #edeae3;
+  --bg-hover: #dcd7ce;
+  --bg-active: #cfc9be;
+  --text-primary: #2b2a27;
+  --text-secondary: #535048;
+  --text-muted: #6e6a61;
+  --text-on-accent: #f8f7f4;
+  --border-subtle: #d0cabf;
+  --border-strong: #b8b1a4;
+  --accent: #4752c4;
+  --accent-hover: #3843ad;
+  --accent-subtle: rgba(71, 82, 196, 0.14);
+  --success: #248046;
+  --warning: #a16207;
+  --danger: #c62828;
+  --danger-hover: #a71d1d;
+  --danger-bg: rgba(198, 40, 40, 0.12);
+  --shadow-sm: 0 1px 3px rgba(43, 42, 39, 0.12);
+  --shadow-md: 0 4px 12px rgba(43, 42, 39, 0.16);
+}
+
+[data-theme='rose'] {
+  color-scheme: dark;
+  --bg-primary: #3b222c;
+  --bg-secondary: #4e2c39;
+  --bg-tertiary: #2d1820;
+  --bg-elevated: #5c3544;
+  --bg-hover: #693c4d;
+  --bg-active: #784659;
+  --text-primary: #fce8ef;
+  --text-secondary: #eac3d2;
+  --text-muted: #cfa0b3;
+  --text-on-accent: #fff7fa;
+  --border-subtle: #6b3f50;
+  --border-strong: #27131a;
+  --accent: #e04c7f;
+  --accent-hover: #c9386b;
+  --accent-subtle: rgba(224, 76, 127, 0.24);
+  --success: #45b97c;
+  --warning: #f2b749;
+  --danger: #ef5369;
+  --danger-hover: #d83a51;
+  --danger-bg: rgba(239, 83, 105, 0.2);
+  --shadow-sm: 0 1px 3px rgba(18, 7, 11, 0.35);
+  --shadow-md: 0 4px 12px rgba(18, 7, 11, 0.45);
+}

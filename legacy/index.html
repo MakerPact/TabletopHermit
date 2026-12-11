@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Tabletop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="toolbar" class="panel">
+        <div class="panel-dragger">◀</div>
+        <button id="pen-tool">Pen</button>
+        <button id="rect-tool">Rectangle</button>
+        <button id="circle-tool">Circle</button>
+        <button id="text-tool">Text</button>
+        <div class="tool-separator"></div>
+        <input type="color" id="drawing-color" value="#000000" title="Drawing Color">
+        <input type="range" id="line-width" min="1" max="50" value="2" title="Line Width">
+        <div class="tool-separator"></div>
+        <button id="select-tool">Select</button>
+        <button id="lock-tool">Lock</button>
+        <button id="delete-tool">Delete</button>
+        <button id="group-tool">Group</button>
+        <button id="ungroup-tool">Ungroup</button>
+        <div class="tool-separator"></div>
+        <button id="save-tool">Save</button>
+        <button id="load-tool">Load</button>
+        <button id="upload-tool">Upload Files</button>
+        <div class="tool-separator"></div>
+        <button id="char-sheet-tool">Character Sheet</button>
+        <button id="settings-tool">Settings</button>
+    </div>
+
+    <div id="settings-panel" class="panel hidden">
+        <div class="panel-dragger">◀</div>
+        <h3>Settings</h3>
+        <div class="setting-group">
+            <h4>Theme</h4>
+            <label><input type="radio" name="theme" value="default" checked> Discord-like</label>
+            <label><input type="radio" name="theme" value="light"> Light</label>
+            <label><input type="radio" name="theme" value="rose"> Rose</label>
+        </div>
+    </div>
+    <input type="file" id="file-input" multiple style="display: none;" />
+    <input type="file" id="load-input" style="display: none;" accept=".json" />
+    <input type="file" id="deck-card-face-input" multiple style="display: none;" accept="image/*" />
+    <input type="file" id="deck-card-back-input" style="display: none;" accept="image/*" />
+    <div id="layers-panel" class="panel">
+        <div class="panel-dragger">◀</div>
+        <h3>Layers</h3>
+        <div class="layer-list">
+            <!-- Layer items will be dynamically inserted here -->
+        </div>
+        <div class="layer-controls">
+            <button id="add-layer-btn">+</button>
+            <button id="delete-layer-btn">-</button>
+        </div>
+    </div>
+    <div id="grid-controls" class="panel">
+        <div class="panel-dragger">▶</div>
+        <h3>Grid Settings</h3>
+        <label>Type:
+            <select id="grid-type">
+                <option value="square">Square</option>
+                <option value="hex">Hexagonal</option>
+            </select>
+        </label>
+        <label>Color: <input type="color" id="grid-color" value="#000000" title="Grid Color"></label>
+        <label>Size: <input type="range" id="grid-size" min="10" max="200" value="50" title="Grid Size"></label>
+        <label>Opacity: <input type="range" id="grid-opacity" min="0" max="1" step="0.1" value="0.5" title="Grid Opacity"></label>
+        <label>Visible: <input type="checkbox" id="grid-visible" checked></label>
+        <label>Snap to Grid: <input type="checkbox" id="grid-snap" title="Snap to Grid"></label>
+        <label> Tiling<input type="checkbox" id="background-tiling-toggle" title="Tiling Background"></label>
+                <div class="control-group">
+                    <label>Background:</label>
+                    <label for="background-image-input" class="custom-file-upload button">Choose Background Image</label>
+                    <input type="file" id="background-image-input" accept="image/*" title="Background Image" style="display: none;">
+                    <button id="clear-background-btn">Clear Background</button>
+                </div>
+    </div>
+    <div id="dice-roller-panel" class="panel">
+        <div class="panel-dragger">▶</div>
+        <h3>Dice Roller</h3>
+        <div id="dice-container">
+            <!-- Dice will be added here dynamically -->
+        </div>
+        <div class="dice-roller-controls">
+            <input type="text" id="dice-input" placeholder="e.g., 2d6, d20+3">
+            <button id="roll-dice-btn">Roll</button>
+        </div>
+        <div id="dice-result"></div>
+    </div>
+    <div id="character-sheet-panel" class="panel hidden">
+        <div class="panel-dragger">▶</div>
+        <h3>Character Sheet</h3>
+        <div class="control-group">
+            <label>Active Sheet:</label>
+            <select id="char-sheet-selector"></select>
+            <button id="delete-char-sheet-btn">Delete</button>
+        </div>
+        <div class="control-group">
+            <label>Upload New Sheet:</label>
+            <label for="char-sheet-upload" class="custom-file-upload button">Upload Sheet</label>
+            <input type="file" id="char-sheet-upload" accept=".pdf,.jpg,.jpeg,.png,.webp" style="display: none;">
+        </div>
+        <div class="control-group">
+            <label>Sheet Size:</label>
+            <select id="char-sheet-size">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>Mode:</label>
+            <select id="char-sheet-mode">
+                <option value="edit">Edit</option>
+                <option value="play">Play</option>
+            </select>
+        </div>
+        <!-- <div class="control-group">
+            <label>Pin to Sidebar:</label>
+            <input type="checkbox" id="char-sheet-pin-toggle">
+        </div> -->
+        <div id="char-sheet-edit-controls">
+            <button id="add-text-btn">Add Text</button>
+            <button id="add-checkbox-btn">Add Checkbox</button>
+            <button id="add-number-btn">Add Number</button>
+            <div class="control-group" id="font-size-control-group">
+                <label>Font Size:</label>
+                <input type="number" id="char-sheet-font-size" min="8" max="100" value="16">
+            </div>
+        </div>
+    </div>
+    <div id="card-decks-panel" class="panel">
+        <div class="panel-dragger">▶</div>
+        <h3>Card Decks</h3>
+        <div id="deck-list-container">
+            <!-- Decks will be added here dynamically -->
+        </div>
+        <div id="deck-creator-container">
+            <!-- The form for creating a new deck will be rendered here -->
+        </div>
+        <div class="deck-controls">
+            <button id="show-deck-creator-btn">Add New Deck</button>
+        </div>
+    </div>
+    <div id="table-container">
+        <div id="tabletop"></div>
+        <canvas id="grid-canvas"></canvas>
+        <canvas id="drawing-canvas"></canvas>
+        <div id="asset-layer"></div>
+        <div id="character-sheet-layer"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
+    <script type="module" src="js/app.js?v=1.1"></script>
+</body>
+</html>

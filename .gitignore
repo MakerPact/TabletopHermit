@@ -9,6 +9,10 @@
 
 # Production
 /build
+/dist
+
+# Superpowers working state
+.superpowers/
 
 # Misc
 .DS_Store

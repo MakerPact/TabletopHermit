@@ -1,95 +1,89 @@
-# Virtual Tabletop - Project Guide
+# Tabletop Hermit v2 — Build Progress & Roadmap
 
-This document serves as a central reference for the project, outlining its current state, future features, and a map of the codebase for both human and AI developers.
+> Live checklist for Tabletop Hermit v2 on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
+> Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
+> Last updated: 2026-12-10 23:08 (v2.0 Merged to `main` — All Plans 1–4, Excalidraw Canvas Upgrade, Launchers & Verification Complete)
 
----
+## Status: v2.0 Complete & Merged to `main`
+- **Branch:** `main` (v1 preserved at tag `v1-legacy` and in `legacy/`)
+- **Automated Tests:** 24/24 test files, **98/98 tests passing** (`npx vitest run`)
+- **TypeScript:** 0 errors (`npx tsc --noEmit`)
+- **Offline PWA Build:** `npm run build` clean (`dist/sw.js`, `dist/manifest.webmanifest`, zero external CDN URLs)
 
-## High-Level Vision
-To create a local-only, browser-based infinite tabletop simulator for solo TTRPG play. The user can interact with various assets (PDFs, maps, tokens, cards) as movable and resizable windows on a virtual table with pan/zoom controls, a grid system, and scene bookmarks.
-
----
-
-## Project File Map
-This map provides an overview of the project's structure and the purpose of each file.
-
--   `index.html`: The main entry point of the application. It defines the HTML structure for all UI panels (Toolbar, Layers, Grid, Dice Roller) and the main table container where canvases and assets are rendered.
--   `style.css`: Contains all the CSS rules for the application. It styles the layout, panels, assets, and all other visual components.
--   `js/`: Directory containing all the application's JavaScript logic, organized into modules.
-    -   `app.js`: The main JavaScript entry point. It initializes all other modules, sets up the application state, and orchestrates the startup sequence.
-    -   `state.js`: Manages the application's central state, including references to DOM elements (`dom`), canvas contexts (`ctx`), and all mutable data (tool states, viewport, drawing actions, layers, etc.).
-    -   `events.js`: The central hub for all user input event listeners. It connects user actions (mouse clicks, keyboard input, etc.) to the appropriate functions in other modules.
-    -   `ui.js`: Handles general UI interactions, such as tool selection and the collapsing/expanding of panels.
-    -   `canvas.js`: Manages all drawing operations on the main canvases, including rendering shapes, text, and selection highlights. It also handles viewport transformations (pan and zoom).
-    -   `layers.js`: Contains all logic for the layers panel, including creating, deleting, renaming, and managing layer properties (visibility, lock state).
-    -   `assets.js`: Handles the creation, movement, and interaction of assets like images and PDFs that are loaded onto the tabletop.
-    -   `tools.js`: Contains functions related to the specific drawing and selection tools, suchs as creating text, deleting objects, and handling mouse events for drawing and selecting.
-    -   `grid.js`: Manages the grid system, including rendering the grid on its canvas and calculating snap-to-grid positions.
-    -   `dice.js`: Contains the logic for the dice roller widget, including parsing dice notation and dynamically generating the UI.
-    -   `settings.js`: Manages application settings, including theme selection and persistence.
--   `images/`: Directory for image assets.
-    -   `dice/`: Contains the SVG images used for the dice roller UI.
+## How to Launch & Try It
+- **Bazzite Linux / Linux / macOS:** `./launch.sh` (auto-installs, builds if needed, and opens in browser)
+- **Windows 10 / 11:** Double-click `launch.bat`
+- **Dev Mode:** `./launch.sh --dev` or `npm run dev`
+- **Tests:** `npm test` (`npx vitest run`)
 
 ---
 
-## Feature Roadmap
+## Completed Milestones (v2.0)
 
-### Core & UI
--   [x] Infinite 2D canvas with pan and zoom.
--   [x] Collapsible UI panels that save their state.
--   [x] Customizable table background.
--   [ ] **Saved Scenes:** Hotkeys 1-9 to save/load camera position + zoom.
+### Plan 1 — Core Canvas, Layers, Grid, Drawing, Storage & PWA
+- [x] Task 1: Scaffold (Vite/React/TS/PWA/Vitest) + CampaignDocument schema (`0a78225`, reviewed)
+- [x] Task 2: IndexedDB blob store + `.hermit` archive (`0005f92`, reviewed)
+- [x] Task 3: Camera / grid / ruler engines (`1ba980d` + `3bec5ad`, reviewed)
+- [x] Task 4: Drawing engine + `useCanvasDrag` (`94342e1`, reviewed)
+- [x] Task 5: Zustand campaign store (undo/redo, locks, autosave) (`294c88e`, reviewed)
+- [x] Task 6: Themes + collapsible shell + panels (`a5854cb`, reviewed)
+- [x] Task 7: Canvas viewport, sticky notes, hotkeys, PWA build (`97cc4af`, reviewed)
 
-### Drawing & Annotation
--   [x] Basic tools: pen, rectangle, circle, text.
--   [x] Select, move, and delete objects.
--   [x] Lock/unlock objects.
--   [x] Recolor objects and change line width.
--   [x] Save annotations with session data.
+### Plan 2 — Assets: PDFs, Maps/Tokens, Character Sheets, Card Decks
+- [x] Task 1: Blob URL cache, offline pdf.js runtime, image/token assets (`47ba8ed`)
+- [x] Task 2: Multi-PDF windows (bookmarks, pop-out, lock-as-map) (`ad92c15`)
+- [x] Task 3: Interactive character sheets (`87d811d`)
+- [x] Task 4: Card deck engine (+ 54-card preset) (`bb2486b`)
+- [x] Task 5: Deck UI, lightbox, tabletop assets layer (`5573871`)
 
-### Asset & Layer Management
--   [x] Drag-and-drop images and PDFs onto the table.
--   [x] Assets appear in movable, resizable windows.
--   [x] Layers panel for managing visibility and locking.
--   [x] Tokens/Tiles should snap to grid centers.
--   [x] **Card Decks:**
-    -   [x] UI for creating a deck from a folder of images.
-    -   [x] Actions: Shuffle, Draw, Discard, Recall all.
+### Plan 3 — Dice, Mythic Oracle, 49 Meaning Tables
+- [x] Task 1: Dice engine + roller panel (`a8cf762`)
+- [x] Task 2: Oracle core (chaos modes, fate, physical dice, event focus, scene) (`720ba3d`)
+- [x] Task 3: Weighted threads/characters, progress tracks, keyed scenes, Oracle panel (`42119d3`)
+- [x] Task 4: 49 offline meaning tables + engine (`77ee4d7`)
+- [x] Task 5: Meaning tables UI, favorites, custom import (`1afd386`)
 
-### Documents & Character Sheets
--   [ ] PDF rendering in a draggable window with page navigation.
--   [x] **Interactive Character Sheets:**
-    -   [x] Import an image/PDF as a character sheet background.
-    -   [x] Overlay editable text/number/checkbox fields on the sheet.
-    -   [x] Edit Mode vs. Play Mode.
-    -   [x] Persist field values between sessions.
-    -   [ ] Export a "flattened" version with overlay values.
+### Plan 4 — Generators, Clocks, Story Journal, Mic Recorder
+- [x] Task 1: 2×d100 name combiners + procedural generators (`e0d0284`)
+- [x] Task 2: Progress clocks & trackers (`276cd94`)
+- [x] Task 3: Story workspace + auto-log journal (`143637a`)
+- [x] Task 4: Mic recorder controller + audio clips (`973b98a`)
+- [x] Task 5: Voice recorder UI, full shell assembly, README (`fa74bac`)
 
-### Dice Roller
--   [x] Graphical UI with dice images (d4, d6, d8, d10, d12, d20).
--   [x] Buttons to increment/decrement dice count and add modifiers.
--   [x] Support for comma-separated dice rolls (e.g., "2d6, d20").
--   [x] Results display with grand total and individual roll breakdown.
-
-### Session Management
--   [x] Export/import session JSON file (saves drawings, layers, view, grid).
--   [x] Session management should also save/load asset states (position, size, PDF page, etc.).
--   [ ] Option to export snapshots (PNG of current view).
+### Final Review, Launchers, Canvas Upgrade & Verification
+- [x] Whole-branch review + fixes (`929ca9e` — fixed undefined CSS theme tokens across Plan 2/4 UI, hardened archive schema validation & manifest parsing, added WAI-ARIA tab focus & CampaignManager busy guard, added full-campaign `.hermit` round-trip test)
+- [x] 1-click cross-platform launchers (`launch.sh`, `launch.bat`, `npm start`) + easy-start `README.md` (`1f5d034`)
+- [x] Excalidraw-style canvas upgrade (`e21aa2d` — 8-handle shape/group resizing, marquee box multi-select, Arrow & Diamond shapes, Fill toggle, quadratic-smoothed freehand pen, 10 Z-levels preset + Up/Down Z-order controls)
+- [x] Final verification (98/98 tests, `tsc --noEmit`, `vite build`, offline PWA check)
+- [x] Merged `v2-remake` → `main`
 
 ---
 
-## Known Bugs / Areas for Improvement
-[x]  The charater sheet is stuck in the window, it should stay with the table if you zoom in, out or pan it should respond like its sitting ont he table.
-[x]  The charater sheets image/pdf/png, should not be grabbable. Currently you can "grab" or drag the background when moving a text box around.
-[ ]  When in edit mode the edit box's are very hard to get the mouse on to click and drag. maybe make something like a handle to click, or the edges larger or something.
-[ ]  The dice roller dice count numbers all need to be shifted to the left a bit, so that its not overlapping the dice number.
-[ ]  The dice buttons for incrementing and decrementing the dice should be a little larger they are hard to click on.
-[x]  Around the"table top" is all white. Please make a image maybe of a game toom and place that as a background"under" the table. the image should be prospective layed out so it is like the user is in a room facing the table.
-[x]  Table image, Please change the table image, to table_default
-[x]  The deck cards panne "tab" is not working it does nothing atm.
+## What's Next (Post-v2.0 Backlog & Polish)
 
+### Ready Now (Release & Playtest)
+- [ ] **Push `main` (and `v1-legacy` tag) to GitHub** and optionally tag `v2.0.0`.
+- [ ] **Live Browser Playtest (Bazzite & Windows):** Run `./launch.sh` / `launch.bat`, test all 3 themes (`discord`, `light`, `rose`), multi-PDFs, card decks, microphone recording, `.hermit` export/import, and PWA desktop install.
 
-## UI improvments
-[x]  color pallets, the default pallet should be a discord app feel, but also make 2 more, 1 "light" theamed, it should NOT be white, but rather just a light theam. And ROSE, a rose theam.
-[x]  The color pallets will efect all the UI. the ui looks like its from the 80s.
-[x]  We want rounded corners, buttons that look like clickable discord style buttons, fonts that are sized so that they belong that font size.
-[x]  All of this should be managed by the "settings" pannel you can click to select color pallets. There will be more setting there but for now just pallets.
+### High-Value Polish (v2.0.x)
+- [ ] **PWA PNG Icons (`192×192`, `512×512`, maskable):** Add raster PNG icons alongside `public/icon.svg` in `public/manifest.webmanifest` for sharper taskbar/launcher icons on Windows 10/11 and KDE/GNOME.
+- [ ] **Expand Auto-Log Coverage:** Wire `journalAutoLog` into Meaning Table rolls, Procedural Generators / Name Combiners, and Card Deck draws (currently auto-logs Dice & Oracle, with manual "Log to Journal" buttons on Generators).
+- [ ] **Code-Splitting (`manualChunks`):** Split `pdfjs-dist` and static `meaningTables` data into separate Vite chunks to eliminate the >500 kB bundle warning and speed up cold startup.
+- [ ] **In-App Keyboard Shortcuts Modal (`?`):** Add a quick reference modal showing pan/zoom, bookmarks (`1–9` / `Shift+1–9`), undo/redo, and clock controls.
+
+### Architecture & Refactoring (Deferred from Plan 1)
+- [ ] **Split `CanvasViewport.tsx`:** Break the ~1,084-line viewport component into smaller focused hooks/sub-components (pointer handling, hotkeys, overlay rendering).
+- [ ] **Drawing Engine Hardening:** Remove non-null assertions in `src/engine/drawing.ts` and add stroke-width padding to rect/circle hit-test bounds.
+- [ ] **Undo Snapshot Hygiene:** Exclude `updatedAt` and `zCounter` from undo/redo snapshot diffs so undoing doesn't revert timestamps or z-order counters.
+
+### Future Feature Ideas (v2.1+)
+- [ ] **Native Desktop Binaries (Tauri v2):** Wrap static `dist/` in Tauri v2 to distribute `.AppImage` (Bazzite) and `.exe` (Windows 10/11) with zero source changes.
+- [ ] **Fog of War Layer:** Paintable/revealable fog mask on top of maps and locked PDF dungeons.
+- [ ] **Offline Ambient Soundboard:** Loopable local audio tracks (tavern, rain, dungeon ambience) stored as SHA-256 blobs alongside Voice Journal clips.
+- [ ] **PDF Text Search & Zoom Controls:** In-window search and independent zoom slider inside PDF windows.
+
+---
+
+## Rulings & Reference Notes
+- Cross-plan rulings R1–R7 are recorded in `docs/superpowers/plans/00-cross-plan-rulings.md`.
+- Plan 1 review history is logged in `.superpowers/sdd/2026-12-05-plan-1-core-canvas-and-storage/progress.md`.
