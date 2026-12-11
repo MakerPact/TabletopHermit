@@ -6,6 +6,7 @@ import type {
   ChaosMode,
   DiceRollEntry,
   OracleHistoryEntry,
+  RollableTable,
   ThreadItem,
 } from '../../types/campaign';
 import type { StoreHelpers } from '../useCampaignStore';
@@ -63,6 +64,12 @@ export interface SoloActions {
   addKeyedScene: (trigger: string, event: string) => string;
   toggleKeyedSceneTriggered: (id: string) => void;
   removeKeyedScene: (id: string) => void;
+
+  // Meaning & Custom Tables
+  addCustomTable: (table: RollableTable) => void;
+  deleteCustomTable: (id: string) => void;
+  toggleFavoriteTable: (tableId: string) => void;
+  importTablePackJson: (jsonText: string) => number;
 }
 
 /**
@@ -283,6 +290,115 @@ export function createSoloActions(helpers: StoreHelpers): SoloActions {
       mutateCampaign((draft) => {
         draft.oracle.keyedScenes = draft.oracle.keyedScenes.filter((k) => k.id !== id);
       });
+    },
+
+    addCustomTable: (table) => {
+      if (!table.name.trim() || table.entries.length === 0) return;
+      mutateCampaign((draft) => {
+        const clean: RollableTable = {
+          ...structuredClone(table),
+          id: table.id.trim() || createSoloId('table'),
+          name: table.name.trim(),
+          category: table.category.trim() || 'Custom',
+          isCustom: true,
+        };
+        const existingIdx = draft.tables.custom.findIndex((t) => t.id === clean.id);
+        if (existingIdx >= 0) {
+          draft.tables.custom[existingIdx] = clean;
+        } else {
+          draft.tables.custom.push(clean);
+        }
+      });
+    },
+
+    deleteCustomTable: (id) => {
+      mutateCampaign((draft) => {
+        draft.tables.custom = draft.tables.custom.filter((t) => t.id !== id);
+        draft.tables.favorites = draft.tables.favorites.filter((fid) => fid !== id);
+      });
+    },
+
+    toggleFavoriteTable: (tableId) => {
+      mutateCampaign(
+        (draft) => {
+          const idx = draft.tables.favorites.indexOf(tableId);
+          if (idx >= 0) {
+            draft.tables.favorites.splice(idx, 1);
+          } else {
+            draft.tables.favorites.push(tableId);
+          }
+        },
+        { recordHistory: false },
+      );
+    },
+
+    importTablePackJson: (jsonText) => {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(jsonText);
+      } catch {
+        return 0;
+      }
+
+      const rawList: unknown[] = Array.isArray(parsed)
+        ? parsed
+        : parsed && typeof parsed === 'object' && Array.isArray((parsed as { tables?: unknown }).tables)
+          ? (parsed as { tables: unknown[] }).tables
+          : parsed && typeof parsed === 'object'
+            ? [parsed]
+            : [];
+
+      const validTables: RollableTable[] = [];
+      for (const item of rawList) {
+        if (!item || typeof item !== 'object') continue;
+        const rec = item as Record<string, unknown>;
+        if (typeof rec.name !== 'string' || !Array.isArray(rec.entries)) continue;
+        const entries = rec.entries
+          .filter(
+            (e): e is { min: number; max: number; value: string } =>
+              Boolean(e) &&
+              typeof e === 'object' &&
+              typeof (e as Record<string, unknown>).min === 'number' &&
+              typeof (e as Record<string, unknown>).max === 'number' &&
+              typeof (e as Record<string, unknown>).value === 'string' &&
+              ((e as Record<string, unknown>).value as string).trim().length > 0,
+          )
+          .map((e) => ({
+            min: Math.round(e.min),
+            max: Math.round(e.max),
+            value: e.value.trim(),
+          }));
+
+        if (entries.length === 0) continue;
+        validTables.push({
+          id:
+            typeof rec.id === 'string' && rec.id.trim().length > 0
+              ? rec.id.trim()
+              : createSoloId('table'),
+          name: rec.name.trim() || 'Imported Table',
+          category:
+            typeof rec.category === 'string' && rec.category.trim().length > 0
+              ? rec.category.trim()
+              : 'Custom',
+          entries,
+          isCustom: true,
+        });
+      }
+
+      if (validTables.length === 0) return 0;
+
+      mutateCampaign((draft) => {
+        for (const table of validTables) {
+          const existingIdx = draft.tables.custom.findIndex((t) => t.id === table.id);
+          if (existingIdx >= 0) {
+            draft.tables.custom[existingIdx] = table;
+          } else {
+            draft.tables.custom.push(table);
+          }
+        }
+      });
+
+      return validTables.length;
     },
   };
 }

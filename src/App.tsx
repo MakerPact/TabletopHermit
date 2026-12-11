@@ -5,6 +5,9 @@ import { Shell, type RightPanelTab } from './components/Shell';
 import { TabletopAssetsLayer } from './components/TabletopAssetsLayer';
 import { CardDecksPanel } from './components/panels/CardDecksPanel';
 import { CharacterSheetPanel } from './components/panels/CharacterSheetPanel';
+import { DiceRollerPanel } from './components/panels/DiceRollerPanel';
+import { MeaningTablesPanel } from './components/panels/MeaningTablesPanel';
+import { OraclePanel } from './components/panels/OraclePanel';
 import { listCampaigns, loadCampaign, saveCampaign } from './storage/blobStore';
 import { useCampaignStore } from './store/useCampaignStore';
 import { createDefaultCampaign } from './types/defaults';
@@ -45,6 +48,9 @@ export function App() {
 
   const rightPanelTabs: RightPanelTab[] = useMemo(
     () => [
+      { id: 'dice', label: 'Dice', render: () => <DiceRollerPanel /> },
+      { id: 'oracle', label: 'Oracle', render: () => <OraclePanel /> },
+      { id: 'tables', label: 'Tables', render: () => <MeaningTablesPanel /> },
       { id: 'decks', label: 'Decks', render: () => <CardDecksPanel /> },
       {
         id: 'sheets',

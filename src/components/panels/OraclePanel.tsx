@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Dices, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { CORE_MEANING_TABLES } from '../../data/meaningTables';
+import { rollMeaningPair } from '../../engine/meaningTables';
 import {
   CHAOS_MODE_BOUNDS,
   FATE_ODDS_LIST,
@@ -165,6 +167,24 @@ export function OraclePanel({ onRollMeaningActions }: OraclePanelProps) {
     const msg = `Random Character (${res.roll}/${res.poolSize}): ${res.item.text}`;
     setLastWeightedRoll(msg);
     recordOracleHistory({ kind: 'weighted-roll', summary: msg, roll: res.roll });
+  };
+
+  const handleRollActionsShortcut = () => {
+    if (onRollMeaningActions) {
+      onRollMeaningActions();
+      return;
+    }
+    const act1 = CORE_MEANING_TABLES[0];
+    const act2 = CORE_MEANING_TABLES[1];
+    if (!act1 || !act2) return;
+    const res = rollMeaningPair(act1, act2);
+    setLastWeightedRoll(`Actions Meaning: ${res.combined} (${res.first.roll}, ${res.second.roll})`);
+    recordOracleHistory({
+      kind: 'meaning',
+      summary: `Actions 1 + 2: ${res.combined}`,
+      details: `Rolls: ${res.first.roll}, ${res.second.roll}`,
+      roll: res.first.roll,
+    });
   };
 
   const handleAddThread = (e: FormEvent) => {
@@ -382,16 +402,14 @@ export function OraclePanel({ onRollMeaningActions }: OraclePanelProps) {
                       <Sparkles size={13} aria-hidden="true" />
                       Roll Event Focus
                     </button>
-                    {onRollMeaningActions && (
-                      <button
-                        type="button"
-                        className="th-btn th-btn-primary"
-                        onClick={onRollMeaningActions}
-                      >
-                        <Dices size={13} aria-hidden="true" />
-                        Roll Actions 1 + 2
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="th-btn th-btn-primary"
+                      onClick={handleRollActionsShortcut}
+                    >
+                      <Dices size={13} aria-hidden="true" />
+                      Roll Actions 1 + 2
+                    </button>
                   </div>
                 </div>
               )}
