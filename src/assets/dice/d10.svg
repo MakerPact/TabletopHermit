@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <polygon points="50,10 90,40 75,90 25,90 10,40" fill="none" stroke="black" stroke-width="5"/>
+  <text x="50" y="65" font-size="30" text-anchor="middle" fill="black">10</text>
+</svg>

@@ -7,6 +7,7 @@ import type {
 import { createDefaultCampaign } from '../types/defaults';
 import { saveCampaign } from '../storage/blobStore';
 import { createAssetsActions, type AssetsActions } from './slices/assetsActions';
+import { createSoloActions, type SoloActions } from './slices/soloActions';
 
 export type DrawingTool = 'select' | 'pan' | 'pen' | 'line' | 'rect' | 'circle' | 'text' | 'ruler';
 export type SaveStatus = 'saved' | 'saving' | 'error';
@@ -72,7 +73,7 @@ export interface CampaignStoreActions {
 }
 
 // Extend CampaignStore with slice types (e.g. & AssetsActions & SoloActions) when wiring slices.
-export type CampaignStore = CampaignStoreState & CampaignStoreActions & AssetsActions;
+export type CampaignStore = CampaignStoreState & CampaignStoreActions & AssetsActions & SoloActions;
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_DEBOUNCE_MS = 500;
@@ -502,5 +503,6 @@ export const useCampaignStore = create<CampaignStore>()((set, get) => {
     },
 
     ...createAssetsActions(helpers),
+    ...createSoloActions(helpers),
   };
 });
