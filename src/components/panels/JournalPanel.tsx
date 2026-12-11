@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { exportJournalMarkdown, exportJournalPlainText } from '../../engine/journal';
 import { useCampaignStore } from '../../store/useCampaignStore';
+import { VoiceRecorderBar } from '../VoiceRecorderBar';
 
 function triggerDownload(filename: string, content: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType });
@@ -239,6 +240,8 @@ export function JournalPanel() {
           roll dice or an Oracle check to begin Scene 1 automatically.
         </div>
       )}
+
+      <VoiceRecorderBar activeJournalEntryId={activeEntry?.id ?? null} />
     </div>
   );
 }

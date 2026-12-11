@@ -6,8 +6,11 @@ import { TabletopAssetsLayer } from './components/TabletopAssetsLayer';
 import { CardDecksPanel } from './components/panels/CardDecksPanel';
 import { CharacterSheetPanel } from './components/panels/CharacterSheetPanel';
 import { DiceRollerPanel } from './components/panels/DiceRollerPanel';
+import { GeneratorsPanel } from './components/panels/GeneratorsPanel';
+import { JournalPanel } from './components/panels/JournalPanel';
 import { MeaningTablesPanel } from './components/panels/MeaningTablesPanel';
 import { OraclePanel } from './components/panels/OraclePanel';
+import { TrackersPanel } from './components/panels/TrackersPanel';
 import { listCampaigns, loadCampaign, saveCampaign } from './storage/blobStore';
 import { useCampaignStore } from './store/useCampaignStore';
 import { createDefaultCampaign } from './types/defaults';
@@ -51,6 +54,7 @@ export function App() {
       { id: 'dice', label: 'Dice', render: () => <DiceRollerPanel /> },
       { id: 'oracle', label: 'Oracle', render: () => <OraclePanel /> },
       { id: 'tables', label: 'Tables', render: () => <MeaningTablesPanel /> },
+      { id: 'generators', label: 'Generators', render: () => <GeneratorsPanel /> },
       { id: 'decks', label: 'Decks', render: () => <CardDecksPanel /> },
       {
         id: 'sheets',
@@ -62,6 +66,8 @@ export function App() {
           />
         ),
       },
+      { id: 'trackers', label: 'Trackers', render: () => <TrackersPanel /> },
+      { id: 'journal', label: 'Journal', render: () => <JournalPanel /> },
     ],
     [selectedSheetFieldId],
   );

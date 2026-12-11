@@ -1,80 +1,49 @@
-# Virtual Tabletop
+# Tabletop Hermit v2
 
-## v2 (In Development)
+**100% Offline, Local-First Solo TTRPG Virtual Tabletop & GM Emulator.**
 
-Tabletop Hermit v2 is an offline-first PWA built with React, TypeScript, Vite, Zustand, and IndexedDB.
+Built with React 19, TypeScript, Vite, Zustand, IndexedDB, and PWA Service Worker support. Runs completely offline on **Bazzite Linux**, **Windows 10**, and **Windows 11** with zero cloud accounts, zero telemetry, and zero runtime CDN requests.
+
+---
+
+## Quick Start (Development & Local Preview)
 
 ```bash
 npm install
-npm run dev    # Start Vite dev server
-npm run build  # Build production bundle + PWA service worker into dist/
-npm test       # Run Vitest test suite
+npm run dev      # Start local Vite dev server
+npm run build    # Build production offline PWA bundle into dist/
+npm run preview  # Serve dist/ locally to test or install the PWA
+npm test         # Run the full Vitest test suite
 ```
 
 ---
 
-A local-only, browser-based virtual tabletop simulator designed for solo TTRPG play. This application allows you to create an "endless" digital tabletop where you can manage maps, tokens, PDF rulebooks, character sheets, and more, all within your web browser.
+## 1-Click Offline PWA Install
 
-## Features
+Once Tabletop Hermit v2 is open in Chromium, Edge, Brave, or Chrome (either hosted or via `npm run preview`):
 
-- **Infinite Canvas:** Pan and zoom across an endless tabletop.
-- **Asset Management:** Drag-and-drop images (JPG, PNG) and PDFs directly onto the table. Assets appear in movable and resizable windows.
-- **Drawing Tools:** Annotate your maps and take notes with tools for drawing pens, shapes (rectangles, circles), and text.
-- **Layer Management:** Organize your assets and drawings into layers. Toggle layer visibility and lock them to prevent accidental changes.
-- **Grid System:** Use a customizable square or hexagonal grid with snapping functionality.
-- **Session Management:** Save and load your entire session, including all assets, drawings, and layers.
+- **Bazzite Linux (Chromium / Brave / Chrome):** Click the **Install Tabletop Hermit** icon in the right side of the address bar → **Install**. It registers as a standalone desktop app in your KDE/GNOME application menu and launches completely offline.
+- **Windows 10 & Windows 11 (Edge / Chrome):** Click the **App available / Install** icon in the address bar (or Menu → **Apps** → **Install this site as an app**). Pin it to your Taskbar or Start Menu for instant offline solo sessions.
 
-## How to Run on Windows 11
+---
 
-This application runs entirely in your web browser, but due to web security policies (CORS), you cannot simply open the `index.html` file directly. You need to serve the files using a local web server. The simplest way to do this is with Python.
+## Portable `.hermit` Campaign Archives
 
-### Step 1: Install Python
+All campaign data—canvas drawings, sticky notes, maps, tokens, multi-PDF rulebooks, interactive character sheets, card decks, Oracle lists, Progress Clocks, Story Journal scenes, and recorded Voice Notes—is stored locally in browser IndexedDB using SHA-256 content-addressed blobs.
 
-If you don't already have Python installed, you'll need to install it.
+- **Export `.hermit`:** Click **Export .hermit** in the top toolbar to download a single portable `.hermit` ZIP archive containing `campaign.json` and all binary blobs.
+- **Import `.hermit`:** Click **Import .hermit** on any machine (Linux ↔ Windows) to restore the entire campaign with all images, PDFs, and voice recordings intact.
 
-1.  **Download Python:**
-    *   Open your web browser and go to the official Python website: [https://www.python.org/downloads/](https://www.python.org/downloads/)
-    *   Click the "Download Python" button to get the latest version.
-2.  **Run the Installer:**
-    *   Open the downloaded installer.
-    *   **Important:** On the first screen of the installer, check the box at the bottom that says **"Add Python to PATH"**. This will make it much easier to run Python from the command line.
-    *   Click "Install Now" and follow the prompts to complete the installation.
+---
 
-### Step 2: Start the Local Web Server
+## Features Overview
 
-1.  **Open Command Prompt:**
-    *   Press the `Windows Key + R` to open the Run dialog.
-    *   Type `cmd` and press `Enter`. This will open the Command Prompt.
-2.  **Navigate to the Project Folder:**
-    *   In the Command Prompt, use the `cd` (change directory) command to navigate to the folder where you unzipped the application files.
-    *   For example, if you unzipped the folder to your Downloads, you would type:
-        ```cmd
-        cd C:\Users\YourUsername\Downloads\virtual-tabletop-main
-        ```
-        (Replace `YourUsername` with your actual Windows username and adjust the path if you saved it elsewhere).
-3.  **Run the Server Command:**
-    *   Once you are in the correct folder, type the following command and press `Enter`:
-        ```cmd
-        python -m http.server 8000
-        ```
-    *   This command tells Python to start a basic web server. You will see a message like `Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...`.
-    *   **Note:** The Command Prompt window must remain open while you are using the application. Closing it will shut down the server.
-
-### Step 3: Open the Application
-
-1.  **Open Your Web Browser:**
-    *   Open Google Chrome, Firefox, or Microsoft Edge.
-2.  **Navigate to the Localhost Address:**
-    *   In the address bar, type `http://localhost:8000` and press `Enter`.
-
-The Virtual Tabletop application should now load in your browser, and you can begin using it.
-
-## How to Use the Application
-
-- **Toolbar (Left):** Select drawing tools, change colors, and manage your objects.
-- **Grid Settings (Right):** Customize the grid type, visibility, color, and snapping behavior.
-- **Layers Panel (Left):** Add, delete, and manage layers for your drawings and assets.
-- **Uploading Files:** Drag and drop files from your computer directly onto the tabletop, or use the "Upload Files" button in the toolbar.
-- **Navigation:**
-    - **Pan:** Click and drag on an empty part of the table.
-    - **Zoom:** Use your mouse wheel or the `+` and `-` keys.
+- **Infinite Canvas & Layers:** Smooth pan/zoom, scene bookmarks (`1`–`9`), square & hex grids with snapping, distance ruler, vector drawing tools (pen, line, rect, circle, text), sticky notes, undo/redo, and lockable layers.
+- **Themes:** Built-in **Discord Dark**, **Warm Light**, and **Rose** themes.
+- **Tabletop Assets:** Drag-and-drop maps, framed tokens, multi-PDF rulebooks (with bookmarks, pop-out, and lock-as-map), interactive character sheets (edit/play modes), and custom card decks (including a 54-card preset and card lightbox).
+- **Dice Roller:** Full TTRPG notation (`4d6kh3+2`, exploding dice `1d6!`, Fate/Fudge `4dF`, presets, and graphical dice tray).
+- **Mythic-Style Solo Oracle:** Chaos Factor modes (`standard`, `mid`, `low`, `none`), Fate Chart with Physical Dice mode, Event Focus, Scene Checks & Adjustments, weighted Threads (with progress tracks & flashpoints), weighted Characters, and Keyed Scenes.
+- **49 Offline Meaning & Element Tables:** 4,900+ curated prompts across Core, Character, World, and Supernatural categories, plus favorites and custom text/JSON table import.
+- **Procedural Solo Generators:** 8 built-in `2×d100` Name Combiners (Fantasy, Sci-Fi, Modern/Noir, Tavern, Town, Starship, Faction, Relic) + Custom Combiner Builder, plus Quick NPC, Dungeon Room, Hex Region, and Plot Hook generators with 1-click integration to Characters, Threads, Sticky Notes, and Journal.
+- **Progress Clocks & Counters:** Interactive `4/6/8/10/12`-segment SVG clocks and numeric counters that live in the sidebar or pin directly onto the tabletop canvas.
+- **Expandable Story Workspace & Voice Journal:** Compact sidebar ↔ Split-View story editor, Scene manager, **Auto-Log** toggle (automatically logs dice & Oracle results into Scene 1+), Markdown (`.md`) & plain-text (`.txt`) export, and an offline **Microphone Voice Recorder** that attaches audio clips directly to scenes.
