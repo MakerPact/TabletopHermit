@@ -3,6 +3,7 @@ import { screenToWorld } from '../engine/camera';
 import { loadPdfDocument } from '../engine/pdfRuntime';
 import { putBlob } from '../storage/blobStore';
 import { useCampaignStore } from '../store/useCampaignStore';
+import { CanvasClockItem } from './canvas/CanvasClockItem';
 import { CharacterSheetItem } from './canvas/CharacterSheetItem';
 import { DeckPileItem } from './canvas/DeckPileItem';
 import { DrawnCardItem } from './canvas/DrawnCardItem';
@@ -181,6 +182,12 @@ export function TabletopAssetsLayer({
           />
         );
       })}
+
+      {campaign.trackers
+        .filter((tracker) => tracker.pinnedToCanvas)
+        .map((tracker) => (
+          <CanvasClockItem key={tracker.id} tracker={tracker} scale={scale} />
+        ))}
     </>
   );
 }

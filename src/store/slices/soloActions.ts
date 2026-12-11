@@ -4,6 +4,7 @@ import {
 } from '../../engine/oracle';
 import type {
   ChaosMode,
+  ClockTracker,
   CombinerTemplate,
   DiceRollEntry,
   OracleHistoryEntry,
@@ -75,6 +76,20 @@ export interface SoloActions {
   // Name & Story Combiners
   addCustomCombiner: (tpl: CombinerTemplate) => void;
   deleteCustomCombiner: (id: string) => void;
+
+  // Progress Clocks & Counters
+  addTracker: (opts: {
+    name: string;
+    kind: 'clock' | 'counter';
+    segments?: number;
+    max?: number;
+    color?: string;
+    pinnedToCanvas?: boolean;
+  }) => string;
+  stepTracker: (id: string, delta: number) => void;
+  toggleTrackerPinToCanvas: (id: string) => void;
+  moveTracker: (id: string, x: number, y: number) => void;
+  deleteTracker: (id: string) => void;
 }
 
 /**
@@ -428,6 +443,77 @@ export function createSoloActions(helpers: StoreHelpers): SoloActions {
     deleteCustomCombiner: (id) => {
       mutateCampaign((draft) => {
         draft.tables.combiners = draft.tables.combiners.filter((c) => c.id !== id);
+      });
+    },
+
+    addTracker: (opts) => {
+      const id = createSoloId('tracker');
+      const cleanName = opts.name.trim() || (opts.kind === 'clock' ? 'Progress Clock' : 'Counter');
+      const validSegments = opts.segments && opts.segments > 0 ? Math.round(opts.segments) : 6;
+      mutateCampaign((draft) => {
+        const nextZ = (Number.isFinite(draft.zCounter) ? draft.zCounter : 0) + 1;
+        draft.zCounter = nextZ;
+        const count = draft.trackers.length;
+        const tracker: ClockTracker = {
+          id,
+          name: cleanName,
+          kind: opts.kind,
+          segments: validSegments,
+          filled: 0,
+          max: opts.max !== undefined && Number.isFinite(opts.max) ? Math.max(1, Math.round(opts.max)) : undefined,
+          color: opts.color?.trim() || '#5865f2',
+          pinnedToCanvas: Boolean(opts.pinnedToCanvas),
+          x: 160 + (count % 4) * 180,
+          y: 120 + Math.floor(count / 4) * 180,
+          zIndex: nextZ,
+        };
+        draft.trackers.push(tracker);
+      });
+      return id;
+    },
+
+    stepTracker: (id, delta) => {
+      mutateCampaign((draft) => {
+        const target = draft.trackers.find((t) => t.id === id);
+        if (!target) return;
+        const raw = target.filled + Math.round(delta);
+        if (target.kind === 'clock') {
+          target.filled = Math.max(0, Math.min(target.segments, raw));
+        } else {
+          const upper = target.max !== undefined ? target.max : Number.POSITIVE_INFINITY;
+          target.filled = Math.max(0, Math.min(upper, raw));
+        }
+      });
+    },
+
+    toggleTrackerPinToCanvas: (id) => {
+      mutateCampaign((draft) => {
+        const target = draft.trackers.find((t) => t.id === id);
+        if (!target) return;
+        target.pinnedToCanvas = !target.pinnedToCanvas;
+        if (target.pinnedToCanvas) {
+          const nextZ = (Number.isFinite(draft.zCounter) ? draft.zCounter : 0) + 1;
+          draft.zCounter = nextZ;
+          target.zIndex = nextZ;
+        }
+      });
+    },
+
+    moveTracker: (id, x, y) => {
+      mutateCampaign(
+        (draft) => {
+          const target = draft.trackers.find((t) => t.id === id);
+          if (!target) return;
+          target.x = Math.round(x);
+          target.y = Math.round(y);
+        },
+        { recordHistory: false },
+      );
+    },
+
+    deleteTracker: (id) => {
+      mutateCampaign((draft) => {
+        draft.trackers = draft.trackers.filter((t) => t.id !== id);
       });
     },
   };
