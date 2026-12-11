@@ -14,10 +14,17 @@ import {
 import tableDefaultImg from '../assets/table_default.png';
 import { panViewport, screenToWorld, zoomAtPoint } from '../engine/camera';
 import {
+  computeResizedBounds,
   expandSelectionWithGroups,
   getDrawingBounds,
+  getDrawingsInMarquee,
+  getSelectionBounds,
   hitTestDrawing,
+  hitTestResizeHandle,
+  resizeDrawingToBounds,
   translateDrawing,
+  type DrawingBounds,
+  type ResizeHandle,
 } from '../engine/drawing';
 import { measureGridDistance, snapToGrid } from '../engine/grid';
 import { useBlobUrl } from '../storage/blobUrlCache';
@@ -79,6 +86,25 @@ type PointerSession =
       anchor: { x: number; y: number };
       originals: Map<string, DrawingObject>;
       delta: { dx: number; dy: number };
+      cleanup: () => void;
+    }
+  | {
+      kind: 'resize-drawings';
+      pointerId: number;
+      startWorld: { x: number; y: number };
+      handle: ResizeHandle;
+      origBounds: DrawingBounds;
+      originals: Map<string, DrawingObject>;
+      latestUpdates: DrawingObject[];
+      cleanup: () => void;
+    }
+  | {
+      kind: 'marquee-select';
+      pointerId: number;
+      startWorld: { x: number; y: number };
+      bounds: DrawingBounds;
+      additive: boolean;
+      initialIds: string[];
       cleanup: () => void;
     };
 
@@ -169,8 +195,10 @@ function hasDrawableExtent(obj: DrawingObject): boolean {
     case 'pen':
       return obj.points.length >= 1;
     case 'line':
+    case 'arrow':
       return Math.hypot(obj.x2 - obj.x1, obj.y2 - obj.y1) >= 1;
     case 'rect':
+    case 'diamond':
       return Math.abs(obj.width) >= 1 && Math.abs(obj.height) >= 1;
     case 'circle':
       return obj.radius >= 1;
@@ -202,6 +230,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
   const setSelectedDrawingIds = useCampaignStore((s) => s.setSelectedDrawingIds);
   const setSelectedEntityId = useCampaignStore((s) => s.setSelectedEntityId);
   const addDrawing = useCampaignStore((s) => s.addDrawing);
+  const replaceDrawings = useCampaignStore((s) => s.replaceDrawings);
   const deleteSelectedDrawings = useCampaignStore((s) => s.deleteSelectedDrawings);
   const saveSceneBookmark = useCampaignStore((s) => s.saveSceneBookmark);
   const loadSceneBookmark = useCampaignStore((s) => s.loadSceneBookmark);
@@ -225,6 +254,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
   const [isPanning, setIsPanning] = useState(false);
   const [previewDrawing, setPreviewDrawing] = useState<DrawingObject | null>(null);
   const [dragOverrides, setDragOverrides] = useState<ReadonlyMap<string, DrawingObject> | null>(null);
+  const [marqueeBounds, setMarqueeBounds] = useState<DrawingBounds | null>(null);
   const [rulerSegment, setRulerSegment] = useState<RulerSegment | null>(null);
   const [textPrompt, setTextPrompt] = useState<TextPromptState | null>(null);
 
@@ -300,6 +330,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
       previewDrawing,
       dragOverrides,
       rulerSegment,
+      marqueeBounds,
     });
   }, [
     containerSize,
@@ -311,6 +342,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
     previewDrawing,
     dragOverrides,
     rulerSegment,
+    marqueeBounds,
   ]);
 
   const finishPointerSession = useCallback(() => {
@@ -358,8 +390,33 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
           }
         });
       }
+      return;
     }
-  }, [addDrawing, mutateCampaign]);
+
+    if (session.kind === 'resize-drawings') {
+      setDragOverrides(null);
+      if (session.latestUpdates.length > 0) {
+        replaceDrawings(session.latestUpdates);
+      }
+      return;
+    }
+
+    if (session.kind === 'marquee-select') {
+      setMarqueeBounds(null);
+      const { bounds, additive, initialIds } = session;
+      const w = bounds.maxX - bounds.minX;
+      const h = bounds.maxY - bounds.minY;
+      if (w >= 2 || h >= 2) {
+        const cur = useCampaignStore.getState().campaign;
+        const hits = getDrawingsInMarquee(cur.drawings, cur.layers, bounds);
+        const expanded = expandSelectionWithGroups(hits, cur.drawings);
+        const nextIds = additive
+          ? Array.from(new Set([...initialIds, ...expanded]))
+          : expanded;
+        setSelectedDrawingIds(nextIds);
+      }
+    }
+  }, [addDrawing, mutateCampaign, replaceDrawings, setSelectedDrawingIds]);
 
   useEffect(() => {
     return () => {
@@ -681,12 +738,105 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
     }
 
     if (tool === 'select') {
+      // 1. Check 8 Excalidraw-style resize handles on current selection first
+      if (store.selectedDrawingIds.length > 0 && !e.shiftKey) {
+        const selectedSet = new Set(store.selectedDrawingIds);
+        const selectedObjs = drawings.filter((d) => selectedSet.has(d.id));
+        const allUnlocked =
+          selectedObjs.length > 0 &&
+          selectedObjs.every((d) => isDrawingMovable(d, layersById));
+        const selBounds = allUnlocked ? getSelectionBounds(selectedObjs) : null;
+        const hitHandle = selBounds
+          ? hitTestResizeHandle(selBounds, rawWorld.x, rawWorld.y, viewport.scale)
+          : null;
+
+        if (hitHandle && selBounds) {
+          e.preventDefault();
+          const pointerId = typeof e.pointerId === 'number' ? e.pointerId : 0;
+          const originals = new Map<string, DrawingObject>(
+            selectedObjs.map((obj) => [obj.id, obj]),
+          );
+
+          const cleanup = attachWindowPointerSession(pointerId, (ev) => {
+            const active = sessionRef.current;
+            if (!active || active.kind !== 'resize-drawings') return;
+            const curState = useCampaignStore.getState().campaign;
+            const loc = toLocalScreen(el, ev.clientX, ev.clientY);
+            const curWorld = screenToWorld(loc.sx, loc.sy, curState.viewport);
+            const dx = curWorld.x - active.startWorld.x;
+            const dy = curWorld.y - active.startWorld.y;
+            const nextBounds = computeResizedBounds(active.origBounds, active.handle, dx, dy);
+
+            const overrides = new Map<string, DrawingObject>();
+            const updates: DrawingObject[] = [];
+            for (const [id, orig] of active.originals.entries()) {
+              const resized = resizeDrawingToBounds(orig, active.origBounds, nextBounds);
+              overrides.set(id, resized);
+              updates.push(resized);
+            }
+            active.latestUpdates = updates;
+            setDragOverrides(overrides);
+          });
+
+          sessionRef.current = {
+            kind: 'resize-drawings',
+            pointerId,
+            startWorld: rawWorld,
+            handle: hitHandle,
+            origBounds: selBounds,
+            originals,
+            latestUpdates: [],
+            cleanup,
+          };
+          return;
+        }
+      }
+
+      // 2. Hit-test individual drawings
       const hit = hitTestDrawing(drawings, layers, rawWorld.x, rawWorld.y, viewport.scale);
       if (!hit) {
+        // 3. Empty canvas click/drag -> clear selection (unless Shift) and start marquee box select
         if (!e.shiftKey) {
           setSelectedDrawingIds([]);
         }
         setSelectedEntityId(null);
+
+        e.preventDefault();
+        const pointerId = typeof e.pointerId === 'number' ? e.pointerId : 0;
+        const initialBounds: DrawingBounds = {
+          minX: rawWorld.x,
+          minY: rawWorld.y,
+          maxX: rawWorld.x,
+          maxY: rawWorld.y,
+        };
+        const initialIds = e.shiftKey ? [...store.selectedDrawingIds] : [];
+
+        const cleanup = attachWindowPointerSession(pointerId, (ev) => {
+          const active = sessionRef.current;
+          if (!active || active.kind !== 'marquee-select') return;
+          const curState = useCampaignStore.getState().campaign;
+          const loc = toLocalScreen(el, ev.clientX, ev.clientY);
+          const curWorld = screenToWorld(loc.sx, loc.sy, curState.viewport);
+          const nextBounds: DrawingBounds = {
+            minX: Math.min(active.startWorld.x, curWorld.x),
+            minY: Math.min(active.startWorld.y, curWorld.y),
+            maxX: Math.max(active.startWorld.x, curWorld.x),
+            maxY: Math.max(active.startWorld.y, curWorld.y),
+          };
+          active.bounds = nextBounds;
+          setMarqueeBounds(nextBounds);
+        });
+
+        sessionRef.current = {
+          kind: 'marquee-select',
+          pointerId,
+          startWorld: rawWorld,
+          bounds: initialBounds,
+          additive: e.shiftKey,
+          initialIds,
+          cleanup,
+        };
+        setMarqueeBounds(initialBounds);
         return;
       }
 
@@ -797,6 +947,8 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
       locked: false,
     };
 
+    const fillProp = store.fillColor ? { fillColor: store.fillColor } : {};
+
     let initialDraft: DrawingObject;
     if (tool === 'pen') {
       initialDraft = { ...base, type: 'pen', points: [startWorld] };
@@ -809,10 +961,30 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
         x2: startWorld.x,
         y2: startWorld.y,
       };
+    } else if (tool === 'arrow') {
+      initialDraft = {
+        ...base,
+        type: 'arrow',
+        x1: startWorld.x,
+        y1: startWorld.y,
+        x2: startWorld.x,
+        y2: startWorld.y,
+      };
     } else if (tool === 'rect') {
       initialDraft = {
         ...base,
+        ...fillProp,
         type: 'rect',
+        x: startWorld.x,
+        y: startWorld.y,
+        width: 0,
+        height: 0,
+      };
+    } else if (tool === 'diamond') {
+      initialDraft = {
+        ...base,
+        ...fillProp,
+        type: 'diamond',
         x: startWorld.x,
         y: startWorld.y,
         width: 0,
@@ -821,6 +993,7 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
     } else {
       initialDraft = {
         ...base,
+        ...fillProp,
         type: 'circle',
         x: startWorld.x,
         y: startWorld.y,
@@ -847,9 +1020,11 @@ export function CanvasViewport({ children }: CanvasViewportProps) {
           break;
         }
         case 'line':
+        case 'arrow':
           nextDraft = { ...active.draft, x2: pt.x, y2: pt.y };
           break;
         case 'rect':
+        case 'diamond':
           nextDraft = {
             ...active.draft,
             x: Math.min(active.startWorld.x, pt.x),

@@ -1,5 +1,16 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Lock, Pencil, Plus, Trash2, Unlock } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  Layers,
+  Lock,
+  Pencil,
+  Plus,
+  Trash2,
+  Unlock,
+} from 'lucide-react';
 import { useCampaignStore } from '../../store/useCampaignStore';
 
 /**
@@ -15,6 +26,8 @@ export function LayersPanel() {
   const toggleLayerVisibility = useCampaignStore((s) => s.toggleLayerVisibility);
   const toggleLayerLock = useCampaignStore((s) => s.toggleLayerLock);
   const renameLayer = useCampaignStore((s) => s.renameLayer);
+  const moveLayerOrder = useCampaignStore((s) => s.moveLayerOrder);
+  const ensureZLevels = useCampaignStore((s) => s.ensureZLevels);
 
   const [newLayerName, setNewLayerName] = useState('');
   const [editingLayerId, setEditingLayerId] = useState<string | null>(null);
@@ -43,7 +56,18 @@ export function LayersPanel() {
   return (
     <section className="th-panel" aria-label="Layers">
       <div className="th-section-header">
-        <h3 className="th-panel-title">Layers</h3>
+        <h3 className="th-panel-title">Layers (Z-Levels)</h3>
+        {layers.length < 10 && (
+          <button
+            type="button"
+            className="th-btn"
+            title="Expand layer stack to 10 Z-levels (Z0–Z9)"
+            onClick={() => ensureZLevels(10)}
+          >
+            <Layers size={13} aria-hidden="true" />
+            <span>10 Z-Levels</span>
+          </button>
+        )}
       </div>
 
       <form className="th-row-actions" onSubmit={handleAddLayer}>
@@ -63,9 +87,12 @@ export function LayersPanel() {
       </form>
 
       <ul className="th-list">
-        {orderedLayers.map((layer) => {
+        {orderedLayers.map((layer, index) => {
           const isActive = layer.id === activeLayerId;
           const isEditing = editingLayerId === layer.id;
+          const isTop = index === 0;
+          const isBottom = index === orderedLayers.length - 1;
+          const zLevel = orderedLayers.length - 1 - index;
 
           return (
             <li
@@ -104,12 +131,32 @@ export function LayersPanel() {
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {layer.name}
                     </span>
-                    <span className="th-badge">{layer.kind}</span>
+                    <span className="th-badge">Z{zLevel}</span>
                   </button>
                 )}
               </div>
 
               <div className="th-row-actions">
+                <button
+                  type="button"
+                  className="th-btn th-btn-ghost th-btn-icon"
+                  aria-label={`Move ${layer.name} up`}
+                  title="Move layer up (higher Z-level)"
+                  disabled={isTop}
+                  onClick={() => moveLayerOrder(layer.id, 'up')}
+                >
+                  <ArrowUp size={13} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="th-btn th-btn-ghost th-btn-icon"
+                  aria-label={`Move ${layer.name} down`}
+                  title="Move layer down (lower Z-level)"
+                  disabled={isBottom}
+                  onClick={() => moveLayerOrder(layer.id, 'down')}
+                >
+                  <ArrowDown size={13} aria-hidden="true" />
+                </button>
                 <button
                   type="button"
                   className="th-btn th-btn-ghost th-btn-icon"

@@ -9,7 +9,17 @@ import { saveCampaign } from '../storage/blobStore';
 import { createAssetsActions, type AssetsActions } from './slices/assetsActions';
 import { createSoloActions, type SoloActions } from './slices/soloActions';
 
-export type DrawingTool = 'select' | 'pan' | 'pen' | 'line' | 'rect' | 'circle' | 'text' | 'ruler';
+export type DrawingTool =
+  | 'select'
+  | 'pan'
+  | 'pen'
+  | 'line'
+  | 'arrow'
+  | 'rect'
+  | 'diamond'
+  | 'circle'
+  | 'text'
+  | 'ruler';
 export type SaveStatus = 'saved' | 'saving' | 'error';
 export interface MutateOptions { recordHistory?: boolean }
 
@@ -34,6 +44,7 @@ export interface CampaignStoreState {
   selectedDrawingIds: string[];
   selectedEntityId: string | null;
   drawingColor: string;
+  fillColor: string | null;
   lineWidth: number;
   canUndo: boolean;
   canRedo: boolean;
@@ -49,6 +60,7 @@ export interface CampaignStoreActions {
   setSelectedDrawingIds: (ids: string[]) => void;
   setSelectedEntityId: (id: string | null) => void;
   setDrawingColor: (color: string) => void;
+  setFillColor: (color: string | null) => void;
   setLineWidth: (width: number) => void;
   setViewport: (vp: ViewportState, opts?: MutateOptions) => void;
   setActiveLayer: (id: LayerId) => void;
@@ -57,7 +69,10 @@ export interface CampaignStoreActions {
   toggleLayerVisibility: (id: LayerId) => void;
   toggleLayerLock: (id: LayerId) => void;
   renameLayer: (id: LayerId, name: string) => void;
+  moveLayerOrder: (id: LayerId, direction: 'up' | 'down') => void;
+  ensureZLevels: (count?: number) => void;
   addDrawing: (obj: DrawingObject) => void;
+  replaceDrawings: (updates: DrawingObject[]) => void;
   deleteSelectedDrawings: () => void;
   groupSelectedDrawings: () => void;
   ungroupSelectedDrawings: () => void;
@@ -257,6 +272,7 @@ export const useCampaignStore = create<CampaignStore>()((set, get) => {
     selectedDrawingIds: [],
     selectedEntityId: null,
     drawingColor: '#ffffff',
+    fillColor: null,
     lineWidth: 2,
     canUndo: false,
     canRedo: false,
@@ -286,6 +302,7 @@ export const useCampaignStore = create<CampaignStore>()((set, get) => {
     setSelectedDrawingIds: (ids) => set({ selectedDrawingIds: [...ids] }),
     setSelectedEntityId: (id) => set({ selectedEntityId: id }),
     setDrawingColor: (color) => set({ drawingColor: color }),
+    setFillColor: (color) => set({ fillColor: color }),
     setLineWidth: (width) => {
       if (Number.isFinite(width) && width > 0) set({ lineWidth: width });
     },
@@ -360,10 +377,75 @@ export const useCampaignStore = create<CampaignStore>()((set, get) => {
       });
     },
 
+    moveLayerOrder: (id, direction) => {
+      const sorted = [...get().campaign.layers].sort((a, b) => a.order - b.order);
+      const idx = sorted.findIndex((l) => l.id === id);
+      if (idx === -1) return;
+      const swapIdx = direction === 'up' ? idx + 1 : idx - 1;
+      if (swapIdx < 0 || swapIdx >= sorted.length) return;
+      const currentId = sorted[idx]!.id;
+      const neighborId = sorted[swapIdx]!.id;
+      mutateCampaign((draft) => {
+        const a = findLayer(draft.layers, currentId);
+        const b = findLayer(draft.layers, neighborId);
+        if (!a || !b) return;
+        const tmp = a.order;
+        a.order = b.order;
+        b.order = tmp;
+      });
+    },
+
+    ensureZLevels: (count = 10) => {
+      const targetCount = Math.max(1, Math.min(24, Math.floor(count)));
+      if (get().campaign.layers.length >= targetCount) return;
+      const presetNames = [
+        'Z0 Background',
+        'Z1 Map',
+        'Z2 Terrain',
+        'Z3 Props',
+        'Z4 Drawings',
+        'Z5 Tokens',
+        'Z6 Effects',
+        'Z7 Lighting',
+        'Z8 Notes',
+        'Z9 Fog / GM',
+      ];
+      mutateCampaign((draft) => {
+        // Normalize existing layer orders cleanly first
+        const ordered = [...draft.layers].sort((a, b) => a.order - b.order);
+        ordered.forEach((l, i) => {
+          l.order = i;
+        });
+        while (draft.layers.length < targetCount) {
+          const nextOrder = draft.layers.length;
+          draft.layers.push({
+            id: createId('layer'),
+            name: presetNames[nextOrder] ?? `Z${nextOrder} Layer`,
+            kind: 'custom',
+            visible: true,
+            locked: false,
+            order: nextOrder,
+          });
+        }
+      });
+    },
+
     addDrawing: (obj) => {
       const layer = findLayer(get().campaign.layers, obj.layerId);
       if (!layer || layer.locked) return;
       mutateCampaign((draft) => { draft.drawings.push(structuredClone(obj)); });
+    },
+
+    replaceDrawings: (updates) => {
+      if (updates.length === 0) return;
+      const byId = new Map(updates.map((u) => [u.id, structuredClone(u)]));
+      mutateCampaign((draft) => {
+        draft.drawings = draft.drawings.map((d) => {
+          const replacement = byId.get(d.id);
+          if (!replacement || !isDrawingEditable(d, draft.layers)) return d;
+          return replacement;
+        });
+      });
     },
 
     deleteSelectedDrawings: () => {

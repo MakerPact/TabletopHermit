@@ -75,12 +75,24 @@ function hitTestSingle(
       return false;
     }
     case 'line':
+    case 'arrow':
       return (
         pointToSegmentDistance(wx, wy, obj.x1, obj.y1, obj.x2, obj.y2) <=
         strokeTolerance
       );
     case 'rect':
       return pointInBounds(wx, wy, getDrawingBounds(obj));
+    case 'diamond': {
+      const cx = obj.x + obj.width / 2;
+      const cy = obj.y + obj.height / 2;
+      const rx = Math.abs(obj.width) / 2;
+      const ry = Math.abs(obj.height) / 2;
+      if (rx <= 0 || ry <= 0) {
+        return Math.hypot(wx - cx, wy - cy) <= strokeTolerance;
+      }
+      const norm = Math.abs(wx - cx) / rx + Math.abs(wy - cy) / ry;
+      return norm <= 1 + strokeTolerance / Math.min(rx, ry);
+    }
     case 'circle': {
       if (!Number.isFinite(obj.radius) || obj.radius < 0) {
         return false;
@@ -118,7 +130,8 @@ export function getDrawingBounds(obj: DrawingObject): DrawingBounds {
         maxY: maxY + halfStroke,
       };
     }
-    case 'line': {
+    case 'line':
+    case 'arrow': {
       const halfStroke = safeNonNegative(obj.lineWidth) / 2;
       return {
         minX: Math.min(obj.x1, obj.x2) - halfStroke,
@@ -128,6 +141,7 @@ export function getDrawingBounds(obj: DrawingObject): DrawingBounds {
       };
     }
     case 'rect':
+    case 'diamond':
       return {
         minX: Math.min(obj.x, obj.x + obj.width),
         minY: Math.min(obj.y, obj.y + obj.height),
@@ -250,6 +264,7 @@ export function translateDrawing(
         points: obj.points.map((p) => ({ x: p.x + sdx, y: p.y + sdy })),
       };
     case 'line':
+    case 'arrow':
       return {
         ...obj,
         x1: obj.x1 + sdx,
@@ -258,6 +273,7 @@ export function translateDrawing(
         y2: obj.y2 + sdy,
       };
     case 'rect':
+    case 'diamond':
     case 'circle':
     case 'text':
       return {
@@ -266,4 +282,200 @@ export function translateDrawing(
         y: obj.y + sdy,
       };
   }
+}
+
+export type ResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
+
+export interface ResizeHandlePoint {
+  handle: ResizeHandle;
+  x: number;
+  y: number;
+}
+
+const RESIZE_HANDLE_HIT_PX = 8;
+
+/** Compute combined world-space bounding box across a list of drawings. */
+export function getSelectionBounds(objects: DrawingObject[]): DrawingBounds | null {
+  if (objects.length === 0) return null;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const obj of objects) {
+    const b = getDrawingBounds(obj);
+    if (b.minX < minX) minX = b.minX;
+    if (b.minY < minY) minY = b.minY;
+    if (b.maxX > maxX) maxX = b.maxX;
+    if (b.maxY > maxY) maxY = b.maxY;
+  }
+  if (!Number.isFinite(minX)) return null;
+  return { minX, minY, maxX, maxY };
+}
+
+/** Return the 8 Excalidraw-style resize handle coordinates around `bounds` (with optional world padding). */
+export function getResizeHandles(bounds: DrawingBounds, pad = 0): ResizeHandlePoint[] {
+  const minX = bounds.minX - pad;
+  const minY = bounds.minY - pad;
+  const maxX = bounds.maxX + pad;
+  const maxY = bounds.maxY + pad;
+  const midX = (minX + maxX) / 2;
+  const midY = (minY + maxY) / 2;
+
+  return [
+    { handle: 'nw', x: minX, y: minY },
+    { handle: 'n', x: midX, y: minY },
+    { handle: 'ne', x: maxX, y: minY },
+    { handle: 'e', x: maxX, y: midY },
+    { handle: 'se', x: maxX, y: maxY },
+    { handle: 's', x: midX, y: maxY },
+    { handle: 'sw', x: minX, y: maxY },
+    { handle: 'w', x: minX, y: midY },
+  ];
+}
+
+/** Hit-test the 8 resize handles around `bounds` at world point `(wx, wy)`. */
+export function hitTestResizeHandle(
+  bounds: DrawingBounds,
+  wx: number,
+  wy: number,
+  scale: number,
+): ResizeHandle | null {
+  const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const pad = 5 / safeScale;
+  const tol = RESIZE_HANDLE_HIT_PX / safeScale;
+  const handles = getResizeHandles(bounds, pad);
+  for (const pt of handles) {
+    if (Math.abs(wx - pt.x) <= tol && Math.abs(wy - pt.y) <= tol) {
+      return pt.handle;
+    }
+  }
+  return null;
+}
+
+/** Compute updated bounding box when dragging a resize handle by `(dx, dy)` in world units. */
+export function computeResizedBounds(
+  orig: DrawingBounds,
+  handle: ResizeHandle,
+  dx: number,
+  dy: number,
+  minSize = 8,
+): DrawingBounds {
+  const sdx = safeDelta(dx);
+  const sdy = safeDelta(dy);
+  let { minX, minY, maxX, maxY } = orig;
+
+  if (handle.includes('w')) minX += sdx;
+  if (handle.includes('e')) maxX += sdx;
+  if (handle.includes('n')) minY += sdy;
+  if (handle.includes('s')) maxY += sdy;
+
+  if (maxX - minX < minSize) {
+    if (handle.includes('w')) {
+      minX = maxX - minSize;
+    } else {
+      maxX = minX + minSize;
+    }
+  }
+  if (maxY - minY < minSize) {
+    if (handle.includes('n')) {
+      minY = maxY - minSize;
+    } else {
+      maxY = minY + minSize;
+    }
+  }
+
+  return { minX, minY, maxX, maxY };
+}
+
+/** Scale and reposition `obj` proportionally from `origBounds` into `nextBounds`. */
+export function resizeDrawingToBounds(
+  obj: DrawingObject,
+  origBounds: DrawingBounds,
+  nextBounds: DrawingBounds,
+): DrawingObject {
+  const origW = origBounds.maxX - origBounds.minX;
+  const origH = origBounds.maxY - origBounds.minY;
+  const nextW = nextBounds.maxX - nextBounds.minX;
+  const nextH = nextBounds.maxY - nextBounds.minY;
+
+  const scaleX = origW > 1e-6 ? nextW / origW : 1;
+  const scaleY = origH > 1e-6 ? nextH / origH : 1;
+
+  const mapX = (x: number) => nextBounds.minX + (x - origBounds.minX) * scaleX;
+  const mapY = (y: number) => nextBounds.minY + (y - origBounds.minY) * scaleY;
+
+  switch (obj.type) {
+    case 'rect':
+    case 'diamond': {
+      const x1 = mapX(obj.x);
+      const y1 = mapY(obj.y);
+      const x2 = mapX(obj.x + obj.width);
+      const y2 = mapY(obj.y + obj.height);
+      return {
+        ...obj,
+        x: Math.min(x1, x2),
+        y: Math.min(y1, y2),
+        width: Math.max(4, Math.abs(x2 - x1)),
+        height: Math.max(4, Math.abs(y2 - y1)),
+      };
+    }
+    case 'circle': {
+      const cx = mapX(obj.x);
+      const cy = mapY(obj.y);
+      const avgScale = (Math.abs(scaleX) + Math.abs(scaleY)) / 2;
+      return {
+        ...obj,
+        x: cx,
+        y: cy,
+        radius: Math.max(4, obj.radius * avgScale),
+      };
+    }
+    case 'line':
+    case 'arrow':
+      return {
+        ...obj,
+        x1: mapX(obj.x1),
+        y1: mapY(obj.y1),
+        x2: mapX(obj.x2),
+        y2: mapY(obj.y2),
+      };
+    case 'pen':
+      return {
+        ...obj,
+        points: obj.points.map((p) => ({ x: mapX(p.x), y: mapY(p.y) })),
+      };
+    case 'text': {
+      const nextFontSize = Math.max(8, Math.round(obj.fontSize * Math.abs(scaleY)));
+      return {
+        ...obj,
+        x: mapX(obj.x),
+        y: mapY(obj.y),
+        fontSize: nextFontSize,
+      };
+    }
+  }
+}
+
+/** Return IDs of all visible drawings whose bounds intersect `marquee`. */
+export function getDrawingsInMarquee(
+  drawings: DrawingObject[],
+  layers: Layer[],
+  marquee: DrawingBounds,
+): string[] {
+  const layerById = new Map<string, Layer>(layers.map((l) => [l.id, l]));
+  const ids: string[] = [];
+  for (const obj of drawings) {
+    const layer = layerById.get(obj.layerId);
+    if (!layer || !layer.visible) continue;
+    const b = getDrawingBounds(obj);
+    const intersects =
+      b.minX <= marquee.maxX &&
+      b.maxX >= marquee.minX &&
+      b.minY <= marquee.maxY &&
+      b.maxY >= marquee.minY;
+    if (intersects) {
+      ids.push(obj.id);
+    }
+  }
+  return ids;
 }

@@ -75,8 +75,25 @@ export interface LineDrawing extends DrawingBase {
   y2: number;
 }
 
+export interface ArrowDrawing extends DrawingBase {
+  type: 'arrow';
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
 export interface RectDrawing extends DrawingBase {
   type: 'rect';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fillColor?: string;
+}
+
+export interface DiamondDrawing extends DrawingBase {
+  type: 'diamond';
   x: number;
   y: number;
   width: number;
@@ -103,7 +120,9 @@ export interface TextDrawing extends DrawingBase {
 export type DrawingObject =
   | PenDrawing
   | LineDrawing
+  | ArrowDrawing
   | RectDrawing
+  | DiamondDrawing
   | CircleDrawing
   | TextDrawing;
 

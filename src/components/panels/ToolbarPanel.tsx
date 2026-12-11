@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
+  ArrowRight,
   Circle as CircleIcon,
+  Diamond,
   Hand,
   Minus,
   MousePointer2,
@@ -28,11 +30,13 @@ interface ToolDescriptor {
 }
 
 const DRAWING_TOOLS: readonly ToolDescriptor[] = [
-  { id: 'select', label: 'Select', title: 'Select & move objects', Icon: MousePointer2 },
+  { id: 'select', label: 'Select', title: 'Select, move, marquee-select & resize shapes', Icon: MousePointer2 },
   { id: 'pan', label: 'Pan', title: 'Pan canvas (Space + drag)', Icon: Hand },
-  { id: 'pen', label: 'Pen', title: 'Freehand pen', Icon: Pencil },
+  { id: 'pen', label: 'Pen', title: 'Smooth freehand pen', Icon: Pencil },
   { id: 'line', label: 'Line', title: 'Straight line', Icon: Minus },
-  { id: 'rect', label: 'Rect', title: 'Rectangle', Icon: Square },
+  { id: 'arrow', label: 'Arrow', title: 'Vector arrow', Icon: ArrowRight },
+  { id: 'rect', label: 'Rect', title: 'Rectangle / box', Icon: Square },
+  { id: 'diamond', label: 'Diamond', title: 'Diamond / rhombus', Icon: Diamond },
   { id: 'circle', label: 'Circle', title: 'Circle', Icon: CircleIcon },
   { id: 'text', label: 'Text', title: 'Text label', Icon: Type },
   { id: 'ruler', label: 'Ruler', title: 'Measure distance', Icon: Ruler },
@@ -52,12 +56,14 @@ export function ToolbarPanel({ settingsOpen, onToggleSettings }: ToolbarPanelPro
   const stickyCount = useCampaignStore((s) => s.campaign.stickyNotes.length);
   const activeTool = useCampaignStore((s) => s.activeTool);
   const drawingColor = useCampaignStore((s) => s.drawingColor);
+  const fillColor = useCampaignStore((s) => s.fillColor);
   const lineWidth = useCampaignStore((s) => s.lineWidth);
   const canUndo = useCampaignStore((s) => s.canUndo);
   const canRedo = useCampaignStore((s) => s.canRedo);
 
   const setActiveTool = useCampaignStore((s) => s.setActiveTool);
   const setDrawingColor = useCampaignStore((s) => s.setDrawingColor);
+  const setFillColor = useCampaignStore((s) => s.setFillColor);
   const setLineWidth = useCampaignStore((s) => s.setLineWidth);
   const undo = useCampaignStore((s) => s.undo);
   const redo = useCampaignStore((s) => s.redo);
@@ -100,10 +106,29 @@ export function ToolbarPanel({ settingsOpen, onToggleSettings }: ToolbarPanelPro
             type="color"
             className="th-color-input"
             aria-label="Drawing color"
-            title="Drawing color"
+            title="Stroke color"
             value={drawingColor}
             onChange={(e) => setDrawingColor(e.target.value)}
           />
+          <button
+            type="button"
+            className="th-btn"
+            aria-pressed={fillColor !== null}
+            title={fillColor ? 'Disable shape fill' : 'Enable shape fill'}
+            onClick={() => setFillColor(fillColor ? null : '#5865f233')}
+          >
+            <span>{fillColor ? 'Fill' : 'No Fill'}</span>
+          </button>
+          {fillColor !== null && (
+            <input
+              type="color"
+              className="th-color-input"
+              aria-label="Shape fill color"
+              title="Shape fill color"
+              value={fillColor.slice(0, 7)}
+              onChange={(e) => setFillColor(`${e.target.value}44`)}
+            />
+          )}
           <label className="th-range-wrap">
             <span>Width</span>
             <input

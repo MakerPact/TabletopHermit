@@ -1,5 +1,9 @@
 import { worldToScreen } from '../engine/camera';
-import { getDrawingBounds } from '../engine/drawing';
+import {
+  getResizeHandles,
+  getSelectionBounds,
+  type DrawingBounds,
+} from '../engine/drawing';
 import { measureGridDistance } from '../engine/grid';
 import type {
   DrawingObject,
@@ -175,10 +179,22 @@ function drawSingleObject(ctx: CanvasRenderingContext2D, obj: DrawingObject): vo
         break;
       }
       ctx.beginPath();
-      obj.points.forEach((pt, idx) => {
-        if (idx === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
-      });
+      const first = obj.points[0]!;
+      ctx.moveTo(first.x, first.y);
+      if (obj.points.length === 2) {
+        const second = obj.points[1]!;
+        ctx.lineTo(second.x, second.y);
+      } else {
+        for (let i = 1; i < obj.points.length - 1; i++) {
+          const curr = obj.points[i]!;
+          const next = obj.points[i + 1]!;
+          const midX = (curr.x + next.x) / 2;
+          const midY = (curr.y + next.y) / 2;
+          ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
+        }
+        const last = obj.points[obj.points.length - 1]!;
+        ctx.lineTo(last.x, last.y);
+      }
       ctx.stroke();
       break;
     }
@@ -189,12 +205,50 @@ function drawSingleObject(ctx: CanvasRenderingContext2D, obj: DrawingObject): vo
       ctx.stroke();
       break;
     }
+    case 'arrow': {
+      const headLen = Math.max(10, obj.lineWidth * 4.5);
+      const angle = Math.atan2(obj.y2 - obj.y1, obj.x2 - obj.x1);
+      ctx.beginPath();
+      ctx.moveTo(obj.x1, obj.y1);
+      ctx.lineTo(obj.x2, obj.y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(obj.x2, obj.y2);
+      ctx.lineTo(
+        obj.x2 - headLen * Math.cos(angle - Math.PI / 6),
+        obj.y2 - headLen * Math.sin(angle - Math.PI / 6),
+      );
+      ctx.moveTo(obj.x2, obj.y2);
+      ctx.lineTo(
+        obj.x2 - headLen * Math.cos(angle + Math.PI / 6),
+        obj.y2 - headLen * Math.sin(angle + Math.PI / 6),
+      );
+      ctx.stroke();
+      break;
+    }
     case 'rect': {
       if (obj.fillColor) {
         ctx.fillStyle = obj.fillColor;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
       }
       ctx.strokeRect(obj.x, obj.y, obj.width, obj.height);
+      break;
+    }
+    case 'diamond': {
+      const cx = obj.x + obj.width / 2;
+      const cy = obj.y + obj.height / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, obj.y);
+      ctx.lineTo(obj.x + obj.width, cy);
+      ctx.lineTo(cx, obj.y + obj.height);
+      ctx.lineTo(obj.x, cy);
+      ctx.closePath();
+      if (obj.fillColor) {
+        ctx.fillStyle = obj.fillColor;
+        ctx.fill();
+      }
+      ctx.stroke();
       break;
     }
     case 'circle': {
@@ -225,32 +279,62 @@ function drawSelectionHighlight(
 ): void {
   if (selectedObjects.length === 0) return;
 
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  let anyLocked = false;
+  const bounds = getSelectionBounds(selectedObjects);
+  if (!bounds) return;
 
+  let anyLocked = false;
   for (const obj of selectedObjects) {
-    const bounds = getDrawingBounds(obj);
-    minX = Math.min(minX, bounds.minX);
-    minY = Math.min(minY, bounds.minY);
-    maxX = Math.max(maxX, bounds.maxX);
-    maxY = Math.max(maxY, bounds.maxY);
     const layer = layersById.get(obj.layerId);
     if (obj.locked || layer?.locked) {
       anyLocked = true;
+      break;
     }
   }
-
-  if (!Number.isFinite(minX)) return;
 
   const pad = 5 / scale;
   ctx.save();
   ctx.strokeStyle = anyLocked ? 'rgba(240, 178, 50, 0.9)' : 'rgba(88, 101, 242, 0.92)';
-  ctx.lineWidth = 2 / scale;
-  ctx.setLineDash([6 / scale, 4 / scale]);
-  ctx.strokeRect(minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2);
+  ctx.lineWidth = 1.75 / scale;
+  ctx.setLineDash(anyLocked ? [6 / scale, 4 / scale] : []);
+  ctx.strokeRect(
+    bounds.minX - pad,
+    bounds.minY - pad,
+    bounds.maxX - bounds.minX + pad * 2,
+    bounds.maxY - bounds.minY + pad * 2,
+  );
+
+  if (!anyLocked) {
+    // Excalidraw-style 8 square resize handles
+    const handleSize = 8 / scale;
+    const half = handleSize / 2;
+    const handles = getResizeHandles(bounds, pad);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = 'rgba(88, 101, 242, 0.95)';
+    ctx.lineWidth = 1.5 / scale;
+    for (const pt of handles) {
+      ctx.fillRect(pt.x - half, pt.y - half, handleSize, handleSize);
+      ctx.strokeRect(pt.x - half, pt.y - half, handleSize, handleSize);
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawMarqueeBox(
+  ctx: CanvasRenderingContext2D,
+  marquee: DrawingBounds,
+  scale: number,
+): void {
+  ctx.save();
+  ctx.fillStyle = 'rgba(88, 101, 242, 0.14)';
+  ctx.strokeStyle = 'rgba(88, 101, 242, 0.9)';
+  ctx.lineWidth = 1.5 / scale;
+  ctx.setLineDash([4 / scale, 3 / scale]);
+  const w = marquee.maxX - marquee.minX;
+  const h = marquee.maxY - marquee.minY;
+  ctx.fillRect(marquee.minX, marquee.minY, w, h);
+  ctx.strokeRect(marquee.minX, marquee.minY, w, h);
   ctx.restore();
 }
 
@@ -325,6 +409,7 @@ export interface DrawingRenderParams {
   previewDrawing: DrawingObject | null;
   dragOverrides: ReadonlyMap<string, DrawingObject> | null;
   rulerSegment: RulerSegment | null;
+  marqueeBounds?: DrawingBounds | null;
 }
 
 export function renderDrawingCanvas(params: DrawingRenderParams): void {
@@ -341,6 +426,7 @@ export function renderDrawingCanvas(params: DrawingRenderParams): void {
     previewDrawing,
     dragOverrides,
     rulerSegment,
+    marqueeBounds,
   } = params;
 
   syncCanvasResolution(canvas, cssWidth, cssHeight, dpr);
@@ -392,6 +478,10 @@ export function renderDrawingCanvas(params: DrawingRenderParams): void {
       .map((entry) => entry.obj)
       .filter((obj) => selectedSet.has(obj.id));
     drawSelectionHighlight(ctx, selectedObjects, layersById, viewport.scale);
+  }
+
+  if (marqueeBounds) {
+    drawMarqueeBox(ctx, marqueeBounds, viewport.scale);
   }
 
   if (rulerSegment) {
