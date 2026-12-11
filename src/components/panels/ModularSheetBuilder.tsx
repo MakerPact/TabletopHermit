@@ -27,6 +27,83 @@ import type { ModularCharacterSheet, SheetBlock } from '../../types/campaign';
 
 const EMPTY_MODULAR_SHEETS: ModularCharacterSheet[] = [];
 
+interface NumericInputProps {
+  value: number;
+  onCommit: (next: number) => void;
+  ariaLabel: string;
+  title?: string;
+  min?: number;
+  step?: number;
+  allowFloat?: boolean;
+  style?: React.CSSProperties;
+}
+
+/**
+ * Number input that supports free typing (clearing, leading '-', decimals) AND
+ * native up/down spinner arrows without snapping mid-keystroke.
+ */
+function NumericInput({
+  value,
+  onCommit,
+  ariaLabel,
+  title,
+  min,
+  step = 1,
+  allowFloat = false,
+  style,
+}: NumericInputProps) {
+  const [draft, setDraft] = useState(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(String(value));
+    }
+  }, [value, focused]);
+
+  const parseValue = (raw: string): number | null => {
+    const trimmed = raw.trim();
+    if (trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.') return null;
+    const parsed = allowFloat ? Number.parseFloat(trimmed) : Number.parseInt(trimmed, 10);
+    if (!Number.isFinite(parsed)) return null;
+    return min !== undefined ? Math.max(min, parsed) : parsed;
+  };
+
+  return (
+    <input
+      type="number"
+      className="th-input"
+      aria-label={ariaLabel}
+      title={title}
+      min={min}
+      step={step}
+      value={draft}
+      onFocus={() => setFocused(true)}
+      onChange={(e) => {
+        const nextRaw = e.target.value;
+        setDraft(nextRaw);
+        const parsed = parseValue(nextRaw);
+        if (parsed !== null) {
+          onCommit(parsed);
+        }
+      }}
+      onBlur={() => {
+        setFocused(false);
+        const parsed = parseValue(draft);
+        if (parsed !== null) {
+          setDraft(String(parsed));
+          if (parsed !== value) onCommit(parsed);
+        } else {
+          const fallback = min !== undefined ? Math.max(min, 0) : 0;
+          setDraft(String(fallback));
+          if (fallback !== value) onCommit(fallback);
+        }
+      }}
+      style={style}
+    />
+  );
+}
+
 function downloadJson(filename: string, text: string): void {
   const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -545,6 +622,7 @@ function BlockCard({
                     <button
                       type="button"
                       className="th-btn th-btn-danger"
+                      aria-label={`Remove ${stat.key}`}
                       style={{ width: '100%', minHeight: 20, fontSize: 10, padding: 1 }}
                       onClick={() =>
                         onUpdate((b) =>
@@ -561,39 +639,45 @@ function BlockCard({
                   </span>
                 )}
 
-                <input
-                  type="number"
-                  className="th-input"
-                  aria-label={`${stat.key} score`}
+                {editMode && (
+                  <span style={{ fontSize: 9, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                    Score
+                  </span>
+                )}
+                <NumericInput
+                  ariaLabel={`${stat.key} score`}
                   value={stat.value}
-                  onChange={(e) => {
-                    const val = Number.parseInt(e.target.value, 10) || 0;
+                  onCommit={(val) => {
                     onUpdate((b) =>
                       b.type === 'stats'
                         ? { ...b, items: b.items.map((it) => (it.id === stat.id ? { ...it, value: val } : it)) }
                         : b,
                     );
                   }}
-                  style={{ width: 54, textAlign: 'center', fontWeight: 700, fontSize: 14, minHeight: 24, padding: '2px 4px' }}
+                  style={{ width: 58, textAlign: 'center', fontWeight: 700, fontSize: 14, minHeight: 24, padding: '2px 4px' }}
                 />
 
-                {stat.modifier !== undefined && (
-                  <input
-                    type="number"
-                    className="th-input"
-                    aria-label={`${stat.key} modifier`}
-                    title="Stat modifier (used by #KEY in roll formulas)"
-                    value={stat.modifier}
-                    onChange={(e) => {
-                      const mod = Number.parseInt(e.target.value, 10) || 0;
-                      onUpdate((b) =>
-                        b.type === 'stats'
-                          ? { ...b, items: b.items.map((it) => (it.id === stat.id ? { ...it, modifier: mod } : it)) }
-                          : b,
-                      );
-                    }}
-                    style={{ width: 46, textAlign: 'center', fontSize: 11, minHeight: 20, padding: '1px 3px' }}
-                  />
+                {(stat.modifier !== undefined || editMode) && (
+                  <>
+                    {editMode && (
+                      <span style={{ fontSize: 9, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                        Mod
+                      </span>
+                    )}
+                    <NumericInput
+                      ariaLabel={`${stat.key} modifier`}
+                      title="Stat modifier (used by #KEY in roll formulas)"
+                      value={stat.modifier ?? 0}
+                      onCommit={(mod) => {
+                        onUpdate((b) =>
+                          b.type === 'stats'
+                            ? { ...b, items: b.items.map((it) => (it.id === stat.id ? { ...it, modifier: mod } : it)) }
+                            : b,
+                        );
+                      }}
+                      style={{ width: 52, textAlign: 'center', fontSize: 11, minHeight: 20, padding: '1px 3px' }}
+                    />
+                  </>
                 )}
 
                 {!editMode && stat.rollFormula && (
@@ -704,20 +788,18 @@ function BlockCard({
                     </button>
                     {editMode && (
                       <>
-                        <input
-                          type="number"
-                          className="th-input"
-                          aria-label={`${tr.label} max`}
+                        <NumericInput
+                          ariaLabel={`${tr.label} max`}
+                          min={1}
                           value={tr.max}
-                          onChange={(e) => {
-                            const max = Math.max(1, Number.parseInt(e.target.value, 10) || 1);
+                          onCommit={(max) => {
                             onUpdate((b) =>
                               b.type === 'trackers'
                                 ? { ...b, items: b.items.map((it) => (it.id === tr.id ? { ...it, max } : it)) }
                                 : b,
                             );
                           }}
-                          style={{ width: 46, minHeight: 22, padding: '1px 4px' }}
+                          style={{ width: 50, minHeight: 22, padding: '1px 4px' }}
                         />
                         <button
                           type="button"
@@ -960,37 +1042,35 @@ function BlockCard({
                 }
                 style={{ flex: 1, minHeight: 24 }}
               />
-              <input
-                type="number"
-                className="th-input"
-                aria-label={`${item.name} qty`}
+              <NumericInput
+                ariaLabel={`${item.name} qty`}
                 title="Quantity"
+                min={0}
                 value={item.qty}
-                onChange={(e) => {
-                  const qty = Math.max(0, Number.parseInt(e.target.value, 10) || 0);
+                onCommit={(qty) => {
                   onUpdate((b) =>
                     b.type === 'inventory'
                       ? { ...b, items: b.items.map((it) => (it.id === item.id ? { ...it, qty } : it)) }
                       : b,
                   );
                 }}
-                style={{ width: 44, minHeight: 24, textAlign: 'center' }}
+                style={{ width: 48, minHeight: 24, textAlign: 'center' }}
               />
-              <input
-                type="number"
-                className="th-input"
-                aria-label={`${item.name} weight`}
+              <NumericInput
+                ariaLabel={`${item.name} weight`}
                 title="Weight / Slots"
+                min={0}
+                step={0.5}
+                allowFloat
                 value={item.weight}
-                onChange={(e) => {
-                  const weight = Math.max(0, Number.parseFloat(e.target.value) || 0);
+                onCommit={(weight) => {
                   onUpdate((b) =>
                     b.type === 'inventory'
                       ? { ...b, items: b.items.map((it) => (it.id === item.id ? { ...it, weight } : it)) }
                       : b,
                   );
                 }}
-                style={{ width: 44, minHeight: 24, textAlign: 'center' }}
+                style={{ width: 48, minHeight: 24, textAlign: 'center' }}
               />
               {editMode && (
                 <button

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CanvasViewport } from './components/CanvasViewport';
 import { CardLightbox } from './components/CardLightbox';
 import { Shell, type RightPanelTab } from './components/Shell';
-import { TabletopAssetsLayer } from './components/TabletopAssetsLayer';
+import { TabletopAssetsLayer, type CardPeekTarget } from './components/TabletopAssetsLayer';
 import { CardDecksPanel } from './components/panels/CardDecksPanel';
 import { CharacterSheetPanel } from './components/panels/CharacterSheetPanel';
 import { DiceRollerPanel } from './components/panels/DiceRollerPanel';
@@ -33,6 +33,13 @@ function writeLastCampaignId(id: string): void {
   }
 }
 
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
 /**
  * Root application component: restores the last active campaign from IndexedDB
  * (falling back to the most recent campaign or a fresh default) and mounts the Shell + CanvasViewport.
@@ -44,10 +51,42 @@ export function App() {
   const [inspectedCard, setInspectedCard] = useState<{ imageUrl: string; title: string } | null>(
     null,
   );
+  const [hoveredCard, setHoveredCard] = useState<CardPeekTarget | null>(null);
+  const [selectedCardPreview, setSelectedCardPreview] = useState<CardPeekTarget | null>(null);
+  const [peekKeyHeld, setPeekKeyHeld] = useState(false);
 
   const handleInspectCard = useCallback((imageUrl: string, title: string) => {
     setInspectedCard({ imageUrl, title });
   }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isEditableElement(e.target)) return;
+      if (e.key.toLowerCase() === 'z' || e.code === 'KeyZ') {
+        setPeekKeyHeld(true);
+      }
+    };
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'z' || e.code === 'KeyZ') {
+        setPeekKeyHeld(false);
+      }
+    };
+    const handleBlur = () => {
+      setPeekKeyHeld(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
+    };
+  }, []);
+
+  const activePeekCard = peekKeyHeld ? hoveredCard ?? selectedCardPreview : null;
 
   const rightPanelTabs: RightPanelTab[] = useMemo(
     () => [
@@ -155,6 +194,13 @@ export function App() {
             title={inspectedCard.title}
             onClose={() => setInspectedCard(null)}
           />
+        ) : activePeekCard ? (
+          <CardLightbox
+            mode="fullscreen-peek"
+            imageUrl={activePeekCard.imageUrl}
+            title={activePeekCard.title}
+            onClose={() => setPeekKeyHeld(false)}
+          />
         ) : null
       }
     >
@@ -163,6 +209,8 @@ export function App() {
           selectedSheetFieldId={selectedSheetFieldId}
           onSelectSheetField={setSelectedSheetFieldId}
           onInspectCard={handleInspectCard}
+          onHoverCard={setHoveredCard}
+          onSelectedCardPreview={setSelectedCardPreview}
         />
       </CanvasViewport>
     </Shell>

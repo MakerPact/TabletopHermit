@@ -1,3 +1,4 @@
+import { current } from 'immer';
 import {
   createDeckState,
   discardDrawnCard as discardCardPure,
@@ -581,7 +582,8 @@ export function createAssetsActions<TState>(helpers: StoreHelpers<TState>): Asse
         if (!target) return;
         const idx = target.blocks.findIndex((b) => b.id === blockId);
         if (idx === -1) return;
-        target.blocks[idx] = updater(structuredClone(target.blocks[idx]!));
+        const plainBlock = structuredClone(current(target.blocks[idx]!));
+        target.blocks[idx] = updater(plainBlock);
         target.updatedAt = Date.now();
       });
     },

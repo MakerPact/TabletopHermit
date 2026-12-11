@@ -6,15 +6,19 @@ import { useCampaignStore } from '../store/useCampaignStore';
 import { CanvasClockItem } from './canvas/CanvasClockItem';
 import { CharacterSheetItem } from './canvas/CharacterSheetItem';
 import { DeckPileItem } from './canvas/DeckPileItem';
-import { DrawnCardItem } from './canvas/DrawnCardItem';
+import { DrawnCardItem, type CardPeekTarget } from './canvas/DrawnCardItem';
 import { ImageAssetItem } from './canvas/ImageAssetItem';
 import { PdfAssetItem } from './canvas/PdfAssetItem';
 import '../styles/assets.css';
+
+export type { CardPeekTarget };
 
 export interface TabletopAssetsLayerProps {
   selectedSheetFieldId?: string | null;
   onSelectSheetField?: (fieldId: string | null) => void;
   onInspectCard: (imageUrl: string, title: string) => void;
+  onHoverCard?: (target: CardPeekTarget | null) => void;
+  onSelectedCardPreview?: (target: CardPeekTarget | null) => void;
 }
 
 /**
@@ -26,6 +30,8 @@ export function TabletopAssetsLayer({
   selectedSheetFieldId = null,
   onSelectSheetField,
   onInspectCard,
+  onHoverCard,
+  onSelectedCardPreview,
 }: TabletopAssetsLayerProps) {
   const campaign = useCampaignStore((s) => s.campaign);
   const addImageAsset = useCampaignStore((s) => s.addImageAsset);
@@ -179,6 +185,8 @@ export function TabletopAssetsLayer({
             scale={scale}
             layerLocked={Boolean(layer?.locked)}
             onInspect={onInspectCard}
+            onHoverCard={onHoverCard}
+            onSelectedCardPreview={onSelectedCardPreview}
           />
         );
       })}

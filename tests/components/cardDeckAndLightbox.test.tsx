@@ -64,4 +64,32 @@ describe('CardDecksPanel & App right-drawer integration', () => {
     expect(screen.getByRole('tab', { name: /^decks$/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /^sheets$/i })).toBeInTheDocument();
   });
+
+  it('opens fullscreen card preview while holding Z on a hovered card and closes on release', async () => {
+    render(<App />);
+
+    const store = useCampaignStore.getState();
+    const deckId = store.createDeck({
+      name: 'Tarot Deck',
+      backBlobHash: null,
+      cards: [{ id: 'c1', name: 'The Hermit', faceBlobHash: 'hash-hermit' }],
+    });
+    const drawn = store.drawCardsFromDeck(deckId, 1, { faceUp: false });
+    const drawnCardId = drawn[0]!.id;
+
+    const cardEl = await screen.findByTestId(`drawn-card-${drawnCardId}`);
+    fireEvent.mouseOver(cardEl);
+
+    // Holding plain Z opens fullscreen peek immediately
+    fireEvent.keyDown(window, { key: 'z', code: 'KeyZ' });
+    expect(screen.getByTestId('card-fullscreen-peek')).toBeInTheDocument();
+
+    // Releasing Z closes fullscreen peek immediately
+    fireEvent.keyUp(window, { key: 'z', code: 'KeyZ' });
+    expect(screen.queryByTestId('card-fullscreen-peek')).not.toBeInTheDocument();
+
+    // Ctrl+Z should NOT open fullscreen peek (reserved for undo)
+    fireEvent.keyDown(window, { key: 'z', code: 'KeyZ', ctrlKey: true });
+    expect(screen.queryByTestId('card-fullscreen-peek')).not.toBeInTheDocument();
+  });
 });

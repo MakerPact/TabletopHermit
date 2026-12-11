@@ -111,6 +111,10 @@ export function CardDecksPanel() {
         <h3>Card Decks</h3>
       </div>
 
+      <p className="th-muted-text" style={{ margin: '0 0 6px', fontSize: 11 }}>
+        Tip: Hover or select any drawn card and <strong>hold Z</strong> to view it fullscreen.
+      </p>
+
       <div className="th-stack-sm">
         <input
           type="text"

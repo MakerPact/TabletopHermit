@@ -101,4 +101,44 @@ describe('3D Dice Tray & Configurable Modular Character Sheets', () => {
     expect(restored.modularSheets).toHaveLength(1);
     expect(restored.modularSheets![0]!.blocks.some((b) => b.id === customBlock.id)).toBe(true);
   });
+
+  it('edits stat scores/modifiers, adds a single stat, and removes a single stat in edit mode', () => {
+    render(<ModularSheetBuilder />);
+    fireEvent.click(screen.getByRole('button', { name: /New Sheet/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Edit Layout/i }));
+
+    // Edit STR score by typing a new number
+    const strScore = screen.getByLabelText('STR score') as HTMLInputElement;
+    fireEvent.focus(strScore);
+    fireEvent.change(strScore, { target: { value: '18' } });
+    fireEvent.blur(strScore);
+
+    // Edit STR modifier with a negative number (typing '-' first, then '-2')
+    const strMod = screen.getByLabelText('STR modifier') as HTMLInputElement;
+    fireEvent.focus(strMod);
+    fireEvent.change(strMod, { target: { value: '-' } });
+    fireEvent.change(strMod, { target: { value: '-2' } });
+    fireEvent.blur(strMod);
+
+    const getStatsBlock = () => {
+      const sheet = useCampaignStore.getState().campaign.modularSheets![0]!;
+      const block = sheet.blocks.find((b) => b.type === 'stats');
+      if (!block || block.type !== 'stats') throw new Error('Expected stats block');
+      return block;
+    };
+
+    const strItem = getStatsBlock().items.find((it) => it.key === 'STR');
+    expect(strItem?.value).toBe(18);
+    expect(strItem?.modifier).toBe(-2);
+
+    // Add a single attribute
+    const countBeforeAdd = getStatsBlock().items.length;
+    fireEvent.click(screen.getByRole('button', { name: '+ Add Stat' }));
+    expect(getStatsBlock().items.length).toBe(countBeforeAdd + 1);
+
+    // Remove a single attribute (STR)
+    fireEvent.click(screen.getByRole('button', { name: 'Remove STR' }));
+    expect(getStatsBlock().items.length).toBe(countBeforeAdd);
+    expect(getStatsBlock().items.some((it) => it.key === 'STR')).toBe(false);
+  });
 });

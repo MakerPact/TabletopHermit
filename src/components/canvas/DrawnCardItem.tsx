@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { ArrowDownToLine, Eye, FlipHorizontal, RotateCw, Trash2 } from 'lucide-react';
 import { DEFAULT_CARD_BACK_SVG_DATA_URL } from '../../engine/decks';
 import { useCanvasDrag } from '../../hooks/useCanvasDrag';
@@ -9,18 +9,34 @@ import type { DrawnCard } from '../../types/campaign';
 const MIN_CARD_WIDTH = 72;
 const MIN_CARD_HEIGHT = 100;
 
+export interface CardPeekTarget {
+  cardId: string;
+  imageUrl: string;
+  title: string;
+}
+
 export interface DrawnCardItemProps {
   card: DrawnCard;
   scale: number;
   layerLocked: boolean;
   onInspect: (imageUrl: string, title: string) => void;
+  onHoverCard?: (target: CardPeekTarget | null) => void;
+  onSelectedCardPreview?: (target: CardPeekTarget | null) => void;
 }
 
 /**
  * Movable, resizable drawn card on the infinite canvas with Flip, Rotate 90°,
- * Discard, Return to Deck, and Double-click / Spacebar Lightbox inspection.
+ * Discard, Return to Deck, Double-click / Spacebar Lightbox inspection,
+ * and Hold-Z fullscreen preview.
  */
-export function DrawnCardItem({ card, scale, layerLocked, onInspect }: DrawnCardItemProps) {
+export function DrawnCardItem({
+  card,
+  scale,
+  layerLocked,
+  onInspect,
+  onHoverCard,
+  onSelectedCardPreview,
+}: DrawnCardItemProps) {
   const selectedEntityId = useCampaignStore((s) => s.selectedEntityId);
   const setSelectedEntityId = useCampaignStore((s) => s.setSelectedEntityId);
   const setSelectedDrawingIds = useCampaignStore((s) => s.setSelectedDrawingIds);
@@ -41,6 +57,33 @@ export function DrawnCardItem({ card, scale, layerLocked, onInspect }: DrawnCard
   const startSizeRef = useRef({ width: card.width, height: card.height });
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
   const [dragSize, setDragSize] = useState<{ width: number; height: number } | null>(null);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const displayTitle = card.faceUp ? card.name : `${card.name} (Face Down)`;
+
+  useEffect(() => {
+    if (!onHoverCard) return;
+    if (isHovered && displayUrl) {
+      onHoverCard({ cardId: card.id, imageUrl: displayUrl, title: displayTitle });
+    }
+    return () => {
+      if (isHovered) {
+        onHoverCard(null);
+      }
+    };
+  }, [isHovered, displayUrl, displayTitle, card.id, onHoverCard]);
+
+  useEffect(() => {
+    if (!onSelectedCardPreview) return;
+    if (isSelected && displayUrl) {
+      onSelectedCardPreview({ cardId: card.id, imageUrl: displayUrl, title: displayTitle });
+    }
+    return () => {
+      if (isSelected) {
+        onSelectedCardPreview(null);
+      }
+    };
+  }, [isSelected, displayUrl, displayTitle, card.id, onSelectedCardPreview]);
 
   const selectCard = () => {
     setSelectedDrawingIds([]);
@@ -130,7 +173,13 @@ export function DrawnCardItem({ card, scale, layerLocked, onInspect }: DrawnCard
       className={`th-canvas-asset th-drawn-card${isSelected ? ' is-selected' : ''}`}
       data-testid={`drawn-card-${card.id}`}
       tabIndex={0}
+      title="Double-click to inspect • Hold Z for fullscreen"
       style={{ left, top, width, height, zIndex: card.zIndex }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        onHoverCard?.(null);
+      }}
       onPointerDown={handlePointerDown}
       onDoubleClick={(e) => {
         e.stopPropagation();
@@ -155,7 +204,7 @@ export function DrawnCardItem({ card, scale, layerLocked, onInspect }: DrawnCard
         <button
           type="button"
           className="th-mini-btn"
-          title="Inspect zoom (Double-click or Space)"
+          title="Inspect zoom (Double-click / Space) • Hold Z for fullscreen"
           aria-label="Inspect card"
           onClick={triggerInspect}
         >

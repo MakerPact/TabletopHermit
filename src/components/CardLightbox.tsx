@@ -8,15 +8,22 @@ const ZOOM_STEP = 0.5;
 export interface CardLightboxProps {
   imageUrl: string;
   title: string;
+  mode?: 'inspect' | 'fullscreen-peek';
   onClose: () => void;
 }
 
 /**
- * Full-viewport zoom (1x–4x) and pan card inspector modal.
+ * Full-viewport zoom (1x–4x) and pan card inspector modal, plus a hold-to-peek
+ * fullscreen mode (Hold Z) that fills the viewport and closes on key release.
  * Captures Escape in the capture phase so dismissing the lightbox never
  * propagates to underlying canvas shortcuts.
  */
-export function CardLightbox({ imageUrl, title, onClose }: CardLightboxProps) {
+export function CardLightbox({
+  imageUrl,
+  title,
+  mode = 'inspect',
+  onClose,
+}: CardLightboxProps) {
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const panStartRef = useRef<{ pointerId: number; x: number; y: number; ox: number; oy: number } | null>(null);
@@ -83,6 +90,29 @@ export function CardLightbox({ imageUrl, title, onClose }: CardLightboxProps) {
     setZoom(1);
     setOffset({ x: 0, y: 0 });
   };
+
+  if (mode === 'fullscreen-peek') {
+    return (
+      <div
+        className="th-lightbox-backdrop th-lightbox-fullscreen-peek"
+        role="dialog"
+        aria-modal="false"
+        aria-label={`Fullscreen card preview: ${title}`}
+        data-testid="card-fullscreen-peek"
+      >
+        <img
+          src={imageUrl}
+          alt={title}
+          draggable={false}
+          className="th-lightbox-fullscreen-img"
+        />
+        <div className="th-lightbox-fullscreen-caption">
+          <span>{title}</span>
+          <span className="th-lightbox-fullscreen-hint">Release Z to close</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

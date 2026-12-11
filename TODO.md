@@ -2,11 +2,11 @@
 
 > Live checklist for Tabletop Hermit v2 on branch `v2-remake` (v1 is preserved at tag `v1-legacy` / branch `main`).
 > Specs & plans: `docs/superpowers/specs/` and `docs/superpowers/plans/` (including cross-plan rulings in `docs/superpowers/plans/00-cross-plan-rulings.md`).
-> Last updated: 2026-12-10 23:49 (v2.0 + 3D Dice Tray & Configurable Modular Character Sheet Builder Complete on `main`)
+> Last updated: 2026-12-11 00:30 (Character Sheet Editing Fix + Hold-Z Fullscreen Card Hotkey on `main`)
 
 ## Status: v2.0+ Complete on `main`
 - **Branch:** `main` (v1 preserved at tag `v1-legacy` and in `legacy/`)
-- **Automated Tests:** 25/25 test files, **101/101 tests passing** (`npx vitest run`)
+- **Automated Tests:** 25/25 test files, **103/103 tests passing** (`npx vitest run`)
 - **TypeScript:** 0 errors (`npx tsc --noEmit`)
 - **Offline PWA Build:** `npm run build` clean (`dist/sw.js`, `dist/manifest.webmanifest`, zero external CDN URLs)
 
@@ -57,7 +57,9 @@
 - [x] Playtest UI polish (`3668cc6` — Oracle live `[Yes/No]` odds brackets & button overflow fix, Dice `+/-` layout fix & Clear button, Canvas Text font selector, Journal Chaos Factor selector + Scene Check & Beat bar)
 - [x] Offline 3D-Style Felt Dice Tray (`DiceTray.tsx` — tumbling polyhedral dice with crit max/min glow, inline & pop-out floating box modes, Web Audio wooden dice clatter sound + mute toggle)
 - [x] Configurable Modular Character Sheet Builder (`modularSheets.ts`, `ModularSheetBuilder.tsx` — inspired by Character Sheet Online, Fari, and Quest Portal: 4 starter templates [OSR/5e, Traveller, Ironsworn, Blank], 6 reorderable block types [Stats, Resource Bars, Pips, Skills/Roll Macros with `#STAT` variable linking, Inventory with auto weight, Notes], Edit/Play modes, Split-View, JSON template export/import, and full `.hermit` archive save/restore)
-- [x] Final verification (101/101 tests, `tsc --noEmit`, `vite build`, offline PWA check)
+- [x] Modular Character Sheet editing fix (`assetsActions.ts`, `ModularSheetBuilder.tsx` — fixed Immer draft Proxy `DataCloneError` in `updateModularBlock`, added tolerant `NumericInput` for free typing/negative numbers/up-down arrows, and fixed single-attribute add/remove in Edit mode)
+- [x] Hold-to-Fullscreen Card Hotkey (`App.tsx`, `CardLightbox.tsx`, `DrawnCardItem.tsx` — hold `Z` while hovering or selecting any drawn card to view it fullscreen; release `Z` to close immediately; `Ctrl+Z` undo preserved)
+- [x] Final verification (103/103 tests, `tsc --noEmit`, `vite build`, offline PWA check)
 - [x] Merged `v2-remake` → `main`
 
 ---
